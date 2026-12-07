@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 
 import type { Database } from "@/types/database";
 
+import { supabaseFetch } from "./session-request";
+
 export function isSupabaseConfigured() {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -23,6 +25,7 @@ export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
+    global: { fetch: supabaseFetch() },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -33,7 +36,7 @@ export async function createClient() {
             cookieStore.set(name, value, options);
           });
         } catch {
-          // Server Components cannot always write cookies. Middleware refreshes sessions.
+          // Server Components cannot always write cookies. Proxy refreshes sessions.
         }
       },
     },

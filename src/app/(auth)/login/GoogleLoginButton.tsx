@@ -35,15 +35,13 @@ export function GoogleLoginButton({ disabled = false }: GoogleLoginButtonProps) 
     setErrorMessage(null);
     setIsConnecting(true);
 
-    await trackEvent({
-      eventName: analyticsEvents.googleLoginClicked,
-      pagePath: "/login",
-      properties: {
-        auth_method: "google",
-      },
-    });
-
     try {
+      await trackEvent({
+        eventName: analyticsEvents.googleLoginClicked,
+        pagePath: "/login",
+        properties: { auth_method: "google" },
+      });
+
       if (!isSupabaseConfigured()) {
         throw new Error("Supabase is not configured.");
       }
@@ -60,7 +58,6 @@ export function GoogleLoginButton({ disabled = false }: GoogleLoginButtonProps) 
         throw error;
       }
     } catch {
-      setIsConnecting(false);
       setErrorMessage(googleErrorMessage);
 
       await trackEvent({
@@ -70,6 +67,8 @@ export function GoogleLoginButton({ disabled = false }: GoogleLoginButtonProps) 
           error_type: "google_oauth_start_failed",
         },
       });
+    } finally {
+      setIsConnecting(false);
     }
   }
 

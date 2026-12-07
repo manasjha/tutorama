@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 
@@ -14,6 +15,7 @@ import { analyticsEvents } from "@/lib/analytics/events";
 import { trackEvent } from "@/lib/analytics/track";
 import { publicRoutes } from "@/lib/constants/routes";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { hasSessionCookie } from "@/lib/supabase/session-request";
 
 import { GoogleLoginButton } from "./GoogleLoginButton";
 
@@ -27,6 +29,7 @@ type LoginPageProps = {
 };
 
 const errorCopy: Record<string, string> = {
+  auth_unavailable: "Sign-in is temporarily unavailable. Please try again.",
   callback_failed:
     "Your Google sign-in could not be completed. Please return to login and try again.",
   email_not_confirmed:
@@ -56,7 +59,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   });
 
   const params = await searchParams;
-  const errorType = params.error && errorCopy[params.error] ? params.error : "unknown";
+  const errorType = params.error && Object.hasOwn(errorCopy, params.error)
+    ? params.error
+    : "unknown";
 
   if (params.error) {
     await trackEvent({
@@ -66,11 +71,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     });
   }
 
-  if (isSupabaseConfigured()) {
+  const configured = isSupabaseConfigured();
+  if (!params.error && configured && hasSessionCookie((await cookies()).getAll())) {
     const supabase = await createClient();
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
 
     if (user) {
       const profile = await getParentProfile(supabase, user.id).catch(() => null);
@@ -110,17 +116,19 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         {params.error ? (
           <ErrorState
             title="Sign-in needs attention"
-            message={errorCopy[params.error] ?? "Please try again."}
+            message={errorCopy[errorType] ?? "Please try again."}
           />
         ) : null}
 
         {params.message ? (
           <Card className="rounded-lg border-success/20 bg-success/5 text-sm leading-6 text-text-primary">
-            {messageCopy[params.message] ?? "You can continue when ready."}
+            {Object.hasOwn(messageCopy, params.message)
+              ? messageCopy[params.message]
+              : "You can continue when ready."}
           </Card>
         ) : null}
 
-        {!isSupabaseConfigured() ? (
+        {!configured ? (
           <ErrorState
             title="Google sign-in unavailable"
             message="Google sign-in is not available in this environment yet."
@@ -129,7 +137,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         <Card className="rounded-lg">
           <div className="grid gap-4">
-            <GoogleLoginButton disabled={!isSupabaseConfigured()} />
+            <GoogleLoginButton disabled={!configured} />
             <p className="text-center text-xs leading-5 text-text-muted">
               We use your basic Google profile to create and secure your
               Tutorama account.
