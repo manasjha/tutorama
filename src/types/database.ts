@@ -361,11 +361,6 @@ export type Database = {
         Relationships: [];
       };
     };
-    Functions: {
-      is_admin: {
-        Args: { user_id: string };
-        Returns: boolean;
-      };
-    };
+    Functions: Record<never, never>;
   };
 };

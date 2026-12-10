@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { analyticsEvents } from "@/lib/analytics/events";
@@ -9,6 +9,8 @@ import {
   createClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
+
+import { withAuthTimeout } from "@/lib/supabase/request";
 
 type GoogleLoginButtonProps = {
   disabled?: boolean;
@@ -26,6 +28,19 @@ function getCallbackUrl() {
 export function GoogleLoginButton({ disabled = false }: GoogleLoginButtonProps) {
   const [isConnecting, setIsConnecting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isConnecting) return;
+    function reset() {
+      setIsConnecting(false);
+    }
+    window.addEventListener("pageshow", reset);
+    const timer = window.setTimeout(reset, 10_000);
+    return () => {
+      window.removeEventListener("pageshow", reset);
+      window.clearTimeout(timer);
+    };
+  }, [isConnecting]);
 
   async function handleGoogleLogin() {
     if (disabled || isConnecting) {
@@ -49,16 +64,18 @@ export function GoogleLoginButton({ disabled = false }: GoogleLoginButtonProps) 
       }
 
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { data, error } = await withAuthTimeout(supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: getCallbackUrl(),
+          skipBrowserRedirect: true,
         },
-      });
+      }));
 
-      if (error) {
-        throw error;
+      if (error || !data.url) {
+        throw new Error(googleErrorMessage);
       }
+      window.location.assign(data.url);
     } catch {
       setIsConnecting(false);
       setErrorMessage(googleErrorMessage);
@@ -84,7 +101,7 @@ export function GoogleLoginButton({ disabled = false }: GoogleLoginButtonProps) 
         {isConnecting ? "Connecting to Google..." : "Continue with Google"}
       </Button>
       {errorMessage ? (
-        <p className="rounded-lg border border-error/20 bg-error/5 px-3 py-2 text-sm leading-6 text-error">
+        <p role="alert" className="rounded-lg border border-error/20 bg-error/5 px-3 py-2 text-sm leading-6 text-error">
           {errorMessage}
         </p>
       ) : null}

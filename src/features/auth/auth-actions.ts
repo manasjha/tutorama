@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { analyticsEvents } from "@/lib/analytics/events";
 import { trackEvent } from "@/lib/analytics/track";
 import { appRoutes, publicRoutes } from "@/lib/constants/routes";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { withAuthTimeout } from "@/lib/supabase/request";
+import { clearLocalAuthCookies, createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 import { ensureParentProfile } from "./profile-service";
 
@@ -149,7 +150,13 @@ export async function loginWithGoogle(formData: FormData) {
 export async function logout() {
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
-    await supabase.auth.signOut();
+    try {
+      const { error } = await withAuthTimeout(supabase.auth.signOut());
+      if (error) throw error;
+    } catch {
+      console.warn("[auth] remote sign-out unavailable");
+      await clearLocalAuthCookies();
+    }
   }
 
   await trackEvent({
