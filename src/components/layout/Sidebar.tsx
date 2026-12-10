@@ -22,6 +22,7 @@ const adminNavItems: NavItem[] = [
   { label: "Classes", href: adminRoutes.classes },
   { label: "Tutors", href: adminRoutes.tutors },
   { label: "Payments", href: adminRoutes.payments },
+  { label: "Support", href: adminRoutes.support },
 ];
 
 type SidebarProps = {

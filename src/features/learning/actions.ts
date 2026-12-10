@@ -1,0 +1,76 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect, unstable_rethrow } from "next/navigation";
+
+import { getAuthenticatedParentSession } from "@/features/auth/route-gates";
+import { appRoutes } from "@/lib/constants/routes";
+import type { Json } from "@/types/database";
+import { validateStep, type LearningInput, type Step } from "./options";
+import { persistLearningEvent } from "./persist-event";
+
+export async function saveLearningInput(mode: Step | "edit", input: LearningInput) {
+  const fallback = mode === "edit" ? "We could not save the profile. Please try again."
+    : "We could not save your progress. Please try again.";
+  if (![1, 2, 3, "edit"].includes(mode) || !input || typeof input !== "object") return fallback;
+  const path = mode === "edit" ? appRoutes.profile : appRoutes.onboarding;
+
+  try {
+    const { supabase, user } = await getAuthenticatedParentSession();
+    const steps: Step[] = mode === "edit" ? [1, 2, 3] : [mode];
+    for (const step of steps) {
+      const invalid = validateStep(input, step);
+      if (invalid) {
+        await persistLearningEvent(supabase, user.id,
+          mode === "edit" ? "student_profile_update_failed" : "onboarding_validation_failed",
+          path, { step, error_code: "invalid_input" });
+        return invalid;
+      }
+    }
+
+    const payload: Record<string, Json> = {};
+    if (steps.includes(1)) {
+      payload.student_name = input.student_name.trim();
+      payload.grade = input.grade;
+      payload.board = input.board;
+    }
+    if (steps.includes(2)) {
+      payload.subjects = input.subjects.map(({ subject, current_expertise, desired_challenge }) =>
+        ({ subject, current_expertise, desired_challenge }));
+    }
+    if (steps.includes(3)) {
+      payload.learning_goals = [...new Set(input.learning_goals)];
+      payload.learning_context = input.learning_context.trim();
+    }
+
+    const { data: saved, error } = await supabase.rpc("save_learning_profile", { save_mode: String(mode), payload });
+    if (error) {
+      if (mode === "edit" || ["22023", "23514", "23502"].includes(error.code)) {
+        await persistLearningEvent(supabase, user.id,
+          mode === "edit" ? "student_profile_update_failed" : "onboarding_validation_failed",
+          path, { error_code: "save_rejected" });
+      }
+      return fallback;
+    }
+
+    if (saved) {
+      if (mode === "edit") {
+        await persistLearningEvent(supabase, user.id, "student_profile_updated", path);
+      } else {
+        await persistLearningEvent(supabase, user.id, "onboarding_step_completed", path, { step: mode });
+        if (mode === 3) await persistLearningEvent(supabase, user.id, "onboarding_completed", path);
+      }
+    }
+
+    if (mode === "edit") {
+      revalidatePath("/", "layout");
+    } else if (mode === 3 || !saved) {
+      revalidatePath("/", "layout");
+      redirect(`${appRoutes.dashboard}#first-class-offer`);
+    }
+    return null;
+  } catch (error) {
+    unstable_rethrow(error);
+    return fallback;
+  }
+}

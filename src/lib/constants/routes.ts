@@ -6,6 +6,8 @@ export const publicRoutes = {
 export const appRoutes = {
   dashboard: "/dashboard",
   onboarding: "/onboarding",
+  progress: "/progress",
+  help: "/help",
   profile: "/profile",
   tuitions: "/tuitions",
   classes: "/classes",
@@ -18,5 +20,6 @@ export const adminRoutes = {
   tuitions: "/admin/tuitions",
   classes: "/admin/classes",
   tutors: "/admin/tutors",
+  support: "/admin/support",
   payments: "/admin/payments",
 };

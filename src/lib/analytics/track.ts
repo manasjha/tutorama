@@ -1,3 +1,4 @@
+import type { createClient } from "@/lib/supabase/server";
 import type { AnalyticsEventName } from "@/lib/analytics/events";
 import type { Json } from "@/types/database";
 
@@ -20,6 +21,23 @@ export async function trackEvent(input: TrackEventInput) {
     });
   }
 
-  // PRD 0 keeps persistence optional and non-blocking.
+  // Public events remain local. Authenticated flows can persist events below.
   return { ok: true };
+}
+
+
+export async function persistAuthenticatedEvent(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  input: TrackEventInput & { userId: string },
+) {
+  try {
+    await supabase.from("events").insert({
+      user_id: input.userId,
+      event_name: input.eventName,
+      properties: input.properties ?? {},
+      page_path: input.pagePath,
+    });
+  } catch {
+    // Analytics are best effort.
+  }
 }
