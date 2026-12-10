@@ -1,81 +1,67 @@
+import { primaryLink } from "@/features/learning/styles";
 import Link from "next/link";
 
 import { PageShell } from "@/components/layout/PageShell";
 import { Card } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { getFirstStudentProfile } from "@/features/students/student-service";
-import { analyticsEvents } from "@/lib/analytics/events";
-import { trackEvent } from "@/lib/analytics/track";
+import { requireCompletedOnboarding } from "@/features/auth/route-gates";
+import { debate } from "@/features/learning/options";
+import { getClassPricing } from "@/features/learning/service";
+import { FocusOffer, LearningLink, LearningView, RetryPricing } from "@/features/learning/Tracking";
 import { appRoutes } from "@/lib/constants/routes";
-import { createClient } from "@/lib/supabase/server";
 
-export const dynamic = "force-dynamic";
+const gettingStarted = [
+  "Tell us the learning requirement.",
+  "Choose a suitable time.",
+  "Review your suggested tutor.",
+  "Confirm the class.",
+];
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const student = user ? await getFirstStudentProfile(user.id) : null;
-
-  await trackEvent({
-    eventName: analyticsEvents.dashboardViewed,
-    pagePath: appRoutes.dashboard,
-    userId: user?.id,
-  });
-
-  if (!student) {
-    return (
-      <PageShell title="Welcome to Tutorama">
-        <EmptyState
-          actionHref={appRoutes.profile}
-          actionLabel="Set Up Student Profile"
-          description="Set up your child's profile to schedule the first class."
-          title="No student profile yet"
-        />
-      </PageShell>
-    );
-  }
+  const { student, input, supabase } = await requireCompletedOnboarding();
+  const pricing = await getClassPricing(supabase);
+  const eligible = student?.first_class_offer_status !== "used";
 
   return (
-    <PageShell
-      title={`${student.student_name}'s Tutorama`}
-      description="Classes, notes, and progress updates managed in one place."
-      actions={
-        <Link
-          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-trust-blue px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-trust-blue/90"
-          href={appRoutes.scheduleClass}
-        >
-          Schedule a Class
-        </Link>
-      }
-    >
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <h2 className="font-heading text-lg font-semibold text-text-primary">
-            Student
-          </h2>
-          <p className="mt-2 text-sm text-text-muted">
-            {student.grade} in {student.service_area}
-          </p>
+    <PageShell title={`${input.student_name}’s Tutorama`} description={`Class ${input.grade} · ${input.board}`}>
+      <LearningView event="dashboard_viewed" />
+      <section id="first-class-offer" tabIndex={-1} aria-labelledby="offer-title">
+        <FocusOffer />
+        <Card className="grid gap-3 border-trust-blue/20 bg-trust-blue/5">
+          {pricing && eligible ? (
+            <>
+              <LearningView event="first_class_banner_viewed" />
+              <h2 id="offer-title" className="font-heading text-2xl font-semibold">First {pricing.duration}-minute home class for {pricing.first}</h2>
+              <p className="text-sm text-text-muted">Regular price {pricing.regular}</p>
+              <LearningLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}
+                event="first_class_booking_started">Book the First Class</LearningLink>
+            </>
+          ) : eligible ? (
+            <>
+              <h2 id="offer-title" className="font-heading text-xl font-semibold">First-class pricing is temporarily unavailable</h2>
+              <RetryPricing />
+              <LearningLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}
+                event="first_class_booking_started">Book the First Class</LearningLink>
+            </>
+          ) : (
+            <>
+              <h2 id="offer-title" className="font-heading text-xl font-semibold">Book a class</h2>
+              <Link href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}>Book Class</Link>
+            </>
+          )}
         </Card>
-        <Card>
-          <h2 className="font-heading text-lg font-semibold text-text-primary">
-            Tuitions
-          </h2>
-          <p className="mt-2 text-sm text-text-muted">
-            Subject-level learning relationships will appear here.
-          </p>
-        </Card>
-        <Card>
-          <h2 className="font-heading text-lg font-semibold text-text-primary">
-            Classes
-          </h2>
-          <p className="mt-2 text-sm text-text-muted">
-            Upcoming and completed class summaries will appear here.
-          </p>
-        </Card>
-      </div>
+      </section>
+      {input.subjects.length === 1 && input.subjects[0].subject === debate && (
+        <p className="rounded-xl border border-border-soft bg-card p-4 text-sm text-text-muted">Debate &amp; Communication Skills classes are coming soon. You can also explore Maths, Science and SST as they become available for booking.</p>
+      )}
+      <Card>
+        <h2 className="font-heading text-xl font-semibold">How to get started</h2>
+        <ol className="mt-4 grid gap-2">
+          {gettingStarted.map((step, index) => <li className="flex items-center gap-3 text-sm" key={step}>
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-trust-blue/10 font-semibold text-trust-blue" aria-hidden="true">{index + 1}</span>
+            {step}
+          </li>)}
+        </ol>
+      </Card>
     </PageShell>
   );
 }

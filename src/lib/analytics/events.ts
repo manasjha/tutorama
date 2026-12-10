@@ -1,3 +1,5 @@
+import type { LearningEvent } from "@/features/learning/analytics";
+
 export const analyticsEvents = {
   landingPageViewed: "landing_page_viewed",
   landingPrimaryCtaClicked: "landing_primary_cta_clicked",
@@ -35,4 +37,4 @@ export const analyticsEvents = {
 } as const;
 
 export type AnalyticsEventName =
-  (typeof analyticsEvents)[keyof typeof analyticsEvents];
+  (typeof analyticsEvents)[keyof typeof analyticsEvents] | LearningEvent;

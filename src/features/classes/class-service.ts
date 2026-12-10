@@ -4,8 +4,9 @@ import type { ClassSession } from "./class-types";
 
 export async function getClassesForParent(
   parentId: string,
+  client?: Awaited<ReturnType<typeof createClient>>,
 ): Promise<ClassSession[]> {
-  const supabase = await createClient();
+  const supabase = client ?? await createClient();
 
   const { data, error } = await supabase
     .from("classes")
@@ -14,7 +15,7 @@ export async function getClassesForParent(
     .order("scheduled_start_at", { ascending: true, nullsFirst: false });
 
   if (error) {
-    return [];
+    throw new Error("Could not load classes");
   }
 
   return data as ClassSession[];

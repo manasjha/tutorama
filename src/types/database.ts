@@ -1,3 +1,5 @@
+type ReadTable<Row> = { Row: Row; Insert: never; Update: never; Relationships: [] };
+
 export type Json =
   | string
   | number
@@ -56,6 +58,11 @@ export type Database = {
           city: string;
           service_area: string;
           allowed_subjects: string[];
+          learning_goals: string[];
+          learning_context: string | null;
+          first_class_offer_status: string;
+          first_class_offer_used_at: string | null;
+          first_class_offer_restored_at: string | null;
           onboarding_status: string;
           created_at: string;
           updated_at: string;
@@ -332,6 +339,41 @@ export type Database = {
         };
         Relationships: [];
       };
+      student_subject_preferences: ReadTable<{
+        id: string;
+        student_id: string;
+        subject: string;
+        current_expertise: string;
+        desired_challenge: string;
+        is_preferred: boolean;
+        created_at: string;
+        updated_at: string;
+      }>;
+      pricing_config: ReadTable<{
+        id: string;
+        regular_price_paise: number;
+        first_class_discount_paise: number;
+        currency: string;
+        duration_minutes: number;
+        is_active: boolean;
+        effective_at: string;
+        created_at: string;
+        updated_at: string;
+      }>;
+      support_requests: ReadTable<{
+        id: string;
+        account_id: string;
+        student_id: string | null;
+        class_id: string | null;
+        category: string;
+        message: string;
+        preferred_response_channel: string;
+        contact_email: string | null;
+        contact_phone: string | null;
+        status: string;
+        created_at: string;
+        updated_at: string;
+      }>;
       events: {
         Row: {
           id: string;
@@ -361,6 +403,19 @@ export type Database = {
         Relationships: [];
       };
     };
-    Functions: Record<never, never>;
+    Views: Record<never, never>;
+    Functions: {
+      save_learning_profile: { Args: { save_mode: string; payload: Json }; Returns: boolean };
+      submit_support_request: {
+        Args: {
+          request_id: string;
+          request_category: string;
+          request_message: string;
+          response_channel: string;
+          callback_phone: string | null;
+        };
+        Returns: boolean;
+      };
+    };
   };
 };

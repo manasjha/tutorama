@@ -88,8 +88,16 @@ select set_config('request.jwt.claim.sub', 'a4000000-0000-0000-0000-000000000001
 select pg_temp.assert_true((select count(*) = 1 from public.profiles), 'own profile only');
 select pg_temp.assert_true((select count(*) = 1 from public.student_profiles), 'own student only');
 update public.profiles set display_name = 'Updated';
-update public.student_profiles set grade = '7';
-select pg_temp.assert_true((select grade = '7' from public.student_profiles), 'own student update');
+do $$
+begin
+  if to_regprocedure('public.save_learning_profile(text,jsonb)') is null then
+    update public.student_profiles set grade = '7';
+    perform pg_temp.assert_true((select grade = '7' from public.student_profiles), 'own student update on PRD 4.0');
+  else
+    perform pg_temp.expect_denied('update public.student_profiles set grade = ''7''', '42501');
+  end if;
+end;
+$$;
 select pg_temp.expect_denied('update public.profiles set role = ''admin''', '42501');
 select pg_temp.expect_denied('update public.profiles set onboarding_status = ''completed''', '42501');
 select pg_temp.expect_denied('update public.student_profiles set parent_id = gen_random_uuid()', '42501');

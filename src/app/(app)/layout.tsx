@@ -1,45 +1,18 @@
-import { redirect } from "next/navigation";
+import type { Viewport } from "next";
+import { unstable_rethrow } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AppLayout } from "@/components/layout/AppLayout";
-import { getParentProfile } from "@/features/auth/profile-service";
-import { getFirstStudentProfile } from "@/features/students/student-service";
-import { publicRoutes } from "@/lib/constants/routes";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { getLearningSession } from "@/features/auth/route-gates";
 
-type LoggedInLayoutProps = {
-  children: ReactNode;
-};
-
+export const viewport: Viewport = { viewportFit: "cover" };
 export const dynamic = "force-dynamic";
 
-export default async function LoggedInLayout({ children }: LoggedInLayoutProps) {
-  if (!isSupabaseConfigured()) {
-    redirect(`${publicRoutes.login}?error=supabase_not_configured`);
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect(publicRoutes.login);
-  }
-
-  const [profile, student] = await Promise.all([
-    getParentProfile(supabase, user.id).catch(() => null),
-    getFirstStudentProfile(user.id),
-  ]);
-
-  return (
-    <AppLayout
-      studentName={student?.student_name}
-      userAvatarUrl={profile?.avatar_url}
-      userDisplayName={profile?.display_name}
-      userEmail={user.email}
-    >
-      {children}
-    </AppLayout>
-  );
+export default async function LoggedInLayout({ children }: { children: ReactNode }) {
+  const session = await getLearningSession().catch((error: unknown) => {
+    // The child guard shows a retry state. Help can still load without learning data.
+    unstable_rethrow(error);
+    return null;
+  });
+  return <AppLayout complete={session?.complete ?? false} studentName={session?.student?.student_name}>{children}</AppLayout>;
 }

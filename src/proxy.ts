@@ -40,6 +40,8 @@ export const config = {
     "/profile/:path*",
     "/tuitions/:path*",
     "/classes/:path*",
+    "/progress/:path*",
+    "/help/:path*",
     "/admin/:path*",
   ],
 };
