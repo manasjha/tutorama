@@ -14,7 +14,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','a4200000-0000-0000-0000-000000000001',true);
 do $$
 declare
-  base jsonb := '{"subject":"Mathematics","objective":"revision","expertise":"grade_level","challenge":"balanced","complete":true}';
+  base jsonb := '{"subject":"Science","objective":"revision","expertise":"grade_level","challenge":"balanced","complete":true}';
   topic_pair uuid[];
   result jsonb;
   request_id uuid := gen_random_uuid();
@@ -29,7 +29,7 @@ begin
 
   select array[a.id,b.id] into topic_pair from public.active_curriculum_topics a
   join public.active_curriculum_topics b on a.id < b.id and (a.board,a.grade,a.subject) = (b.board,b.grade,b.subject)
-  where (a.board,a.grade,a.subject) = ('CBSE','6','Mathematics')
+  where (a.board,a.grade,a.subject) = ('CBSE','6','Science')
     and public.booking_estimate(a.estimated_pages,a.sizing,'grade_level','balanced')
       + public.booking_estimate(b.estimated_pages,b.sizing,'grade_level','balanced') = 80 limit 1;
   assert cardinality(topic_pair) = 2, 'expected baseline test pair';
@@ -42,7 +42,7 @@ begin
 
   select array[a.id,b.id] into topic_pair from public.active_curriculum_topics a
   join public.active_curriculum_topics b on a.id < b.id and (a.board,a.grade,a.subject) = (b.board,b.grade,b.subject)
-  where (a.board,a.grade,a.subject) = ('CBSE','6','Mathematics')
+  where (a.board,a.grade,a.subject) = ('CBSE','6','Science')
     and public.booking_estimate(a.estimated_pages,a.sizing,'grade_level','balanced')
       + public.booking_estimate(b.estimated_pages,b.sizing,'grade_level','balanced') = 70 limit 1;
   assert cardinality(topic_pair) = 2, 'expected baseline test pair';
