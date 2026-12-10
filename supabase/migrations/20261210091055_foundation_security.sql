@@ -1,4 +1,4 @@
--- Apply after verifying and reconciling migrations 0001–0003.
+-- Apply after verifying and reconciling migrations 0001–0004.
 -- The CLI runs this file transactionally. Keep the locks bounded on a live system.
 set local lock_timeout = '5s';
 
@@ -6,6 +6,13 @@ revoke all privileges on table
   public.profiles, public.student_profiles, public.tutors, public.tuitions,
   public.topics, public.classes, public.class_content, public.payments, public.events
 from public, anon, authenticated;
+
+-- A table-level REVOKE leaves the separate column ACLs from 0004 in place.
+revoke insert (id, email, phone, display_name, avatar_url, onboarding_status,
+               last_login_at, role, created_at, updated_at),
+       update (email, phone, display_name, avatar_url, onboarding_status,
+               last_login_at, updated_at)
+on public.profiles from public, anon, authenticated;
 
 grant select on table
   public.profiles, public.student_profiles, public.tutors, public.tuitions,

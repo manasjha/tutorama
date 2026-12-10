@@ -50,15 +50,13 @@ export function GoogleLoginButton({ disabled = false }: GoogleLoginButtonProps) 
     setErrorMessage(null);
     setIsConnecting(true);
 
-    await trackEvent({
-      eventName: analyticsEvents.googleLoginClicked,
-      pagePath: "/login",
-      properties: {
-        auth_method: "google",
-      },
-    });
-
     try {
+      await trackEvent({
+        eventName: analyticsEvents.googleLoginClicked,
+        pagePath: "/login",
+        properties: { auth_method: "google" },
+      });
+
       if (!isSupabaseConfigured()) {
         throw new Error("Supabase is not configured.");
       }

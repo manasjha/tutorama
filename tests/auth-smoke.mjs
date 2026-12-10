@@ -1,74 +1,120 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { createServerClient } from "@supabase/ssr";
+import { combineChunks, createChunks, createServerClient } from "@supabase/ssr";
 
-const { NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY } =
-  process.env;
-const appUrl = new URL(NEXT_PUBLIC_SITE_URL);
-const supabaseUrl = new URL(NEXT_PUBLIC_SUPABASE_URL);
+const { NEXT_PUBLIC_SUPABASE_URL: supabaseUrl, NEXT_PUBLIC_SUPABASE_ANON_KEY: key } = process.env;
+const appUrl = process.env.AUTH_TEST_APP_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
-for (const url of [appUrl, supabaseUrl]) {
-  assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(url.hostname), "Use only a disposable local stack");
+for (const url of [supabaseUrl, appUrl]) {
+  assert.ok(
+    url && ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname),
+    "Use loopback URLs for both the app and disposable Supabase.",
+  );
 }
-assert.ok(NEXT_PUBLIC_SUPABASE_ANON_KEY);
+assert.ok(key, "Set the disposable Supabase publishable or anon key.");
 
 const cookies = new Map();
-const supabase = createServerClient(supabaseUrl.href, NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+const client = createServerClient(supabaseUrl, key, {
   cookies: {
     getAll: () => Array.from(cookies, ([name, value]) => ({ name, value })),
-    setAll: (changes) => {
-      for (const { name, value } of changes) {
-        if (value) cookies.set(name, value);
-        else cookies.delete(name);
+    setAll: (next) => {
+      for (const { name, value, options } of next) {
+        if (options.maxAge === 0) cookies.delete(name);
+        else cookies.set(name, value);
       }
     },
   },
 });
 
-function request(path, cookie) {
+function request(path, sessionCookies = new Map()) {
   return fetch(new URL(path, appUrl), {
-    headers: cookie ? { cookie } : undefined,
+    headers: { cookie: Array.from(sessionCookies, ([name, value]) => `${name}=${value}`).join("; ") },
     redirect: "manual",
-    signal: AbortSignal.timeout(12_000),
+    signal: AbortSignal.timeout(10_000),
   });
 }
 
-async function assertRedirect(path, destination, cookie) {
-  const response = await request(path, cookie);
-  assert.equal(response.status, 307, path);
-  assert.equal(new URL(response.headers.get("location"), appUrl).pathname +
-    new URL(response.headers.get("location"), appUrl).search, destination, path);
+function destination(response, path) {
+  assert.equal(response.status, 307);
+  const url = new URL(response.headers.get("location"), appUrl);
+  assert.equal(url.origin, new URL(appUrl).origin);
+  assert.equal(url.pathname, path);
+  return url.searchParams;
 }
 
-const landing = await request("/");
-assert.equal(landing.status, 200);
-assert.match(await landing.text(), /href="\/login"/);
-assert.match(await (await request("/login")).text(), /Continue with Google/);
-await assertRedirect("/dashboard", "/login?error=session_expired");
-await assertRedirect("/admin", "/login?error=session_expired");
-await assertRedirect("/auth/callback?error=access_denied", "/login?error=google_callback_failed");
-const badCookie = `sb-${supabaseUrl.hostname.split(".")[0]}-auth-token=malformed`;
-await assertRedirect("/profile", "/login?error=session_expired", badCookie);
-assert.equal((await request("/login?error=session_expired", badCookie)).status, 200);
-
-// Create a synthetic user through local Auth to exercise the same verified SSR
-// session and database trigger used after Google. Local password auth is test-only.
-const credentials = { email: `foundation-${randomUUID()}@example.test`, password: randomUUID() };
-const signup = await supabase.auth.signUp(credentials);
-assert.ok(signup.data.session, "Confirm local test signup is enabled");
-assert.equal((await supabase.auth.signOut()).error, null);
-const login = await supabase.auth.signInWithPassword(credentials);
-assert.ok(login.data.session, "Local sign-in failed");
-assert.equal(login.data.user.id, signup.data.user.id);
-
-const cookie = Array.from(cookies, ([name, value]) => `${name}=${value}`).join("; ");
-await assertRedirect("/login", "/onboarding", cookie);
-await assertRedirect("/dashboard", "/onboarding", cookie);
-for (let requestNumber = 0; requestNumber < 2; requestNumber++) {
-  const onboarding = await request("/onboarding", cookie);
-  assert.equal(onboarding.status, 200);
-  assert.match(await onboarding.text(), /Welcome to Tutorama/);
+assert.equal((await request("/")).status, 200);
+const login = await request("/login");
+assert.equal(login.status, 200);
+assert.match(await login.text(), /Continue with Google/);
+for (const path of ["/dashboard", "/onboarding", "/profile", "/tuitions", "/classes/schedule", "/admin"]) {
+  const params = destination(await request(path), "/login");
+  assert.equal(params.get("next"), path);
+  assert.equal(params.get("error"), "session_expired");
 }
-const admin = await request("/admin", cookie);
-assert.match(await admin.text(), /Admin access required/);
-console.log("Landing, login, callback cancellation, invalid session, protected routes, returning session, onboarding, and parent admin denial passed.");
+assert.equal(
+  destination(await request("/auth/callback?error=access_denied"), "/login").get("error"),
+  "google_callback_failed",
+);
+const cookieName = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
+const staleCookies = new Map([[cookieName, "invalid"]]);
+assert.equal((await request("/", staleCookies)).status, 200);
+assert.equal((await request("/login?error=google_callback_failed", staleCookies)).status, 200);
+destination(await request("/dashboard", staleCookies), "/login");
+
+const credentials = { email: `prd4-${randomUUID()}@example.com`, password: randomUUID() };
+const signup = await client.auth.signUp(credentials);
+assert.ifError(signup.error);
+assert.ok(signup.data.session, "Use a disposable Supabase with email confirmation disabled for the test.");
+
+try {
+  const profile = await client.from("profiles").select("role,onboarding_status").single();
+  assert.ifError(profile.error);
+  assert.deepEqual(profile.data, { role: "parent", onboarding_status: "not_started" });
+
+  destination(await request("/dashboard", cookies), "/onboarding");
+  destination(await request("/login", cookies), "/onboarding");
+  for (let i = 0; i < 2; i++) {
+    const onboarding = await request("/onboarding", cookies);
+    assert.equal(onboarding.status, 200);
+    assert.match(await onboarding.text(), /Welcome to Tutorama/);
+  }
+
+  // Age the stored session so the app refreshes it against local Auth.
+  const storedCookie = await combineChunks(cookieName, (name) => Promise.resolve(cookies.get(name)));
+  assert.ok(storedCookie?.startsWith("base64-"));
+  const session = JSON.parse(Buffer.from(storedCookie.slice(7), "base64url").toString());
+  session.expires_at = 1;
+  const agedValue = `base64-${Buffer.from(JSON.stringify(session)).toString("base64url")}`;
+  const agedCookies = new Map(createChunks(cookieName, agedValue, 512).map(({ name, value }) => [name, value]));
+  const renewed = await request("/onboarding", agedCookies);
+  assert.equal(renewed.status, 200);
+  assert.match(renewed.headers.get("cache-control"), /no-store/);
+  const renewedCookies = new Map();
+  for (const header of renewed.headers.getSetCookie()) {
+    const [pair] = header.split(";");
+    const separator = pair.indexOf("=");
+    if (!header.includes("Max-Age=0")) {
+      renewedCookies.set(pair.slice(0, separator), decodeURIComponent(pair.slice(separator + 1)));
+    }
+  }
+  assert.ok(renewedCookies.size, "Refresh must emit new cookies.");
+  assert.equal((await request("/onboarding", renewedCookies)).status, 200);
+  cookies.clear();
+  for (const [name, value] of renewedCookies) cookies.set(name, value);
+
+  const admin = await request("/admin", cookies);
+  assert.equal(admin.status, 200);
+  assert.match(await admin.text(), /Admin access required/);
+
+  assert.ifError((await client.auth.signOut()).error);
+  assert.equal(cookies.size, 0);
+  destination(await request("/dashboard", cookies), "/login");
+
+  const returning = await client.auth.signInWithPassword(credentials);
+  assert.ifError(returning.error);
+  destination(await request("/dashboard", cookies), "/onboarding");
+} finally {
+  if (cookies.size) await client.auth.signOut();
+}
+
+console.log("Auth smoke passed for public routes, callback failure, stale cookies, protected routes, parent onboarding, cookie refresh, admin denial, and local returning sessions.");

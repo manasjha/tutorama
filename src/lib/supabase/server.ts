@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import type { Database } from "@/types/database";
 
 import { fetchWithTimeout } from "./request";
+import { getSessionCookieKey } from "./session-request";
 
 export function isSupabaseConfigured() {
   return Boolean(
@@ -44,9 +45,8 @@ export async function createClient() {
 }
 
 export async function clearLocalAuthCookies() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!url) return;
-  const storageKey = `sb-${new URL(url).hostname.split(".")[0]}-auth-token`;
+  const storageKey = getSessionCookieKey();
+  if (!storageKey) return;
   const cookieStore = await cookies();
   for (const { name } of cookieStore.getAll()) {
     if (
