@@ -15,7 +15,7 @@ import { saveBooking } from "./actions";
 import { Materials } from "./Materials";
 import {
   estimateTopic, objectives, timeLimitMessage, topicCountMessage, type AttachmentSummary,
-  type BookingDraft, type BookingInput, type CurriculumTopic, type TopicSnapshot,
+  type BookingDraft, type BookingInput, type CurriculumTopic, type EstimateConfig, type TopicSnapshot,
 } from "./model";
 
 type Saved = { draft: BookingDraft; snapshots: TopicSnapshot[] };
@@ -25,10 +25,13 @@ function track(event: LearningEvent, value?: string) {
   void recordLearningEvent(event, appRoutes.scheduleClass, value);
 }
 
-export function BookingForm({ topics, saved, needsReview, preferences, attachments }: {
-  topics: CurriculumTopic[]; saved: Saved | null; needsReview: boolean;
+export function BookingForm({ topics, saved, config, catalogueChanged, estimateChanged, preferences, attachments }: {
+  topics: CurriculumTopic[]; saved: Saved | null; config: EstimateConfig;
+  catalogueChanged: boolean; estimateChanged: boolean;
   preferences: Preference[]; attachments: AttachmentSummary[];
 }) {
+  const [estimate, setEstimate] = useState(config);
+  const [reviewEstimate, setReviewEstimate] = useState(estimateChanged);
   const subjects = [...new Set(topics.map((topic) => topic.subject))].sort();
   const preferred = preferences.map(({ subject }) => subject).filter((subject) => subjects.includes(subject));
   const otherSubjects = subjects.filter((subject) => !preferred.includes(subject));
@@ -38,7 +41,7 @@ export function BookingForm({ topics, saved, needsReview, preferences, attachmen
   const draft = saved?.draft;
   const [input, setInput] = useState<BookingInput>({
     subject: draft && subjects.includes(draft.subject) ? draft.subject : "",
-    topicIds: needsReview ? [] : saved?.snapshots.map((topic) => topic.topic_id) ?? [],
+    topicIds: catalogueChanged ? [] : saved?.snapshots.map((topic) => topic.topic_id) ?? [],
     objective: draft?.learning_objective ?? "",
     expertise: draft?.current_expertise_snapshot ?? "grade_level",
     challenge: draft?.challenge_level_snapshot ?? "balanced",
@@ -46,7 +49,7 @@ export function BookingForm({ topics, saved, needsReview, preferences, attachmen
   });
   const [id, setId] = useState(draft?.id ?? null);
   const revision = useRef({ id: draft?.id ?? null, revision: draft?.revision ?? null });
-  const [complete, setComplete] = useState(!needsReview && draft?.current_step === "address_timing");
+  const [complete, setComplete] = useState(!catalogueChanged && !estimateChanged && draft?.current_step === "address_timing");
   const [pending, setPending] = useState<"save" | "continue" | null>(null);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
@@ -57,9 +60,9 @@ export function BookingForm({ topics, saved, needsReview, preferences, attachmen
   const retry = useRef<Job | null>(null);
   const debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const message = useRef<HTMLHeadingElement>(null);
-  const invalidated = useRef(needsReview);
+  const invalidated = useRef(catalogueChanged);
   const total = topics.reduce((sum, topic) => input.topicIds.includes(topic.id)
-    ? sum + (estimateTopic(topic, input.expertise, input.challenge) ?? 0) : sum, 0);
+    ? sum + (estimateTopic(estimate, topic, input.expertise, input.challenge) ?? 0) : sum, 0);
   const overTime = input.topicIds.length === 2 && total > 70;
   const visible = topics.filter((topic) => topic.subject === input.subject &&
     topic.topic_name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
@@ -84,10 +87,19 @@ export function BookingForm({ topics, saved, needsReview, preferences, attachmen
         setError("");
         let result;
         try {
-          result = await saveBooking(job.input, revision.current.id, revision.current.revision, job.requestId, job.complete);
+          result = await saveBooking(job.input, revision.current.id, revision.current.revision, job.requestId, job.complete, estimate.version);
         } catch {
           retry.current = job;
           setError("We couldn’t confirm the save. Your changes are still here. Try again.");
+          return;
+        }
+        if (result.config) {
+          // Keep local inputs visible and require another explicit Continue with the new estimate.
+          retry.current = null;
+          queued.current = null;
+          setEstimate(result.config);
+          setReviewEstimate(true);
+          setComplete(false);
           return;
         }
         if (!result.data) {
@@ -101,6 +113,7 @@ export function BookingForm({ topics, saved, needsReview, preferences, attachmen
         revision.current = { id: savedId, revision: savedRevision };
         setId(savedId);
         if (job.complete && step === "address_timing") {
+          setReviewEstimate(false);
           setComplete(true);
           requestAnimationFrame(() => message.current?.focus());
         }
@@ -160,7 +173,7 @@ export function BookingForm({ topics, saved, needsReview, preferences, attachmen
       setRule("You can choose a maximum of two topics.");
       return;
     }
-    const minutes = estimateTopic(topic, input.expertise, input.challenge);
+    const minutes = estimateTopic(estimate, topic, input.expertise, input.challenge);
     if (minutes === null) {
       setRule("The estimate is unavailable for this topic. Try another topic or contact Tutorama.");
       return;
@@ -187,7 +200,10 @@ export function BookingForm({ topics, saved, needsReview, preferences, attachmen
   return (
     <div className="grid max-w-3xl gap-4">
       {saved && <LearningView event="booking_draft_resumed" value={saved.draft.id} />}
-      {needsReview && <ErrorState title="Review your topics" message="The curriculum has changed since this booking was saved. Choose current topics to continue." />}
+      {catalogueChanged && <ErrorState title="Review your topics" message="The curriculum has changed since this booking was saved. Choose current topics to continue." />}
+      {reviewEstimate && <Card className="bg-trust-blue/5 text-sm">
+        <p role="status">The estimate has been updated. Review the recommended classes before continuing.</p>
+      </Card>}
       {complete ? (
         <Card className="grid gap-3">
           <h2 ref={message} tabIndex={-1} className="font-heading text-xl font-semibold">Learning requirements saved</h2>
@@ -237,7 +253,7 @@ export function BookingForm({ topics, saved, needsReview, preferences, attachmen
                 )}
                 <div className="grid max-h-96 gap-2 overflow-y-auto p-1">
                   {visible.map((topic) => {
-                    const minutes = estimateTopic(topic, input.expertise, input.challenge);
+                    const minutes = estimateTopic(estimate, topic, input.expertise, input.challenge);
                     return <label key={topic.id} className="flex min-h-12 items-start gap-3 rounded-xl border border-border-soft p-3 text-sm has-[:checked]:border-trust-blue has-[:checked]:bg-trust-blue/5">
                       <input className="mt-1" type="checkbox" disabled={minutes === null}
                         checked={input.topicIds.includes(topic.id)} onChange={() => selectTopic(topic)} />

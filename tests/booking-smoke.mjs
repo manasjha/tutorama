@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { createServerClient } from "@supabase/ssr";
@@ -7,8 +8,10 @@ import { createClient } from "@supabase/supabase-js";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const configPsql = process.env.BOOKING_TEST_CONFIG_PSQL;
+const appWithoutStorage = process.env.BOOKING_TEST_NO_STORAGE_APP_URL;
 const app = process.env.AUTH_TEST_APP_URL ?? "http://127.0.0.1:3100";
-for (const endpoint of [url, app]) assert.equal(new URL(endpoint).hostname, "127.0.0.1", "Use disposable loopback services");
+for (const endpoint of [url, app, appWithoutStorage].filter(Boolean)) assert.equal(new URL(endpoint).hostname, "127.0.0.1", "Use disposable loopback services");
 assert.ok(key && serviceKey);
 const service = createClient(url, serviceKey, { auth: { persistSession: false } });
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE ?? "playwright");
@@ -90,7 +93,7 @@ try {
 
   const draft = await checked(client.from("booking_drafts").select("*").single());
   assert.deepEqual(await checked(other.client.from("booking_drafts").select("id")), []);
-  const request = { id: draft.id, revision: draft.revision, requestId: randomUUID(), subject: "Mathematics",
+  const request = { configVersion: draft.config_version, id: draft.id, revision: draft.revision, requestId: randomUUID(), subject: "Mathematics",
     objective: "revision", expertise: "grade_level", challenge: "balanced", context: "Focus on worked examples", complete: true };
   const math = bank.filter((topic) => topic.board === "CBSE" && topic.grade === "6" && topic.subject === "Mathematics");
   const science = bank.find((topic) => topic.board === "CBSE" && topic.grade === "6" && topic.subject === "Science");
@@ -110,6 +113,8 @@ try {
   } })).error?.message, "booking_conflict");
   console.log("PASS mobile booking, persisted context, minimum/rounding/long topic, invalid selections and stale writes");
 
+  await page.getByRole("searchbox").fill("Lines and Angles");
+  await page.getByRole("button", { name: "Remove Lines and Angles" }).waitFor();
   const picker = page.locator('input[type="file"]');
   await picker.setInputFiles(fake);
   await page.getByRole("button", { name: "Upload file" }).click();
@@ -123,6 +128,16 @@ try {
   assert.ok((await other.client.storage.from("booking-materials").createSignedUrl(file.object_path, 60)).error);
   assert.ok(!(await fetch(`${url}/storage/v1/object/public/booking-materials/${file.object_path}`)).ok);
   await page.getByRole("button", { name: "View", exact: true }).click();
+  if (appWithoutStorage) {
+    const privateRoute = `/api/booking-materials/${draft.id}/${file.id}`;
+    const unavailable = await context.request.get(`${appWithoutStorage}${privateRoute}`);
+    assert.equal(unavailable.status(), 503);
+    assert.match(await unavailable.text(), /Learning materials are temporarily unavailable/);
+    const otherContext = await browser.newContext();
+    await otherContext.addCookies([...other.cookies.values()].map(({ name, value }) => ({ name, value, url: appWithoutStorage })));
+    assert.equal((await otherContext.request.get(`${appWithoutStorage}${privateRoute}`)).status(), 404);
+    await otherContext.close();
+  }
   const signed = await page.getByRole("link", { name: /Open file/ }).getAttribute("href");
   const document = await fetch(signed);
   assert.ok(document.ok);
@@ -151,7 +166,23 @@ try {
   }
   console.log("PASS invalid contents, private storage, signed read, replacement, deletion and concurrent file limit");
 
-  await page.getByRole("button", { name: "Continue to Address & Timing" }).click();
+  if (appWithoutStorage) {
+    const alternate = await context.newPage();
+    await alternate.goto(`${appWithoutStorage}/classes/schedule`);
+    await alternate.getByRole("searchbox").fill("Lines and Angles");
+    await alternate.getByRole("button", { name: "Remove Lines and Angles" }).waitFor();
+    await alternate.locator('input[type="file"]').setInputFiles(material);
+    await alternate.getByRole("button", { name: "Upload file" }).click();
+    await alternate.getByText(/Learning materials are temporarily unavailable/).waitFor();
+    assert.equal(await alternate.getByRole("button", { name: "Upload file" }).isEnabled(), true);
+    await alternate.getByRole("button", { name: "Continue to Address & Timing" }).click();
+    await alternate.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
+    await alternate.close();
+    await page.reload();
+    console.log("PASS missing Storage key: private read fails securely, upload can retry, and booking can finish");
+  } else {
+    await page.getByRole("button", { name: "Continue to Address & Timing" }).click();
+  }
   await page.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
   await page.getByRole("link", { name: "Back to Home" }).click();
   await page.getByRole("link", { name: "Continue Booking" }).waitFor();
@@ -175,6 +206,42 @@ try {
   await context.addCookies([...owner.cookies.values()].map(({ name, value }) => ({ name, value, url: app })));
   await page.goto(`${app}/classes/schedule`);
   await page.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
+
+  if (configPsql) {
+    const versions = [`test-${randomUUID()}`, `test-${randomUUID()}`];
+    const sql = (input) => execFileSync(configPsql, ["-X", "-q", "-v", "ON_ERROR_STOP=1"], { input });
+    const active = () => checked(client.from("booking_drafts").select("config_version,revision,total_minutes").eq("id", draft.id).single());
+    const before = await active();
+    assert.equal(before.config_version, "2026-27-v1");
+    assert.equal(before.total_minutes, 130);
+    const activate = (version, high) => sql(`
+      begin;
+      insert into public.booking_estimate_versions
+        select '${version}', jsonb_set(page_rates, '{High}', '${high}'), expertise_percent, challenge_percent
+        from public.booking_estimate_versions where version = '2026-27-v1';
+      update public.booking_estimate_policy set active_version = '${version}';
+      commit;
+    `);
+
+    try {
+      activate(versions[0], 4);
+      await page.reload();
+      await page.getByText(/The estimate has been updated/).waitFor();
+      await page.getByRole("heading", { name: "Recommended: 4 classes of 50 minutes each." }).waitFor();
+      assert.ok(await page.getByRole("checkbox", { name: /Lines and Angles/ }).isChecked());
+      assert.deepEqual(await active(), before);
+      activate(versions[1], 2);
+      await page.getByRole("button", { name: "Continue to Address & Timing" }).click();
+      await page.getByRole("heading", { name: "Recommended: 2 classes of 50 minutes each." }).waitFor();
+      assert.deepEqual(await active(), before);
+      await page.getByRole("button", { name: "Continue to Address & Timing" }).click();
+      await page.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
+      assert.deepEqual(await active(), { config_version: versions[1], revision: before.revision + 1, total_minutes: 80 });
+      console.log("PASS estimate activation updates the recommendation, retains selected topics, and requires fresh confirmation");
+    } finally {
+      sql("update public.booking_estimate_policy set active_version = '2026-27-v1';");
+    }
+  }
 
   await checked(service.from("booking_drafts").update({ expires_at: new Date(0).toISOString() }).eq("id", draft.id));
   await checked(service.rpc("booking_materials_to_clean"));

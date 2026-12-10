@@ -1,4 +1,4 @@
-import type { Attachment, BookingDraft, TopicSnapshot, CurriculumTopic, SaveBookingResult } from "@/features/booking/model";
+import type { Attachment, BookingDraft, TopicSnapshot, CurriculumTopic, EstimateConfig, SaveBookingResult } from "@/features/booking/model";
 
 type ReadTable<Row, Relationships = []> = { Row: Row; Insert: never; Update: never; Relationships: Relationships };
 
@@ -415,6 +415,7 @@ export type Database = {
       };
     };
     Views: {
+      active_booking_estimate_config: { Row: EstimateConfig; Relationships: [] };
       active_curriculum_topics: { Row: CurriculumTopic; Relationships: [] };
     };
     Functions: {

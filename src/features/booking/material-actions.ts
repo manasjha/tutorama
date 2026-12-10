@@ -7,6 +7,7 @@ import { createServiceClient } from "@/lib/supabase/service-role";
 import { bucket, categories, maxFileBytes, type Attachment } from "./model";
 
 type Upload = { filename: string; mime: string; size: number; category: string; note: string; replaces: string | null };
+const unavailable = "Learning materials are temporarily unavailable. You can try again later or continue without adding a file.";
 const extensions: Record<string, RegExp> = {
   "application/pdf": /\.pdf$/i,
   "image/jpeg": /\.jpe?g$/i,
@@ -43,6 +44,7 @@ export async function reserveMaterial(draftId: string, input: Upload) {
     return { error: "Choose a PDF, JPG or PNG up to 10 MB and check the category and note." };
   }
   const service = createServiceClient();
+  if (!service) return { error: unavailable };
   const keys = { account: user.id, draft_key: draftId };
   const { data, error } = await service.rpc("mutate_booking_attachment", {
     ...keys, operation: "reserve", payload: input,
@@ -62,6 +64,7 @@ export async function reserveMaterial(draftId: string, input: Upload) {
 export async function finishMaterial(draftId: string, id: string) {
   const { user, supabase } = await requireCompletedOnboarding();
   const service = createServiceClient();
+  if (!service) return { error: unavailable };
   const args = { account: user.id, draft_key: draftId, payload: { id } };
   const { data: pending } = await service.rpc("mutate_booking_attachment", { ...args, operation: "pending" });
   if (!pending) {
@@ -84,6 +87,7 @@ export async function finishMaterial(draftId: string, id: string) {
 export async function cancelMaterial(draftId: string, id: string) {
   const { user, supabase } = await getVerifiedParentSession();
   const service = createServiceClient();
+  if (!service) return;
   const { data } = await service.rpc("mutate_booking_attachment", {
     account: user.id, draft_key: draftId, operation: "cancel", payload: { id },
   });
@@ -97,6 +101,7 @@ export async function cancelMaterial(draftId: string, id: string) {
 export async function deleteMaterial(draftId: string, id: string) {
   const { user, supabase } = await requireCompletedOnboarding();
   const service = createServiceClient();
+  if (!service) return { error: unavailable };
   const { data, error } = await service.rpc("mutate_booking_attachment", {
     account: user.id, draft_key: draftId, operation: "delete", payload: { id },
   });
@@ -112,7 +117,9 @@ export async function viewMaterial(draftId: string, id: string) {
   const { data } = await supabase.from("booking_attachments").select("object_path,filename")
     .eq("draft_id", draftId).eq("id", id).maybeSingle();
   if (!data) return { error: "This file is unavailable." };
-  const { data: url } = await createServiceClient().storage.from(bucket)
+  const service = createServiceClient();
+  if (!service) return { error: unavailable, unavailable: true };
+  const { data: url } = await service.storage.from(bucket)
     .createSignedUrl(data.object_path, 60, { download: data.filename });
   return url ? { url: url.signedUrl } : { error: "Couldn’t open the file. Try again." };
 }

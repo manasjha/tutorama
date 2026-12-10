@@ -13,9 +13,12 @@ export const maxFileBytes = 10 * 1024 * 1024;
 export const timeLimitMessage = "These topics are likely to need more focused tutoring time. Choose one topic for this class or select a smaller second topic.";
 export const topicCountMessage = "Choose one or two topics to continue.";
 
-const rates = { Low: 1, Medium: 2, High: 3 };
-const expertiseFactors = { foundation_support: 125, developing: 110, grade_level: 100, strong: 90 };
-const challengeFactors = { foundation: 90, balanced: 100, stretch: 120 };
+export type EstimateConfig = {
+  version: string;
+  page_rates: Record<"Low" | "Medium" | "High", number>;
+  expertise_percent: Record<string, number>;
+  challenge_percent: Record<string, number>;
+};
 
 export type CurriculumTopic = {
   id: string;
@@ -31,17 +34,18 @@ export type CurriculumTopic = {
   source_sequence: number;
   topic_group: string | null;
   estimated_pages: number;
-  sizing: keyof typeof rates;
+  sizing: keyof EstimateConfig["page_rates"];
   page_count_basis: string;
   summary: string | null;
   key_concepts: string[] | null;
   self_practice_minutes: number | null;
 };
 
-export function estimateTopic(topic: Pick<CurriculumTopic, "estimated_pages" | "sizing">, expertise: string, challenge: string) {
-  const rate = rates[topic.sizing];
-  const level = expertiseFactors[expertise as keyof typeof expertiseFactors];
-  const stretch = challengeFactors[challenge as keyof typeof challengeFactors];
+export function estimateTopic(config: EstimateConfig, topic: Pick<CurriculumTopic, "estimated_pages" | "sizing">,
+  expertise: string, challenge: string) {
+  const rate = config.page_rates[topic.sizing];
+  const level = config.expertise_percent[expertise];
+  const stretch = config.challenge_percent[challenge];
   if (!rate || !level || !stretch || !Number.isInteger(topic.estimated_pages) || topic.estimated_pages <= 0) return null;
   const raw = topic.estimated_pages * rate * level * stretch;
   return Math.max(20, Math.floor((raw + 50_000) / 100_000) * 10);
@@ -118,4 +122,5 @@ export type SaveBookingResult = {
   created: boolean;
   completed: boolean;
   changed: boolean;
+  configVersion: string;
 };

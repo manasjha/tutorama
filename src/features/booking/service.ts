@@ -1,5 +1,4 @@
 import type { createClient } from "@/lib/supabase/server";
-import { estimateTopic } from "./model";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
@@ -25,21 +24,26 @@ export async function loadBookingTopics(supabase: Client, board: string, grade: 
   return data;
 }
 
+export async function loadEstimateConfig(supabase: Client) {
+  const { data, error } = await supabase.from("active_booking_estimate_config").select("*").single();
+  if (error) throw new Error("Could not load the current booking estimate configuration");
+  return data;
+}
+
 export async function loadBooking(supabase: Client, studentId: string, board: string, grade: string) {
-  const [topics, saved] = await Promise.all([
-    loadBookingTopics(supabase, board, grade), loadActiveBooking(supabase, studentId),
+  const [topics, saved, config] = await Promise.all([
+    loadBookingTopics(supabase, board, grade), loadActiveBooking(supabase, studentId), loadEstimateConfig(supabase),
   ]);
-  if (!saved) return { topics, saved, attachments: [], needsReview: false };
+  if (!saved) return { topics, saved, config, attachments: [], catalogueChanged: false, estimateChanged: false };
   const { draft, snapshots } = saved;
   const selected = snapshots.map((snapshot) => topics.find((topic) =>
     topic.id === snapshot.topic_id && topic.subject === draft.subject));
-  const needsReview = draft.config_version !== "2026-27-v1" || !topics.some((topic) => topic.version_id === draft.version_id && topic.subject === draft.subject)
+  const catalogueChanged = !topics.some((topic) => topic.version_id === draft.version_id && topic.subject === draft.subject)
     || selected.some((topic, index) => !topic || topic.topic_name !== snapshots[index].topic_name
       || topic.source_id !== snapshots[index].source_id || topic.estimated_pages !== snapshots[index].estimated_pages
-      || topic.sizing !== snapshots[index].sizing || estimateTopic(topic, draft.current_expertise_snapshot,
-        draft.challenge_level_snapshot) !== snapshots[index].applied_minutes);
+      || topic.sizing !== snapshots[index].sizing);
   const { data: attachments, error } = await supabase.from("booking_attachments")
     .select("id,filename,category,note,size_bytes").eq("draft_id", draft.id).order("created_at");
   if (error) throw new Error("Could not load learning materials");
-  return { topics, saved, attachments, needsReview };
+  return { topics, saved, config, attachments, catalogueChanged, estimateChanged: draft.config_version !== config.version };
 }

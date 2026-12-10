@@ -14,7 +14,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','a4200000-0000-0000-0000-000000000001',true);
 do $$
 declare
-  base jsonb := '{"subject":"Science","objective":"revision","expertise":"grade_level","challenge":"balanced","complete":true}';
+  base jsonb := '{"configVersion":"2026-27-v1","subject":"Science","objective":"revision","expertise":"grade_level","challenge":"balanced","complete":true}';
   topic_pair uuid[];
   result jsonb;
   request_id uuid := gen_random_uuid();

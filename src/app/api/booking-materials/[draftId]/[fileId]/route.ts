@@ -7,6 +7,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ dra
   const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
   if (uuid.test(draftId) && uuid.test(fileId)) {
     const result = await viewMaterial(draftId, fileId);
+    if (result.unavailable) return new Response(result.error, { status: 503, headers });
     if (result.url) return new Response(null, { status: 302, headers: { ...headers, Location: result.url } });
   }
   return new Response("File unavailable", { status: 404, headers });
