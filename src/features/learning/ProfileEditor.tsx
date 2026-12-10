@@ -6,13 +6,14 @@ import { appRoutes } from "@/lib/constants/routes";
 import { recordLearningEvent } from "./record-event";
 import { LearningForm } from "./LearningForm";
 import { LearningSummary } from "./LearningFields";
+import type { SubjectCatalogue } from "./catalogue";
 import type { LearningInput } from "./options";
 
-export function ProfileEditor({ input }: { input: LearningInput }) {
+export function ProfileEditor({ input, catalogue }: { input: LearningInput; catalogue: SubjectCatalogue }) {
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
   if (editing) {
-    return <LearningForm initial={input} editing resumeStep={1} onCancel={() => setEditing(false)}
+    return <LearningForm initial={input} catalogue={catalogue} editing resumeStep={1} onCancel={() => setEditing(false)}
       onSaved={() => { setEditing(false); setSaved(true); }} />;
   }
 

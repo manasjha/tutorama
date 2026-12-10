@@ -6,6 +6,8 @@ import { unstable_rethrow } from "next/navigation";
 import { getVerifiedParentSession } from "@/features/auth/route-gates";
 import { appRoutes } from "@/lib/constants/routes";
 import type { Json } from "@/types/database";
+import { curriculumSubjects } from "./catalogue";
+import { loadSubjectCatalogue } from "./service";
 import { validateStep, type LearningInput, type Step } from "./options";
 import { recordLearningEventAfterResponse } from "./persist-event";
 
@@ -20,8 +22,11 @@ export async function saveLearningInput(mode: Step | "edit", input: LearningInpu
   try {
     const { supabase, user } = await getVerifiedParentSession();
     const steps: Step[] = mode === "edit" ? [1, 2, 3] : [mode];
+    const available = steps.includes(2)
+      ? curriculumSubjects(await loadSubjectCatalogue(supabase), input.board, input.grade)
+      : [];
     for (const step of steps) {
-      const invalid = validateStep(input, step);
+      const invalid = validateStep(input, step, available);
       if (invalid) {
         recordLearningEventAfterResponse(supabase, user.id,
           mode === "edit" ? "student_profile_update_failed" : "onboarding_validation_failed",

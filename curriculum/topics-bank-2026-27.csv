@@ -1,0 +1,434 @@
+topic_id,board,class,subject,topic_name,display_order,academic_year,is_active,source_id,textbook_part_or_discipline,source_sequence,estimated_pages,sizing,page_count_basis
+CBSE-6-MAT-001,CBSE,6,Mathematics,Patterns in Mathematics,1,2026-27,TRUE,S001,,1,12,Low,NCERT printed-page span
+CBSE-6-MAT-002,CBSE,6,Mathematics,Lines and Angles,2,2026-27,TRUE,S001,,2,42,High,NCERT printed-page span
+CBSE-6-MAT-003,CBSE,6,Mathematics,Number Play,3,2026-27,TRUE,S001,,3,19,High,NCERT printed-page span
+CBSE-6-MAT-004,CBSE,6,Mathematics,Data Handling and Presentation,4,2026-27,TRUE,S001,,4,33,Medium,NCERT printed-page span
+CBSE-6-MAT-005,CBSE,6,Mathematics,Prime Time,5,2026-27,TRUE,S001,,5,22,Medium,NCERT printed-page span
+CBSE-6-MAT-006,CBSE,6,Mathematics,Perimeter and Area,6,2026-27,TRUE,S001,,6,22,High,NCERT printed-page span
+CBSE-6-MAT-007,CBSE,6,Mathematics,Fractions,7,2026-27,TRUE,S001,,7,36,High,NCERT printed-page span
+CBSE-6-MAT-008,CBSE,6,Mathematics,Playing with Constructions,8,2026-27,TRUE,S001,,8,30,Medium,NCERT printed-page span
+CBSE-6-MAT-009,CBSE,6,Mathematics,Symmetry,9,2026-27,TRUE,S001,,9,25,High,NCERT printed-page span
+CBSE-6-MAT-010,CBSE,6,Mathematics,The Other Side of Zero,10,2026-27,TRUE,S001,,10,30,Medium,NCERT printed-page span
+CBSE-6-SCI-001,CBSE,6,Science,The Wonderful World of Science,1,2026-27,TRUE,S002,,1,8,Low,NCERT printed-page span
+CBSE-6-SCI-002,CBSE,6,Science,Diversity in the Living World,2,2026-27,TRUE,S002,,2,26,Medium,NCERT printed-page span
+CBSE-6-SCI-003,CBSE,6,Science,Mindful Eating: A Path to a Healthy Body,3,2026-27,TRUE,S002,,3,26,Low,NCERT printed-page span
+CBSE-6-SCI-004,CBSE,6,Science,Exploring Magnets,4,2026-27,TRUE,S002,,4,18,Medium,NCERT printed-page span
+CBSE-6-SCI-005,CBSE,6,Science,Measurement of Length and Motion,5,2026-27,TRUE,S002,,5,22,Medium,NCERT printed-page span
+CBSE-6-SCI-006,CBSE,6,Science,Materials Around Us,6,2026-27,TRUE,S002,,6,22,Medium,NCERT printed-page span
+CBSE-6-SCI-007,CBSE,6,Science,Temperature and its Measurement,7,2026-27,TRUE,S002,,7,20,Low,NCERT printed-page span
+CBSE-6-SCI-008,CBSE,6,Science,A Journey through States of Water,8,2026-27,TRUE,S002,,8,20,Medium,NCERT printed-page span
+CBSE-6-SCI-009,CBSE,6,Science,Methods of Separation in Everyday Life,9,2026-27,TRUE,S002,,9,20,Medium,NCERT printed-page span
+CBSE-6-SCI-010,CBSE,6,Science,Living Creatures: Exploring their Characteristics,10,2026-27,TRUE,S002,,10,24,Medium,NCERT printed-page span
+CBSE-6-SCI-011,CBSE,6,Science,Nature’s Treasures,11,2026-27,TRUE,S002,,11,24,Low,NCERT printed-page span
+CBSE-6-SCI-012,CBSE,6,Science,Beyond Earth,12,2026-27,TRUE,S002,,12,22,Medium,NCERT printed-page span
+CBSE-6-SST-001,CBSE,6,Social Science,Locating Places on the Earth,1,2026-27,TRUE,S003,,1,20,Medium,Chapter PDF page count
+CBSE-6-SST-002,CBSE,6,Social Science,Oceans and Continents,2,2026-27,TRUE,S003,,2,14,Medium,Chapter PDF page count
+CBSE-6-SST-003,CBSE,6,Social Science,Landforms and Life,3,2026-27,TRUE,S003,,3,18,Low,Chapter PDF page count
+CBSE-6-SST-004,CBSE,6,Social Science,Timeline and Sources of History,4,2026-27,TRUE,S003,,4,16,Medium,Chapter PDF page count
+CBSE-6-SST-005,CBSE,6,Social Science,"India, That Is Bharat",5,2026-27,TRUE,S003,,5,10,Low,Chapter PDF page count
+CBSE-6-SST-006,CBSE,6,Social Science,The Beginnings of Indian Civilisation,6,2026-27,TRUE,S003,,6,20,Medium,Chapter PDF page count
+CBSE-6-SST-007,CBSE,6,Social Science,India’s Cultural Roots,7,2026-27,TRUE,S003,,7,20,Medium,Chapter PDF page count
+CBSE-6-SST-008,CBSE,6,Social Science,"Unity in Diversity, or ‘Many in the One’",8,2026-27,TRUE,S003,,8,12,Low,Chapter PDF page count
+CBSE-6-SST-009,CBSE,6,Social Science,Family and Community,9,2026-27,TRUE,S003,,9,12,Low,Chapter PDF page count
+CBSE-6-SST-010,CBSE,6,Social Science,Grassroots Democracy – Part 1: Governance,10,2026-27,TRUE,S003,,10,14,Low,Chapter PDF page count
+CBSE-6-SST-011,CBSE,6,Social Science,Grassroots Democracy – Part 2: Local Government in Rural Areas,11,2026-27,TRUE,S003,,11,10,Low,Chapter PDF page count
+CBSE-6-SST-012,CBSE,6,Social Science,Grassroots Democracy – Part 3: Local Government in Urban Areas,12,2026-27,TRUE,S003,,12,10,Low,Chapter PDF page count
+CBSE-6-SST-013,CBSE,6,Social Science,The Value of Work,13,2026-27,TRUE,S003,,13,12,Low,Chapter PDF page count
+CBSE-6-SST-014,CBSE,6,Social Science,Economic Activities Around Us,14,2026-27,TRUE,S003,,14,14,Medium,Chapter PDF page count
+CBSE-7-MAT-001,CBSE,7,Mathematics,Large Numbers Around Us,1,2026-27,TRUE,S004,1,1,23,Medium,NCERT printed-page span
+CBSE-7-MAT-002,CBSE,7,Mathematics,Arithmetic Expressions,2,2026-27,TRUE,S004,1,2,22,High,NCERT printed-page span
+CBSE-7-MAT-003,CBSE,7,Mathematics,A Peek Beyond the Point,3,2026-27,TRUE,S004,1,3,35,High,NCERT printed-page span
+CBSE-7-MAT-004,CBSE,7,Mathematics,Expressions using Letter-Numbers,4,2026-27,TRUE,S004,1,4,25,High,NCERT printed-page span
+CBSE-7-MAT-005,CBSE,7,Mathematics,Parallel and Intersecting Lines,5,2026-27,TRUE,S004,1,5,21,Medium,NCERT printed-page span
+CBSE-7-MAT-006,CBSE,7,Mathematics,Number Play,6,2026-27,TRUE,S004,1,6,19,Medium,NCERT printed-page span
+CBSE-7-MAT-007,CBSE,7,Mathematics,A Tale of Three Intersecting Lines,7,2026-27,TRUE,S004,1,7,27,High,NCERT printed-page span
+CBSE-7-MAT-008,CBSE,7,Mathematics,Working with Fractions,8,2026-27,TRUE,S004,1,8,27,High,NCERT printed-page span
+CBSE-7-MAT-009,CBSE,7,Mathematics,Geometric Twins,9,2026-27,TRUE,S005,2,1,23,High,NCERT printed-page span
+CBSE-7-MAT-010,CBSE,7,Mathematics,Operations with Integers,10,2026-27,TRUE,S005,2,2,23,High,NCERT printed-page span
+CBSE-7-MAT-011,CBSE,7,Mathematics,Finding Common Ground,11,2026-27,TRUE,S005,2,3,20,High,NCERT printed-page span
+CBSE-7-MAT-012,CBSE,7,Mathematics,Another Peek Beyond the Point,12,2026-27,TRUE,S005,2,4,30,High,NCERT printed-page span
+CBSE-7-MAT-013,CBSE,7,Mathematics,Connecting the Dots...,13,2026-27,TRUE,S005,2,5,39,High,NCERT printed-page span
+CBSE-7-MAT-014,CBSE,7,Mathematics,Constructions and Tilings,14,2026-27,TRUE,S005,2,6,28,Medium,NCERT printed-page span
+CBSE-7-MAT-015,CBSE,7,Mathematics,Finding the Unknown,15,2026-27,TRUE,S005,2,7,27,High,NCERT printed-page span
+CBSE-7-SCI-001,CBSE,7,Science,The Ever-Evolving World of Science,1,2026-27,TRUE,S006,,1,6,Low,NCERT printed-page span
+CBSE-7-SCI-002,CBSE,7,Science,"Exploring Substances: Acidic, Basic, and Neutral",2,2026-27,TRUE,S006,,2,16,Medium,NCERT printed-page span
+CBSE-7-SCI-003,CBSE,7,Science,Electricity: Circuits and their Components,3,2026-27,TRUE,S006,,3,18,Medium,NCERT printed-page span
+CBSE-7-SCI-004,CBSE,7,Science,The World of Metals and Non-metals,4,2026-27,TRUE,S006,,4,16,Medium,NCERT printed-page span
+CBSE-7-SCI-005,CBSE,7,Science,Changes Around Us: Physical and Chemical,5,2026-27,TRUE,S006,,5,16,Medium,NCERT printed-page span
+CBSE-7-SCI-006,CBSE,7,Science,Adolescence: A Stage of Growth and Change,6,2026-27,TRUE,S006,,6,16,Low,NCERT printed-page span
+CBSE-7-SCI-007,CBSE,7,Science,Heat Transfer in Nature,7,2026-27,TRUE,S006,,7,16,Medium,NCERT printed-page span
+CBSE-7-SCI-008,CBSE,7,Science,Measurement of Time and Motion,8,2026-27,TRUE,S006,,8,16,High,NCERT printed-page span
+CBSE-7-SCI-009,CBSE,7,Science,Life Processes in Animals,9,2026-27,TRUE,S006,,9,16,High,NCERT printed-page span
+CBSE-7-SCI-010,CBSE,7,Science,Life Processes in Plants,10,2026-27,TRUE,S006,,10,16,High,NCERT printed-page span
+CBSE-7-SCI-011,CBSE,7,Science,Light: Shadows and Reflections,11,2026-27,TRUE,S006,,11,16,Medium,NCERT printed-page span
+CBSE-7-SCI-012,CBSE,7,Science,"Earth, Moon, and the Sun",12,2026-27,TRUE,S006,,12,18,Medium,NCERT printed-page span
+CBSE-7-SST-001,CBSE,7,Social Science,Geographical Diversity of India,1,2026-27,TRUE,S007,1,1,26,Medium,NCERT printed-page span
+CBSE-7-SST-002,CBSE,7,Social Science,Understanding the Weather,2,2026-27,TRUE,S007,1,2,18,Medium,NCERT printed-page span
+CBSE-7-SST-003,CBSE,7,Social Science,Climates of India,3,2026-27,TRUE,S007,1,3,22,Medium,NCERT printed-page span
+CBSE-7-SST-004,CBSE,7,Social Science,New Beginnings: Cities and States,4,2026-27,TRUE,S007,1,4,16,High,NCERT printed-page span
+CBSE-7-SST-005,CBSE,7,Social Science,The Rise of Empires,5,2026-27,TRUE,S007,1,5,34,High,NCERT printed-page span
+CBSE-7-SST-006,CBSE,7,Social Science,The Age of Reorganisation,6,2026-27,TRUE,S007,1,6,28,Medium,NCERT printed-page span
+CBSE-7-SST-007,CBSE,7,Social Science,The Gupta Era: An Age of Tireless Creativity,7,2026-27,TRUE,S007,1,7,22,Medium,NCERT printed-page span
+CBSE-7-SST-008,CBSE,7,Social Science,How the Land Becomes Sacred,8,2026-27,TRUE,S007,1,8,18,Medium,NCERT printed-page span
+CBSE-7-SST-009,CBSE,7,Social Science,From the Rulers to the Ruled: Types of Governments,9,2026-27,TRUE,S007,1,9,24,Low,NCERT printed-page span
+CBSE-7-SST-010,CBSE,7,Social Science,The Constitution of India — An Introduction,10,2026-27,TRUE,S007,1,10,20,Low,NCERT printed-page span
+CBSE-7-SST-011,CBSE,7,Social Science,From Barter to Money,11,2026-27,TRUE,S007,1,11,18,Medium,NCERT printed-page span
+CBSE-7-SST-012,CBSE,7,Social Science,Understanding Markets,12,2026-27,TRUE,S007,1,12,26,Medium,NCERT printed-page span
+CBSE-7-SST-013,CBSE,7,Social Science,The Story of Indian Farming,13,2026-27,TRUE,S008,2,1,28,Medium,NCERT printed-page span
+CBSE-7-SST-014,CBSE,7,Social Science,India and Her Neighbours,14,2026-27,TRUE,S008,2,2,32,Medium,NCERT printed-page span
+CBSE-7-SST-015,CBSE,7,Social Science,Empires and Kingdoms: 6th to 10th Centuries,15,2026-27,TRUE,S008,2,3,36,High,NCERT printed-page span
+CBSE-7-SST-016,CBSE,7,Social Science,Turning Tides: 11th and 12th Centuries,16,2026-27,TRUE,S008,2,4,28,High,NCERT printed-page span
+CBSE-7-SST-017,CBSE,7,Social Science,"India, a Home to Many",17,2026-27,TRUE,S008,2,5,18,Low,NCERT printed-page span
+CBSE-7-SST-018,CBSE,7,Social Science,"The State, the Government, and You",18,2026-27,TRUE,S008,2,6,26,Medium,NCERT printed-page span
+CBSE-7-SST-019,CBSE,7,Social Science,Infrastructure: Engine of India’s Development,19,2026-27,TRUE,S008,2,7,24,Medium,NCERT printed-page span
+CBSE-7-SST-020,CBSE,7,Social Science,Banks and the Magic of Finance,20,2026-27,TRUE,S008,2,8,20,Medium,NCERT printed-page span
+CBSE-8-MAT-001,CBSE,8,Mathematics,A Square and A Cube,1,2026-27,TRUE,S009,1,1,18,Medium,NCERT printed-page span
+CBSE-8-MAT-002,CBSE,8,Mathematics,Power Play,2,2026-27,TRUE,S009,1,2,29,High,NCERT printed-page span
+CBSE-8-MAT-003,CBSE,8,Mathematics,A Story of Numbers,3,2026-27,TRUE,S009,1,3,34,Medium,NCERT printed-page span
+CBSE-8-MAT-004,CBSE,8,Mathematics,Quadrilaterals,4,2026-27,TRUE,S009,1,4,30,High,NCERT printed-page span
+CBSE-8-MAT-005,CBSE,8,Mathematics,Number Play,5,2026-27,TRUE,S009,1,5,24,High,NCERT printed-page span
+CBSE-8-MAT-006,CBSE,8,Mathematics,"We Distribute, Yet Things Multiply",6,2026-27,TRUE,S009,1,6,23,High,NCERT printed-page span
+CBSE-8-MAT-007,CBSE,8,Mathematics,Proportional Reasoning-1,7,2026-27,TRUE,S009,1,7,25,High,AI estimate – chapter end unavailable
+CBSE-8-MAT-008,CBSE,8,Mathematics,Fractions in Disguise,8,2026-27,TRUE,S010,2,1,32,High,NCERT printed-page span
+CBSE-8-MAT-009,CBSE,8,Mathematics,The Baudhayana-Pythagoras Theorem,9,2026-27,TRUE,S010,2,2,22,High,NCERT printed-page span
+CBSE-8-MAT-010,CBSE,8,Mathematics,Proportional Reasoning-2,10,2026-27,TRUE,S010,2,3,15,Medium,NCERT printed-page span
+CBSE-8-MAT-011,CBSE,8,Mathematics,Exploring Some Geometric Themes,11,2026-27,TRUE,S010,2,4,33,High,NCERT printed-page span
+CBSE-8-MAT-012,CBSE,8,Mathematics,Tales by Dots and Lines,12,2026-27,TRUE,S010,2,5,32,High,NCERT printed-page span
+CBSE-8-MAT-013,CBSE,8,Mathematics,Algebra Play,13,2026-27,TRUE,S010,2,6,13,High,NCERT printed-page span
+CBSE-8-MAT-014,CBSE,8,Mathematics,Area,14,2026-27,TRUE,S010,2,7,25,High,AI estimate – chapter end unavailable
+CBSE-8-SCI-001,CBSE,8,Science,Exploring the Investigative World of Science,1,2026-27,TRUE,S011,,1,7,Low,NCERT printed-page span
+CBSE-8-SCI-002,CBSE,8,Science,The Invisible Living World: Beyond Our Naked Eye,2,2026-27,TRUE,S011,,2,20,Medium,NCERT printed-page span
+CBSE-8-SCI-003,CBSE,8,Science,Health: The Ultimate Treasure,3,2026-27,TRUE,S011,,3,18,Medium,NCERT printed-page span
+CBSE-8-SCI-004,CBSE,8,Science,Electricity: Magnetic and Heating Effects,4,2026-27,TRUE,S011,,4,16,Medium,NCERT printed-page span
+CBSE-8-SCI-005,CBSE,8,Science,Exploring Forces,5,2026-27,TRUE,S011,,5,18,Medium,NCERT printed-page span
+CBSE-8-SCI-006,CBSE,8,Science,"Pressure, Winds, Storms, and Cyclones",6,2026-27,TRUE,S011,,6,18,High,NCERT printed-page span
+CBSE-8-SCI-007,CBSE,8,Science,Particulate Nature of Matter,7,2026-27,TRUE,S011,,7,18,High,NCERT printed-page span
+CBSE-8-SCI-008,CBSE,8,Science,"Nature of Matter: Elements, Compounds, and Mixtures",8,2026-27,TRUE,S011,,8,18,High,NCERT printed-page span
+CBSE-8-SCI-009,CBSE,8,Science,"The Amazing World of Solutes, Solvents, and Solutions",9,2026-27,TRUE,S011,,9,18,High,NCERT printed-page span
+CBSE-8-SCI-010,CBSE,8,Science,Light: Mirrors and Lenses,10,2026-27,TRUE,S011,,10,18,High,NCERT printed-page span
+CBSE-8-SCI-011,CBSE,8,Science,Keeping Time with the Skies,11,2026-27,TRUE,S011,,11,20,Medium,NCERT printed-page span
+CBSE-8-SCI-012,CBSE,8,Science,How Nature Works in Harmony,12,2026-27,TRUE,S011,,12,20,Medium,NCERT printed-page span
+CBSE-8-SCI-013,CBSE,8,Science,"Our Home: Earth, a Unique Life Sustaining Planet",13,2026-27,TRUE,S011,,13,18,Low,AI estimate – chapter end unavailable
+CBSE-8-SST-001,CBSE,8,Social Science,Natural Resources and Their Use,1,2026-27,TRUE,S012,1,1,19,Medium,NCERT printed-page span
+CBSE-8-SST-002,CBSE,8,Social Science,Reshaping India’s Political Map,2,2026-27,TRUE,S012,1,2,40,High,NCERT printed-page span
+CBSE-8-SST-003,CBSE,8,Social Science,The Rise of the Marathas,3,2026-27,TRUE,S012,1,3,22,High,NCERT printed-page span
+CBSE-8-SST-004,CBSE,8,Social Science,The Colonial Era in India,4,2026-27,TRUE,S012,1,4,34,High,NCERT printed-page span
+CBSE-8-SST-005,CBSE,8,Social Science,Universal Franchise and India’s Electoral System,5,2026-27,TRUE,S012,1,5,22,Medium,NCERT printed-page span
+CBSE-8-SST-006,CBSE,8,Social Science,The Parliamentary System: Legislature and Executive,6,2026-27,TRUE,S012,1,6,24,High,NCERT printed-page span
+CBSE-8-SST-007,CBSE,8,Social Science,Factors of Production,7,2026-27,TRUE,S012,1,7,23,Medium,NCERT printed-page span
+CBSE-8-SST-008,CBSE,8,Social Science,World Geography: Some Glimpses,8,2026-27,TRUE,S013,2,1,32,Medium,NCERT printed-page span
+CBSE-8-SST-009,CBSE,8,Social Science,India’s Long Road to Independence,9,2026-27,TRUE,S013,2,2,50,High,NCERT printed-page span
+CBSE-8-SST-010,CBSE,8,Social Science,A Journey Through Indian Architecture,10,2026-27,TRUE,S013,2,3,40,High,NCERT printed-page span
+CBSE-8-SST-011,CBSE,8,Social Science,The Role of the Judiciary in Our Society,11,2026-27,TRUE,S013,2,4,18,Medium,NCERT printed-page span
+CBSE-8-SST-012,CBSE,8,Social Science,Citizenship: Rights and Duties,12,2026-27,TRUE,S013,2,5,24,Low,NCERT printed-page span
+CBSE-8-SST-013,CBSE,8,Social Science,Dynamics of Population,13,2026-27,TRUE,S013,2,6,24,Medium,NCERT printed-page span
+CBSE-8-SST-014,CBSE,8,Social Science,India’s Urban Landscape,14,2026-27,TRUE,S013,2,7,24,Medium,NCERT printed-page span
+CBSE-8-SST-015,CBSE,8,Social Science,Cultural Currents: 13th to 17th Centuries,15,2026-27,TRUE,S013,2,8,37,High,NCERT printed-page span
+CBSE-9-MAT-001,CBSE,9,Mathematics,Orienting Yourself: The Use of Coordinates,1,2026-27,TRUE,S014,1,1,15,Medium,NCERT printed-page span
+CBSE-9-MAT-002,CBSE,9,Mathematics,Introduction to Linear Polynomials,2,2026-27,TRUE,S014,1,2,25,High,NCERT printed-page span
+CBSE-9-MAT-003,CBSE,9,Mathematics,The World of Numbers,3,2026-27,TRUE,S014,1,3,27,High,NCERT printed-page span
+CBSE-9-MAT-004,CBSE,9,Mathematics,Exploring Algebraic Identities,4,2026-27,TRUE,S014,1,4,24,High,NCERT printed-page span
+CBSE-9-MAT-005,CBSE,9,Mathematics,"I’m Up and Down, and Round and Round",5,2026-27,TRUE,S014,1,5,26,High,NCERT printed-page span
+CBSE-9-MAT-006,CBSE,9,Mathematics,Measuring Space: Perimeter and Area,6,2026-27,TRUE,S014,1,6,37,High,NCERT printed-page span
+CBSE-9-MAT-007,CBSE,9,Mathematics,The Mathematics of Maybe: Introduction to Probability,7,2026-27,TRUE,S014,1,7,19,High,NCERT printed-page span
+CBSE-9-MAT-008,CBSE,9,Mathematics,Predicting What Comes Next: Exploring Sequences and Progressions,8,2026-27,TRUE,S014,1,8,23,High,NCERT printed-page span
+CBSE-9-MAT-009,CBSE,9,Mathematics,Propositions and their Converses,9,2026-27,TRUE,S015,2,9,7,Medium,NCERT printed-page span
+CBSE-9-MAT-010,CBSE,9,Mathematics,How Quantities Combine: Understanding Data,10,2026-27,TRUE,S015,2,10,29,High,NCERT printed-page span
+CBSE-9-MAT-011,CBSE,9,Mathematics,The World of Algorithms,11,2026-27,TRUE,S015,2,11,14,High,NCERT printed-page span
+CBSE-9-MAT-012,CBSE,9,Mathematics,Quadrilaterals,12,2026-27,TRUE,S015,2,12,34,High,NCERT printed-page span
+CBSE-9-MAT-013,CBSE,9,Mathematics,"Two Variables, One Line",13,2026-27,TRUE,S015,2,13,38,High,NCERT printed-page span
+CBSE-9-MAT-014,CBSE,9,Mathematics,Math of Space: Surface Area and Volume,14,2026-27,TRUE,S015,2,14,26,High,NCERT printed-page span
+CBSE-9-SCI-001,CBSE,9,Science,Exploration: Entering the World of Secondary Science,1,2026-27,TRUE,S016,,1,7,Low,NCERT printed-page span
+CBSE-9-SCI-002,CBSE,9,Science,Cell: The Building Block of Life,2,2026-27,TRUE,S016,,2,20,Medium,NCERT printed-page span
+CBSE-9-SCI-003,CBSE,9,Science,Tissues in Action,3,2026-27,TRUE,S016,,3,20,High,NCERT printed-page span
+CBSE-9-SCI-004,CBSE,9,Science,Describing Motion Around Us,4,2026-27,TRUE,S016,,4,24,High,NCERT printed-page span
+CBSE-9-SCI-005,CBSE,9,Science,Exploring Mixtures and their Separation,5,2026-27,TRUE,S016,,5,22,Medium,NCERT printed-page span
+CBSE-9-SCI-006,CBSE,9,Science,How Forces Affect Motion,6,2026-27,TRUE,S016,,6,22,High,NCERT printed-page span
+CBSE-9-SCI-007,CBSE,9,Science,"Work, Energy, and Simple Machines",7,2026-27,TRUE,S016,,7,24,High,NCERT printed-page span
+CBSE-9-SCI-008,CBSE,9,Science,Journey Inside the Atom,8,2026-27,TRUE,S016,,8,22,High,NCERT printed-page span
+CBSE-9-SCI-009,CBSE,9,Science,Atomic Foundations of Matter,9,2026-27,TRUE,S016,,9,22,High,NCERT printed-page span
+CBSE-9-SCI-010,CBSE,9,Science,Sound Waves: Characteristics and Applications,10,2026-27,TRUE,S016,,10,24,High,NCERT printed-page span
+CBSE-9-SCI-011,CBSE,9,Science,Reproduction: How Life Continues,11,2026-27,TRUE,S016,,11,20,Medium,NCERT printed-page span
+CBSE-9-SCI-012,CBSE,9,Science,Patterns in Life: Diversity and Classification,12,2026-27,TRUE,S016,,12,24,High,NCERT printed-page span
+CBSE-9-SCI-013,CBSE,9,Science,"Earth as a System: Energy, Matter, and Life",13,2026-27,TRUE,S016,,13,19,Medium,NCERT printed-page span
+CBSE-9-SST-001,CBSE,9,Social Science,Understanding Social Science,1,2026-27,TRUE,S017,1,1,12,Low,NCERT printed-page span
+CBSE-9-SST-002,CBSE,9,Social Science,Shaping of the Earth’s Surface,2,2026-27,TRUE,S017,1,2,26,High,NCERT printed-page span
+CBSE-9-SST-003,CBSE,9,Social Science,Atmosphere and Climate,3,2026-27,TRUE,S017,1,3,22,High,NCERT printed-page span
+CBSE-9-SST-004,CBSE,9,Social Science,Early Humans and Beginning of Civilisation,4,2026-27,TRUE,S017,1,4,34,High,NCERT printed-page span
+CBSE-9-SST-005,CBSE,9,Social Science,State and Society up to 1000 CE,5,2026-27,TRUE,S017,1,5,42,High,NCERT printed-page span
+CBSE-9-SST-006,CBSE,9,Social Science,Democracy,6,2026-27,TRUE,S017,1,6,24,Medium,NCERT printed-page span
+CBSE-9-SST-007,CBSE,9,Social Science,Elections,7,2026-27,TRUE,S017,1,7,22,Medium,NCERT printed-page span
+CBSE-9-SST-008,CBSE,9,Social Science,Building Blocks in Economics: The Problem of Choice,8,2026-27,TRUE,S017,1,8,12,Low,NCERT printed-page span
+CBSE-9-SST-009,CBSE,9,Social Science,The Price Puzzle: What Drives the Market,9,2026-27,TRUE,S017,1,9,23,Medium,NCERT printed-page span
+CBSE-9-SST-010,CBSE,9,Social Science,Oceans and Life,10,2026-27,TRUE,S018,2,1,20,Medium,NCERT printed-page span
+CBSE-9-SST-011,CBSE,9,Social Science,Life on Earth,11,2026-27,TRUE,S018,2,2,24,Medium,NCERT printed-page span
+CBSE-9-SST-012,CBSE,9,Social Science,Resistance and Resilience (1000–1700 CE),12,2026-27,TRUE,S018,2,3,36,High,NCERT printed-page span
+CBSE-9-SST-013,CBSE,9,Social Science,Governance and Public Policy,13,2026-27,TRUE,S018,2,4,26,High,NCERT printed-page span
+CBSE-9-SST-014,CBSE,9,Social Science,Managing Your Personal Finances,14,2026-27,TRUE,S018,2,5,18,Medium,NCERT printed-page span
+CBSE-9-SST-015,CBSE,9,Social Science,From Ideas to Startups,15,2026-27,TRUE,S018,2,6,25,Medium,NCERT printed-page span
+CBSE-10-MAT-001,CBSE,10,Mathematics,Real Numbers,1,2026-27,TRUE,S019,,1,9,Medium,NCERT printed-page span
+CBSE-10-MAT-002,CBSE,10,Mathematics,Polynomials,2,2026-27,TRUE,S019,,2,14,High,NCERT printed-page span
+CBSE-10-MAT-003,CBSE,10,Mathematics,Pair of Linear Equations in Two Variables,3,2026-27,TRUE,S019,,3,14,High,NCERT printed-page span
+CBSE-10-MAT-004,CBSE,10,Mathematics,Quadratic Equations,4,2026-27,TRUE,S019,,4,11,High,NCERT printed-page span
+CBSE-10-MAT-005,CBSE,10,Mathematics,Arithmetic Progressions,5,2026-27,TRUE,S019,,5,24,High,NCERT printed-page span
+CBSE-10-MAT-006,CBSE,10,Mathematics,Triangles,6,2026-27,TRUE,S019,,6,26,High,NCERT printed-page span
+CBSE-10-MAT-007,CBSE,10,Mathematics,Coordinate Geometry,7,2026-27,TRUE,S019,,7,14,High,NCERT printed-page span
+CBSE-10-MAT-008,CBSE,10,Mathematics,Introduction to Trigonometry,8,2026-27,TRUE,S019,,8,20,High,NCERT printed-page span
+CBSE-10-MAT-009,CBSE,10,Mathematics,Some Applications of Trigonometry,9,2026-27,TRUE,S019,,9,11,High,NCERT printed-page span
+CBSE-10-MAT-010,CBSE,10,Mathematics,Circles,10,2026-27,TRUE,S019,,10,10,High,NCERT printed-page span
+CBSE-10-MAT-011,CBSE,10,Mathematics,Areas Related to Circles,11,2026-27,TRUE,S019,,11,7,High,NCERT printed-page span
+CBSE-10-MAT-012,CBSE,10,Mathematics,Surface Areas and Volumes,12,2026-27,TRUE,S019,,12,10,High,NCERT printed-page span
+CBSE-10-MAT-013,CBSE,10,Mathematics,Statistics,13,2026-27,TRUE,S019,,13,31,High,NCERT printed-page span
+CBSE-10-MAT-014,CBSE,10,Mathematics,Probability,14,2026-27,TRUE,S019,,14,16,Medium,NCERT printed-page span
+CBSE-10-SCI-001,CBSE,10,Science,Chemical Reactions and Equations,1,2026-27,TRUE,S020,,1,16,High,NCERT printed-page span
+CBSE-10-SCI-002,CBSE,10,Science,"Acids, Bases and Salts",2,2026-27,TRUE,S020,,2,20,High,NCERT printed-page span
+CBSE-10-SCI-003,CBSE,10,Science,Metals and Non-metals,3,2026-27,TRUE,S020,,3,21,High,NCERT printed-page span
+CBSE-10-SCI-004,CBSE,10,Science,Carbon and its Compounds,4,2026-27,TRUE,S020,,4,21,High,NCERT printed-page span
+CBSE-10-SCI-005,CBSE,10,Science,Life Processes,5,2026-27,TRUE,S020,,5,21,High,NCERT printed-page span
+CBSE-10-SCI-006,CBSE,10,Science,Control and Coordination,6,2026-27,TRUE,S020,,6,13,High,NCERT printed-page span
+CBSE-10-SCI-007,CBSE,10,Science,How do Organisms Reproduce?,7,2026-27,TRUE,S020,,7,15,Medium,NCERT printed-page span
+CBSE-10-SCI-008,CBSE,10,Science,Heredity,8,2026-27,TRUE,S020,,8,6,Medium,NCERT printed-page span
+CBSE-10-SCI-009,CBSE,10,Science,Light – Reflection and Refraction,9,2026-27,TRUE,S020,,9,27,High,NCERT printed-page span
+CBSE-10-SCI-010,CBSE,10,Science,The Human Eye and the Colourful World,10,2026-27,TRUE,S020,,10,10,Medium,NCERT printed-page span
+CBSE-10-SCI-011,CBSE,10,Science,Electricity,11,2026-27,TRUE,S020,,11,24,High,NCERT printed-page span
+CBSE-10-SCI-012,CBSE,10,Science,Magnetic Effects of Electric Current,12,2026-27,TRUE,S020,,12,13,Medium,NCERT printed-page span
+CBSE-10-SCI-013,CBSE,10,Science,Our Environment,13,2026-27,TRUE,S020,,13,10,Low,NCERT printed-page span
+CBSE-10-SST-001,CBSE,10,Social Science,The Rise of Nationalism in Europe,1,2026-27,TRUE,S021,History,1,26,High,NCERT printed-page span
+CBSE-10-SST-002,CBSE,10,Social Science,Nationalism in India,2,2026-27,TRUE,S021,History,2,24,High,NCERT printed-page span
+CBSE-10-SST-003,CBSE,10,Social Science,The Making of a Global World,3,2026-27,TRUE,S021,History,3,26,High,NCERT printed-page span
+CBSE-10-SST-004,CBSE,10,Social Science,The Age of Industrialisation,4,2026-27,TRUE,S021,History,4,26,High,NCERT printed-page span
+CBSE-10-SST-005,CBSE,10,Social Science,Print Culture and the Modern World,5,2026-27,TRUE,S021,History,5,28,High,AI estimate – chapter end unavailable
+CBSE-10-SST-006,CBSE,10,Social Science,Resources and Development,6,2026-27,TRUE,S022,Geography,1,12,Medium,NCERT printed-page span
+CBSE-10-SST-007,CBSE,10,Social Science,Forest and Wildlife Resources,7,2026-27,TRUE,S022,Geography,2,6,Low,NCERT printed-page span
+CBSE-10-SST-008,CBSE,10,Social Science,Water Resources,8,2026-27,TRUE,S022,Geography,3,11,Medium,NCERT printed-page span
+CBSE-10-SST-009,CBSE,10,Social Science,Agriculture,9,2026-27,TRUE,S022,Geography,4,12,Medium,NCERT printed-page span
+CBSE-10-SST-010,CBSE,10,Social Science,Minerals and Energy Resources,10,2026-27,TRUE,S022,Geography,5,16,High,NCERT printed-page span
+CBSE-10-SST-011,CBSE,10,Social Science,Manufacturing Industries,11,2026-27,TRUE,S022,Geography,6,13,Medium,NCERT printed-page span
+CBSE-10-SST-012,CBSE,10,Social Science,Lifelines of National Economy,12,2026-27,TRUE,S022,Geography,7,13,Medium,NCERT printed-page span
+CBSE-10-SST-013,CBSE,10,Social Science,Power-sharing,13,2026-27,TRUE,S023,Political Science,1,12,Medium,NCERT printed-page span
+CBSE-10-SST-014,CBSE,10,Social Science,Federalism,14,2026-27,TRUE,S023,Political Science,2,16,Medium,NCERT printed-page span
+CBSE-10-SST-015,CBSE,10,Social Science,"Gender, Religion and Caste",15,2026-27,TRUE,S023,Political Science,3,17,Medium,NCERT printed-page span
+CBSE-10-SST-016,CBSE,10,Social Science,Political Parties,16,2026-27,TRUE,S023,Political Science,4,17,Low,NCERT printed-page span
+CBSE-10-SST-017,CBSE,10,Social Science,Outcomes of Democracy,17,2026-27,TRUE,S023,Political Science,5,15,Medium,AI estimate – chapter end unavailable
+CBSE-10-SST-018,CBSE,10,Social Science,Development,18,2026-27,TRUE,S024,Economics,1,16,Medium,NCERT printed-page span
+CBSE-10-SST-019,CBSE,10,Social Science,Sectors of the Indian Economy,19,2026-27,TRUE,S024,Economics,2,20,High,NCERT printed-page span
+CBSE-10-SST-020,CBSE,10,Social Science,Money and Credit,20,2026-27,TRUE,S024,Economics,3,16,High,NCERT printed-page span
+CBSE-10-SST-021,CBSE,10,Social Science,Globalisation and the Indian Economy,21,2026-27,TRUE,S024,Economics,4,20,High,NCERT printed-page span
+CBSE-10-SST-022,CBSE,10,Social Science,Consumer Rights,22,2026-27,TRUE,S024,Economics,5,16,Low,NCERT printed-page span
+ICSE-6-MAT-001,ICSE,6,Mathematics,Number System,1,2026-27,TRUE,S025,,1,38,High,AI estimate – equivalent textbook pages
+ICSE-6-MAT-002,ICSE,6,Mathematics,Ratio and Proportion,2,2026-27,TRUE,S025,,2,22,High,AI estimate – equivalent textbook pages
+ICSE-6-MAT-003,ICSE,6,Mathematics,Algebra,3,2026-27,TRUE,S025,,3,24,Medium,AI estimate – equivalent textbook pages
+ICSE-6-MAT-004,ICSE,6,Mathematics,Geometry,4,2026-27,TRUE,S025,,4,40,High,AI estimate – equivalent textbook pages
+ICSE-6-MAT-005,ICSE,6,Mathematics,Mensuration,5,2026-27,TRUE,S025,,5,24,High,AI estimate – equivalent textbook pages
+ICSE-6-MAT-006,ICSE,6,Mathematics,Data Handling,6,2026-27,TRUE,S025,,6,18,Medium,AI estimate – equivalent textbook pages
+ICSE-7-MAT-001,ICSE,7,Mathematics,Number System,1,2026-27,TRUE,S026,,1,45,High,AI estimate – equivalent textbook pages
+ICSE-7-MAT-002,ICSE,7,Mathematics,Ratio and Proportion,2,2026-27,TRUE,S026,,2,26,High,AI estimate – equivalent textbook pages
+ICSE-7-MAT-003,ICSE,7,Mathematics,Algebra,3,2026-27,TRUE,S026,,3,34,High,AI estimate – equivalent textbook pages
+ICSE-7-MAT-004,ICSE,7,Mathematics,Geometry,4,2026-27,TRUE,S026,,4,44,High,AI estimate – equivalent textbook pages
+ICSE-7-MAT-005,ICSE,7,Mathematics,Mensuration,5,2026-27,TRUE,S026,,5,30,High,AI estimate – equivalent textbook pages
+ICSE-7-MAT-006,ICSE,7,Mathematics,Data Handling,6,2026-27,TRUE,S026,,6,20,Medium,AI estimate – equivalent textbook pages
+ICSE-8-MAT-001,ICSE,8,Mathematics,Number System,1,2026-27,TRUE,S027,,1,44,High,AI estimate – equivalent textbook pages
+ICSE-8-MAT-002,ICSE,8,Mathematics,Ratio and Proportion,2,2026-27,TRUE,S027,,2,28,High,AI estimate – equivalent textbook pages
+ICSE-8-MAT-003,ICSE,8,Mathematics,Algebra,3,2026-27,TRUE,S027,,3,42,High,AI estimate – equivalent textbook pages
+ICSE-8-MAT-004,ICSE,8,Mathematics,Geometry,4,2026-27,TRUE,S027,,4,48,High,AI estimate – equivalent textbook pages
+ICSE-8-MAT-005,ICSE,8,Mathematics,Mensuration,5,2026-27,TRUE,S027,,5,36,High,AI estimate – equivalent textbook pages
+ICSE-8-MAT-006,ICSE,8,Mathematics,Data Handling,6,2026-27,TRUE,S027,,6,24,High,AI estimate – equivalent textbook pages
+ICSE-6-HIS-001,ICSE,6,History & Civics,The River Valley Civilizations,1,2026-27,TRUE,S028,,1,24,Medium,AI estimate – equivalent textbook pages
+ICSE-6-HIS-002,ICSE,6,History & Civics,The Vedic Civilization,2,2026-27,TRUE,S028,,2,18,Medium,AI estimate – equivalent textbook pages
+ICSE-6-HIS-003,ICSE,6,History & Civics,Mahavira & Buddha - Great Preachers,3,2026-27,TRUE,S028,,3,16,Medium,AI estimate – equivalent textbook pages
+ICSE-6-HIS-004,ICSE,6,History & Civics,Rise of Kingdoms & Republicans,4,2026-27,TRUE,S028,,4,18,Medium,AI estimate – equivalent textbook pages
+ICSE-6-HIS-005,ICSE,6,History & Civics,The Mauryan Empire,5,2026-27,TRUE,S028,,5,20,Medium,AI estimate – equivalent textbook pages
+ICSE-6-HIS-006,ICSE,6,History & Civics,The Golden Age – Gupta Empire,6,2026-27,TRUE,S028,,6,22,Medium,AI estimate – equivalent textbook pages
+ICSE-6-HIS-007,ICSE,6,History & Civics,Rural Local Self Government,7,2026-27,TRUE,S028,,7,12,Low,AI estimate – equivalent textbook pages
+ICSE-6-HIS-008,ICSE,6,History & Civics,Urban Local Self Government,8,2026-27,TRUE,S028,,8,12,Low,AI estimate – equivalent textbook pages
+ICSE-7-HIS-001,ICSE,7,History & Civics,Medieval Europe – Rise and Spread of Christianity,1,2026-27,TRUE,S029,,1,18,Medium,AI estimate – equivalent textbook pages
+ICSE-7-HIS-002,ICSE,7,History & Civics,Rise and Spread of Islam,2,2026-27,TRUE,S029,,2,18,Medium,AI estimate – equivalent textbook pages
+ICSE-7-HIS-003,ICSE,7,History & Civics,The Delhi Sultanate,3,2026-27,TRUE,S029,,3,26,High,AI estimate – equivalent textbook pages
+ICSE-7-HIS-004,ICSE,7,History & Civics,The Vijayanagar and Bahamani Kingdoms,4,2026-27,TRUE,S029,,4,18,Medium,AI estimate – equivalent textbook pages
+ICSE-7-HIS-005,ICSE,7,History & Civics,The Mughal Empire,5,2026-27,TRUE,S029,,5,30,Medium,AI estimate – equivalent textbook pages
+ICSE-7-HIS-006,ICSE,7,History & Civics,Making of Composite Culture,6,2026-27,TRUE,S029,,6,18,Medium,AI estimate – equivalent textbook pages
+ICSE-7-HIS-007,ICSE,7,History & Civics,The Constitution of India,7,2026-27,TRUE,S029,,7,18,Medium,AI estimate – equivalent textbook pages
+ICSE-7-HIS-008,ICSE,7,History & Civics,Directive Principles of State Policy,8,2026-27,TRUE,S029,,8,12,Low,AI estimate – equivalent textbook pages
+ICSE-8-HIS-001,ICSE,8,History & Civics,A Period of Transition,1,2026-27,TRUE,S030,,1,18,Medium,AI estimate – equivalent textbook pages
+ICSE-8-HIS-002,ICSE,8,History & Civics,The Growth of Nationalism,2,2026-27,TRUE,S030,,2,20,Medium,AI estimate – equivalent textbook pages
+ICSE-8-HIS-003,ICSE,8,History & Civics,India in the 18th Century,3,2026-27,TRUE,S030,,3,20,Medium,AI estimate – equivalent textbook pages
+ICSE-8-HIS-004,ICSE,8,History & Civics,Traders to Rulers,4,2026-27,TRUE,S030,,4,22,High,AI estimate – equivalent textbook pages
+ICSE-8-HIS-005,ICSE,8,History & Civics,British Policies and Impacts,5,2026-27,TRUE,S030,,5,28,High,AI estimate – equivalent textbook pages
+ICSE-8-HIS-006,ICSE,8,History & Civics,The Great Uprising of 1857,6,2026-27,TRUE,S030,,6,24,High,AI estimate – equivalent textbook pages
+ICSE-8-HIS-007,ICSE,8,History & Civics,Socio-Religious Reforms,7,2026-27,TRUE,S030,,7,20,High,AI estimate – equivalent textbook pages
+ICSE-8-HIS-008,ICSE,8,History & Civics,India’s Struggle for Freedom,8,2026-27,TRUE,S030,,8,42,High,AI estimate – equivalent textbook pages
+ICSE-8-HIS-009,ICSE,8,History & Civics,"The Three main Organs of the Indian Government: Legislature, Executive, Judiciary",9,2026-27,TRUE,S030,,9,36,High,AI estimate – equivalent textbook pages
+ICSE-8-HIS-010,ICSE,8,History & Civics,United Nations,10,2026-27,TRUE,S030,,10,18,Medium,AI estimate – equivalent textbook pages
+ICSE-6-GEO-001,ICSE,6,Geography,Representation of Geographical Features,1,2026-27,TRUE,S031,,1,20,Medium,AI estimate – equivalent textbook pages
+ICSE-6-GEO-002,ICSE,6,Geography,Landforms,2,2026-27,TRUE,S031,,2,22,Medium,AI estimate – equivalent textbook pages
+ICSE-6-GEO-003,ICSE,6,Geography,Water Bodies,3,2026-27,TRUE,S031,,3,20,Low,AI estimate – equivalent textbook pages
+ICSE-6-GEO-004,ICSE,6,Geography,Agriculture,4,2026-27,TRUE,S031,,4,22,Medium,AI estimate – equivalent textbook pages
+ICSE-6-GEO-005,ICSE,6,Geography,Minerals,5,2026-27,TRUE,S031,,5,16,Low,AI estimate – equivalent textbook pages
+ICSE-6-GEO-006,ICSE,6,Geography,Study of Continents: North America and South America,6,2026-27,TRUE,S031,,6,42,High,AI estimate – equivalent textbook pages
+ICSE-7-GEO-001,ICSE,7,Geography,Representation of Geographical Features,1,2026-27,TRUE,S032,,1,22,Medium,AI estimate – equivalent textbook pages
+ICSE-7-GEO-002,ICSE,7,Geography,Atmosphere,2,2026-27,TRUE,S032,,2,22,Medium,AI estimate – equivalent textbook pages
+ICSE-7-GEO-003,ICSE,7,Geography,Weather and Climate,3,2026-27,TRUE,S032,,3,24,High,AI estimate – equivalent textbook pages
+ICSE-7-GEO-004,ICSE,7,Geography,Weathering and Soil formation,4,2026-27,TRUE,S032,,4,24,Medium,AI estimate – equivalent textbook pages
+ICSE-7-GEO-005,ICSE,7,Geography,Industries,5,2026-27,TRUE,S032,,5,20,Medium,AI estimate – equivalent textbook pages
+ICSE-7-GEO-006,ICSE,7,Geography,Energy and Power Resources,6,2026-27,TRUE,S032,,6,24,Medium,AI estimate – equivalent textbook pages
+ICSE-7-GEO-007,ICSE,7,Geography,"Study of Continents: Europe, Africa, Australia and Antractica",7,2026-27,TRUE,S032,,7,72,High,AI estimate – equivalent textbook pages
+ICSE-8-GEO-001,ICSE,8,Geography,Representation of Geographical Features,1,2026-27,TRUE,S033,,1,22,Medium,AI estimate – equivalent textbook pages
+ICSE-8-GEO-002,ICSE,8,Geography,Population Dynamics,2,2026-27,TRUE,S033,,2,22,Medium,AI estimate – equivalent textbook pages
+ICSE-8-GEO-003,ICSE,8,Geography,Migration,3,2026-27,TRUE,S033,,3,16,Medium,AI estimate – equivalent textbook pages
+ICSE-8-GEO-004,ICSE,8,Geography,Urbanisation,4,2026-27,TRUE,S033,,4,18,Medium,AI estimate – equivalent textbook pages
+ICSE-8-GEO-005,ICSE,8,Geography,Natural and Man-made Disasters,5,2026-27,TRUE,S033,,5,26,Medium,AI estimate – equivalent textbook pages
+ICSE-8-GEO-006,ICSE,8,Geography,Asia: The Largest Continent,6,2026-27,TRUE,S033,,6,32,High,AI estimate – equivalent textbook pages
+ICSE-8-GEO-007,ICSE,8,Geography,India: Geographical Features,7,2026-27,TRUE,S033,,7,36,High,AI estimate – equivalent textbook pages
+ICSE-8-GEO-008,ICSE,8,Geography,India: Human Resources,8,2026-27,TRUE,S033,,8,24,Medium,AI estimate – equivalent textbook pages
+ICSE-6-PHY-001,ICSE,6,Physics,Matter,1,2026-27,TRUE,S034,,1,18,Medium,AI estimate – equivalent textbook pages
+ICSE-6-PHY-002,ICSE,6,Physics,Physical Quantities and Measurement,2,2026-27,TRUE,S034,,2,20,Medium,AI estimate – equivalent textbook pages
+ICSE-6-PHY-003,ICSE,6,Physics,Force,3,2026-27,TRUE,S034,,3,16,Low,AI estimate – equivalent textbook pages
+ICSE-6-PHY-004,ICSE,6,Physics,Energy,4,2026-27,TRUE,S034,,4,18,Medium,AI estimate – equivalent textbook pages
+ICSE-6-PHY-005,ICSE,6,Physics,Light,5,2026-27,TRUE,S034,,5,20,Medium,AI estimate – equivalent textbook pages
+ICSE-6-PHY-006,ICSE,6,Physics,Magnetism,6,2026-27,TRUE,S034,,6,16,Medium,AI estimate – equivalent textbook pages
+ICSE-7-PHY-001,ICSE,7,Physics,Physical Quantities and Measurement,1,2026-27,TRUE,S035,,1,22,Medium,AI estimate – equivalent textbook pages
+ICSE-7-PHY-002,ICSE,7,Physics,Force and Pressure: Motion,2,2026-27,TRUE,S035,,2,28,High,AI estimate – equivalent textbook pages
+ICSE-7-PHY-003,ICSE,7,Physics,Energy,3,2026-27,TRUE,S035,,3,20,High,AI estimate – equivalent textbook pages
+ICSE-7-PHY-004,ICSE,7,Physics,Light Energy,4,2026-27,TRUE,S035,,4,26,High,AI estimate – equivalent textbook pages
+ICSE-7-PHY-005,ICSE,7,Physics,Heat,5,2026-27,TRUE,S035,,5,22,Medium,AI estimate – equivalent textbook pages
+ICSE-7-PHY-006,ICSE,7,Physics,Sound,6,2026-27,TRUE,S035,,6,20,Medium,AI estimate – equivalent textbook pages
+ICSE-7-PHY-007,ICSE,7,Physics,Electricity and Magnetism,7,2026-27,TRUE,S035,,7,32,High,AI estimate – equivalent textbook pages
+ICSE-8-PHY-001,ICSE,8,Physics,Matter,1,2026-27,TRUE,S036,,1,20,Medium,AI estimate – equivalent textbook pages
+ICSE-8-PHY-002,ICSE,8,Physics,Physical Quantities and Measurement,2,2026-27,TRUE,S036,,2,24,High,AI estimate – equivalent textbook pages
+ICSE-8-PHY-003,ICSE,8,Physics,Force and Pressure,3,2026-27,TRUE,S036,,3,26,High,AI estimate – equivalent textbook pages
+ICSE-8-PHY-004,ICSE,8,Physics,Energy,4,2026-27,TRUE,S036,,4,22,High,AI estimate – equivalent textbook pages
+ICSE-8-PHY-005,ICSE,8,Physics,Light Energy,5,2026-27,TRUE,S036,,5,28,High,AI estimate – equivalent textbook pages
+ICSE-8-PHY-006,ICSE,8,Physics,Heat Transfer,6,2026-27,TRUE,S036,,6,24,High,AI estimate – equivalent textbook pages
+ICSE-8-PHY-007,ICSE,8,Physics,Sound,7,2026-27,TRUE,S036,,7,24,High,AI estimate – equivalent textbook pages
+ICSE-8-PHY-008,ICSE,8,Physics,Electricity,8,2026-27,TRUE,S036,,8,28,High,AI estimate – equivalent textbook pages
+ICSE-6-CHE-001,ICSE,6,Chemistry,Introduction to Chemistry,1,2026-27,TRUE,S037,,1,12,Low,AI estimate – equivalent textbook pages
+ICSE-6-CHE-002,ICSE,6,Chemistry,"Elements, Compounds and Mixtures",2,2026-27,TRUE,S037,,2,20,Medium,AI estimate – equivalent textbook pages
+ICSE-6-CHE-003,ICSE,6,Chemistry,Matter,3,2026-27,TRUE,S037,,3,22,Medium,AI estimate – equivalent textbook pages
+ICSE-6-CHE-004,ICSE,6,Chemistry,Water,4,2026-27,TRUE,S037,,4,18,Medium,AI estimate – equivalent textbook pages
+ICSE-6-CHE-005,ICSE,6,Chemistry,Air and Atmosphere,5,2026-27,TRUE,S037,,5,18,Low,AI estimate – equivalent textbook pages
+ICSE-7-CHE-001,ICSE,7,Chemistry,Matter and its Composition,1,2026-27,TRUE,S038,,1,20,Medium,AI estimate – equivalent textbook pages
+ICSE-7-CHE-002,ICSE,7,Chemistry,Physical and Chemical Changes,2,2026-27,TRUE,S038,,2,20,Medium,AI estimate – equivalent textbook pages
+ICSE-7-CHE-003,ICSE,7,Chemistry,"Elements, Compounds and Mixtures",3,2026-27,TRUE,S038,,3,24,Medium,AI estimate – equivalent textbook pages
+ICSE-7-CHE-004,ICSE,7,Chemistry,Atomic Structure,4,2026-27,TRUE,S038,,4,24,High,AI estimate – equivalent textbook pages
+ICSE-7-CHE-005,ICSE,7,Chemistry,Language of Chemistry,5,2026-27,TRUE,S038,,5,28,High,AI estimate – equivalent textbook pages
+ICSE-7-CHE-006,ICSE,7,Chemistry,Metals and Non-Metals,6,2026-27,TRUE,S038,,6,22,Medium,AI estimate – equivalent textbook pages
+ICSE-7-CHE-007,ICSE,7,Chemistry,Air and Atmosphere,7,2026-27,TRUE,S038,,7,22,Medium,AI estimate – equivalent textbook pages
+ICSE-8-CHE-001,ICSE,8,Chemistry,Matter,1,2026-27,TRUE,S039,,1,22,Medium,AI estimate – equivalent textbook pages
+ICSE-8-CHE-002,ICSE,8,Chemistry,Physical and Chemical Changes,2,2026-27,TRUE,S039,,2,20,Medium,AI estimate – equivalent textbook pages
+ICSE-8-CHE-003,ICSE,8,Chemistry,"Elements, Compounds and Mixtures",3,2026-27,TRUE,S039,,3,24,High,AI estimate – equivalent textbook pages
+ICSE-8-CHE-004,ICSE,8,Chemistry,Atomic Structure,4,2026-27,TRUE,S039,,4,28,High,AI estimate – equivalent textbook pages
+ICSE-8-CHE-005,ICSE,8,Chemistry,Language of Chemistry,5,2026-27,TRUE,S039,,5,32,High,AI estimate – equivalent textbook pages
+ICSE-8-CHE-006,ICSE,8,Chemistry,Chemical Reactions,6,2026-27,TRUE,S039,,6,30,High,AI estimate – equivalent textbook pages
+ICSE-8-CHE-007,ICSE,8,Chemistry,Hydrogen,7,2026-27,TRUE,S039,,7,20,Medium,AI estimate – equivalent textbook pages
+ICSE-8-CHE-008,ICSE,8,Chemistry,Water,8,2026-27,TRUE,S039,,8,22,Medium,AI estimate – equivalent textbook pages
+ICSE-8-CHE-009,ICSE,8,Chemistry,Carbon and its Compounds,9,2026-27,TRUE,S039,,9,28,Medium,AI estimate – equivalent textbook pages
+ICSE-6-BIO-001,ICSE,6,Biology,Plant Life,1,2026-27,TRUE,S040,,1,28,High,AI estimate – equivalent textbook pages
+ICSE-6-BIO-002,ICSE,6,Biology,The Cell,2,2026-27,TRUE,S040,,2,18,Medium,AI estimate – equivalent textbook pages
+ICSE-6-BIO-003,ICSE,6,Biology,Human Body,3,2026-27,TRUE,S040,,3,40,Medium,AI estimate – equivalent textbook pages
+ICSE-6-BIO-004,ICSE,6,Biology,Health and Hygiene,4,2026-27,TRUE,S040,,4,20,Medium,AI estimate – equivalent textbook pages
+ICSE-6-BIO-005,ICSE,6,Biology,Adaptation,5,2026-27,TRUE,S040,,5,16,Low,AI estimate – equivalent textbook pages
+ICSE-7-BIO-001,ICSE,7,Biology,Tissue,1,2026-27,TRUE,S041,,1,22,Medium,AI estimate – equivalent textbook pages
+ICSE-7-BIO-002,ICSE,7,Biology,Kingdom Classification,2,2026-27,TRUE,S041,,2,32,High,AI estimate – equivalent textbook pages
+ICSE-7-BIO-003,ICSE,7,Biology,Plant Life,3,2026-27,TRUE,S041,,3,28,High,AI estimate – equivalent textbook pages
+ICSE-7-BIO-004,ICSE,7,Biology,Human Body,4,2026-27,TRUE,S041,,4,48,High,AI estimate – equivalent textbook pages
+ICSE-7-BIO-005,ICSE,7,Biology,Health and Hygiene,5,2026-27,TRUE,S041,,5,20,Low,AI estimate – equivalent textbook pages
+ICSE-8-BIO-001,ICSE,8,Biology,Transport of Food and Minerals in Plants,1,2026-27,TRUE,S042,,1,24,High,AI estimate – equivalent textbook pages
+ICSE-8-BIO-002,ICSE,8,Biology,Reproduction in Plants and Animals,2,2026-27,TRUE,S042,,2,32,High,AI estimate – equivalent textbook pages
+ICSE-8-BIO-003,ICSE,8,Biology,Ecosystems,3,2026-27,TRUE,S042,,3,26,Medium,AI estimate – equivalent textbook pages
+ICSE-8-BIO-004,ICSE,8,Biology,"Human Body – Endocrine, Circulatory and Nervous Systems",4,2026-27,TRUE,S042,,4,60,High,AI estimate – equivalent textbook pages
+ICSE-8-BIO-005,ICSE,8,Biology,Health and Hygiene,5,2026-27,TRUE,S042,,5,20,Medium,AI estimate – equivalent textbook pages
+ICSE-8-BIO-006,ICSE,8,Biology,Food Production,6,2026-27,TRUE,S042,,6,22,Medium,AI estimate – equivalent textbook pages
+ICSE-9-MAT-001,ICSE,9,Mathematics,Pure Arithmetic,1,2026-27,TRUE,S043,,1,50,High,AI estimate – equivalent textbook pages
+ICSE-9-MAT-002,ICSE,9,Mathematics,Commercial Mathematics,2,2026-27,TRUE,S043,,2,44,High,AI estimate – equivalent textbook pages
+ICSE-9-MAT-003,ICSE,9,Mathematics,Algebra,3,2026-27,TRUE,S043,,3,60,High,AI estimate – equivalent textbook pages
+ICSE-9-MAT-004,ICSE,9,Mathematics,Geometry,4,2026-27,TRUE,S043,,4,68,High,AI estimate – equivalent textbook pages
+ICSE-9-MAT-005,ICSE,9,Mathematics,Statistics,5,2026-27,TRUE,S043,,5,24,High,AI estimate – equivalent textbook pages
+ICSE-9-MAT-006,ICSE,9,Mathematics,Mensuration,6,2026-27,TRUE,S043,,6,36,High,AI estimate – equivalent textbook pages
+ICSE-9-MAT-007,ICSE,9,Mathematics,Trigonometry,7,2026-27,TRUE,S043,,7,24,High,AI estimate – equivalent textbook pages
+ICSE-9-MAT-008,ICSE,9,Mathematics,Coordinate Geometry,8,2026-27,TRUE,S043,,8,22,High,AI estimate – equivalent textbook pages
+ICSE-10-MAT-001,ICSE,10,Mathematics,Commercial Mathematics,1,2026-27,TRUE,S044,,1,60,High,AI estimate – equivalent textbook pages
+ICSE-10-MAT-002,ICSE,10,Mathematics,Algebra,2,2026-27,TRUE,S044,,2,85,High,AI estimate – equivalent textbook pages
+ICSE-10-MAT-003,ICSE,10,Mathematics,Geometry,3,2026-27,TRUE,S044,,3,68,High,AI estimate – equivalent textbook pages
+ICSE-10-MAT-004,ICSE,10,Mathematics,Mensuration,4,2026-27,TRUE,S044,,4,42,High,AI estimate – equivalent textbook pages
+ICSE-10-MAT-005,ICSE,10,Mathematics,Trigonometry,5,2026-27,TRUE,S044,,5,36,High,AI estimate – equivalent textbook pages
+ICSE-10-MAT-006,ICSE,10,Mathematics,Statistics,6,2026-27,TRUE,S044,,6,34,High,AI estimate – equivalent textbook pages
+ICSE-10-MAT-007,ICSE,10,Mathematics,Probability,7,2026-27,TRUE,S044,,7,18,Medium,AI estimate – equivalent textbook pages
+ICSE-9-PHY-001,ICSE,9,Physics,Measurements and Experimentation,1,2026-27,TRUE,S045,,1,24,Medium,AI estimate – equivalent textbook pages
+ICSE-9-PHY-002,ICSE,9,Physics,Motion in One Dimension,2,2026-27,TRUE,S045,,2,32,High,AI estimate – equivalent textbook pages
+ICSE-9-PHY-003,ICSE,9,Physics,Laws of Motion,3,2026-27,TRUE,S045,,3,32,High,AI estimate – equivalent textbook pages
+ICSE-9-PHY-004,ICSE,9,Physics,Fluids,4,2026-27,TRUE,S045,,4,36,High,AI estimate – equivalent textbook pages
+ICSE-9-PHY-005,ICSE,9,Physics,Heat and Energy,5,2026-27,TRUE,S045,,5,32,High,AI estimate – equivalent textbook pages
+ICSE-9-PHY-006,ICSE,9,Physics,Light,6,2026-27,TRUE,S045,,6,28,High,AI estimate – equivalent textbook pages
+ICSE-9-PHY-007,ICSE,9,Physics,Sound,7,2026-27,TRUE,S045,,7,22,Medium,AI estimate – equivalent textbook pages
+ICSE-9-PHY-008,ICSE,9,Physics,Electricity and Magnetism,8,2026-27,TRUE,S045,,8,28,Medium,AI estimate – equivalent textbook pages
+ICSE-10-PHY-001,ICSE,10,Physics,"Force, Work, Power and Energy",1,2026-27,TRUE,S046,,1,60,High,AI estimate – equivalent textbook pages
+ICSE-10-PHY-002,ICSE,10,Physics,Light,2,2026-27,TRUE,S046,,2,48,High,AI estimate – equivalent textbook pages
+ICSE-10-PHY-003,ICSE,10,Physics,Sound,3,2026-27,TRUE,S046,,3,24,Medium,AI estimate – equivalent textbook pages
+ICSE-10-PHY-004,ICSE,10,Physics,Electricity and Magnetism,4,2026-27,TRUE,S046,,4,60,High,AI estimate – equivalent textbook pages
+ICSE-10-PHY-005,ICSE,10,Physics,Heat,5,2026-27,TRUE,S046,,5,36,High,AI estimate – equivalent textbook pages
+ICSE-10-PHY-006,ICSE,10,Physics,Modern Physics,6,2026-27,TRUE,S046,,6,24,High,AI estimate – equivalent textbook pages
+ICSE-9-CHE-001,ICSE,9,Chemistry,The Language of Chemistry,1,2026-27,TRUE,S047,,1,30,High,AI estimate – equivalent textbook pages
+ICSE-9-CHE-002,ICSE,9,Chemistry,Chemical changes and reactions,2,2026-27,TRUE,S047,,2,28,High,AI estimate – equivalent textbook pages
+ICSE-9-CHE-003,ICSE,9,Chemistry,Water,3,2026-27,TRUE,S047,,3,26,Medium,AI estimate – equivalent textbook pages
+ICSE-9-CHE-004,ICSE,9,Chemistry,Atomic Structure and Chemical bonding,4,2026-27,TRUE,S047,,4,36,High,AI estimate – equivalent textbook pages
+ICSE-9-CHE-005,ICSE,9,Chemistry,The Periodic Table,5,2026-27,TRUE,S047,,5,24,High,AI estimate – equivalent textbook pages
+ICSE-9-CHE-006,ICSE,9,Chemistry,Study of the First Element -Hydrogen,6,2026-27,TRUE,S047,,6,26,Medium,AI estimate – equivalent textbook pages
+ICSE-9-CHE-007,ICSE,9,Chemistry,Study of Gas Laws,7,2026-27,TRUE,S047,,7,28,High,AI estimate – equivalent textbook pages
+ICSE-9-CHE-008,ICSE,9,Chemistry,Atmospheric pollution,8,2026-27,TRUE,S047,,8,18,Medium,AI estimate – equivalent textbook pages
+ICSE-10-CHE-001,ICSE,10,Chemistry,Periodic Properties and variations of Properties,1,2026-27,TRUE,S048,,1,32,High,AI estimate – equivalent textbook pages
+ICSE-10-CHE-002,ICSE,10,Chemistry,Chemical Bonding,2,2026-27,TRUE,S048,,2,36,High,AI estimate – equivalent textbook pages
+ICSE-10-CHE-003,ICSE,10,Chemistry,"Study of Acids, Bases and Salts",3,2026-27,TRUE,S048,,3,36,High,AI estimate – equivalent textbook pages
+ICSE-10-CHE-004,ICSE,10,Chemistry,Analytical Chemistry,4,2026-27,TRUE,S048,,4,30,High,AI estimate – equivalent textbook pages
+ICSE-10-CHE-005,ICSE,10,Chemistry,Mole Concept and Stoichiometry,5,2026-27,TRUE,S048,,5,40,High,AI estimate – equivalent textbook pages
+ICSE-10-CHE-006,ICSE,10,Chemistry,Electrolysis,6,2026-27,TRUE,S048,,6,32,High,AI estimate – equivalent textbook pages
+ICSE-10-CHE-007,ICSE,10,Chemistry,Metallurgy,7,2026-27,TRUE,S048,,7,28,High,AI estimate – equivalent textbook pages
+ICSE-10-CHE-008,ICSE,10,Chemistry,Study of Compounds,8,2026-27,TRUE,S048,,8,80,High,AI estimate – equivalent textbook pages
+ICSE-10-CHE-009,ICSE,10,Chemistry,Organic Chemistry,9,2026-27,TRUE,S048,,9,40,High,AI estimate – equivalent textbook pages
+ICSE-9-BIO-001,ICSE,9,Biology,Basic Biology,1,2026-27,TRUE,S049,,1,30,High,AI estimate – equivalent textbook pages
+ICSE-9-BIO-002,ICSE,9,Biology,Flowering Plants,2,2026-27,TRUE,S049,,2,28,High,AI estimate – equivalent textbook pages
+ICSE-9-BIO-003,ICSE,9,Biology,Plant Physiology,3,2026-27,TRUE,S049,,3,24,Medium,AI estimate – equivalent textbook pages
+ICSE-9-BIO-004,ICSE,9,Biology,Diversity in living organisms,4,2026-27,TRUE,S049,,4,40,High,AI estimate – equivalent textbook pages
+ICSE-9-BIO-005,ICSE,9,Biology,Human Anatomy and Physiology,5,2026-27,TRUE,S049,,5,84,High,AI estimate – equivalent textbook pages
+ICSE-9-BIO-006,ICSE,9,Biology,Health and Hygiene,6,2026-27,TRUE,S049,,6,30,Medium,AI estimate – equivalent textbook pages
+ICSE-9-BIO-007,ICSE,9,Biology,Waste generation and management,7,2026-27,TRUE,S049,,7,20,Medium,AI estimate – equivalent textbook pages
+ICSE-10-BIO-001,ICSE,10,Biology,Basic Biology,1,2026-27,TRUE,S050,,1,34,High,AI estimate – equivalent textbook pages
+ICSE-10-BIO-002,ICSE,10,Biology,Plant Physiology,2,2026-27,TRUE,S050,,2,50,High,AI estimate – equivalent textbook pages
+ICSE-10-BIO-003,ICSE,10,Biology,Human Anatomy and Physiology,3,2026-27,TRUE,S050,,3,100,High,AI estimate – equivalent textbook pages
+ICSE-10-BIO-004,ICSE,10,Biology,Population,4,2026-27,TRUE,S050,,4,20,Medium,AI estimate – equivalent textbook pages
+ICSE-10-BIO-005,ICSE,10,Biology,Human Evolution,5,2026-27,TRUE,S050,,5,26,Medium,AI estimate – equivalent textbook pages
+ICSE-10-BIO-006,ICSE,10,Biology,Pollution,6,2026-27,TRUE,S050,,6,24,Medium,AI estimate – equivalent textbook pages
+ICSE-9-GEO-001,ICSE,9,Geography,Our World,1,2026-27,TRUE,S051,,1,24,Medium,AI estimate – equivalent textbook pages
+ICSE-9-GEO-002,ICSE,9,Geography,Structure of the Earth,2,2026-27,TRUE,S051,,2,40,High,AI estimate – equivalent textbook pages
+ICSE-9-GEO-003,ICSE,9,Geography,Hydrosphere,3,2026-27,TRUE,S051,,3,30,High,AI estimate – equivalent textbook pages
+ICSE-9-GEO-004,ICSE,9,Geography,Atmosphere,4,2026-27,TRUE,S051,,4,36,High,AI estimate – equivalent textbook pages
+ICSE-9-GEO-005,ICSE,9,Geography,Pollution,5,2026-27,TRUE,S051,,5,24,Medium,AI estimate – equivalent textbook pages
+ICSE-9-GEO-006,ICSE,9,Geography,Natural Regions of the World,6,2026-27,TRUE,S051,,6,38,Medium,AI estimate – equivalent textbook pages
+ICSE-9-GEO-007,ICSE,9,Geography,Map Work,7,2026-27,TRUE,S051,,7,20,High,AI estimate – equivalent textbook pages
+ICSE-10-GEO-001,ICSE,10,Geography,Interpretation of Topographical Maps,1,2026-27,TRUE,S052,,1,32,High,AI estimate – equivalent textbook pages
+ICSE-10-GEO-002,ICSE,10,Geography,Map of India,2,2026-27,TRUE,S052,,2,20,High,AI estimate – equivalent textbook pages
+ICSE-10-GEO-003,ICSE,10,Geography,Climate,3,2026-27,TRUE,S052,,3,24,High,AI estimate – equivalent textbook pages
+ICSE-10-GEO-004,ICSE,10,Geography,Soil Resources,4,2026-27,TRUE,S052,,4,20,Medium,AI estimate – equivalent textbook pages
+ICSE-10-GEO-005,ICSE,10,Geography,Natural Vegetation,5,2026-27,TRUE,S052,,5,18,Medium,AI estimate – equivalent textbook pages
+ICSE-10-GEO-006,ICSE,10,Geography,Water Resources,6,2026-27,TRUE,S052,,6,24,Medium,AI estimate – equivalent textbook pages
+ICSE-10-GEO-007,ICSE,10,Geography,Mineral and Energy Resources,7,2026-27,TRUE,S052,,7,28,High,AI estimate – equivalent textbook pages
+ICSE-10-GEO-008,ICSE,10,Geography,Agriculture,8,2026-27,TRUE,S052,,8,32,Medium,AI estimate – equivalent textbook pages
+ICSE-10-GEO-009,ICSE,10,Geography,Manufacturing Industries,9,2026-27,TRUE,S052,,9,30,Medium,AI estimate – equivalent textbook pages
+ICSE-10-GEO-010,ICSE,10,Geography,Transport,10,2026-27,TRUE,S052,,10,22,Medium,AI estimate – equivalent textbook pages
+ICSE-10-GEO-011,ICSE,10,Geography,Waste Management,11,2026-27,TRUE,S052,,11,18,Medium,AI estimate – equivalent textbook pages
+ICSE-9-HIS-001,ICSE,9,History & Civics,Our Constitution,1,2026-27,TRUE,S053,Civics,1,24,Medium,AI estimate – equivalent textbook pages
+ICSE-9-HIS-002,ICSE,9,History & Civics,Elections,2,2026-27,TRUE,S053,Civics,2,20,Medium,AI estimate – equivalent textbook pages
+ICSE-9-HIS-003,ICSE,9,History & Civics,The State Legislatures,3,2026-27,TRUE,S053,Civics,3,24,Medium,AI estimate – equivalent textbook pages
+ICSE-9-HIS-004,ICSE,9,History & Civics,The Harappan Civilisation,4,2026-27,TRUE,S054,History,1,26,Medium,AI estimate – equivalent textbook pages
+ICSE-9-HIS-005,ICSE,9,History & Civics,The Vedic Period,5,2026-27,TRUE,S054,History,2,22,Medium,AI estimate – equivalent textbook pages
+ICSE-9-HIS-006,ICSE,9,History & Civics,Jainism and Buddhism,6,2026-27,TRUE,S054,History,3,20,Medium,AI estimate – equivalent textbook pages
+ICSE-9-HIS-007,ICSE,9,History & Civics,The Mauryan Empire,7,2026-27,TRUE,S054,History,4,24,High,AI estimate – equivalent textbook pages
+ICSE-9-HIS-008,ICSE,9,History & Civics,The Sangam Age,8,2026-27,TRUE,S054,History,5,18,Medium,AI estimate – equivalent textbook pages
+ICSE-9-HIS-009,ICSE,9,History & Civics,The Age of the Guptas,9,2026-27,TRUE,S054,History,6,24,Medium,AI estimate – equivalent textbook pages
+ICSE-9-HIS-010,ICSE,9,History & Civics,Medieval India,10,2026-27,TRUE,S054,History,7,52,High,AI estimate – equivalent textbook pages
+ICSE-9-HIS-011,ICSE,9,History & Civics,The Modern Age in Europe,11,2026-27,TRUE,S054,History,8,42,High,AI estimate – equivalent textbook pages
+ICSE-10-HIS-001,ICSE,10,History & Civics,The Union Legislature,1,2026-27,TRUE,S055,Civics,1,32,High,AI estimate – equivalent textbook pages
+ICSE-10-HIS-002,ICSE,10,History & Civics,The Union Executive,2,2026-27,TRUE,S055,Civics,2,32,High,AI estimate – equivalent textbook pages
+ICSE-10-HIS-003,ICSE,10,History & Civics,The Judiciary,3,2026-27,TRUE,S055,Civics,3,26,Medium,AI estimate – equivalent textbook pages
+ICSE-10-HIS-004,ICSE,10,History & Civics,The Indian National Movement (1857 - 1917),4,2026-27,TRUE,S056,History,1,44,High,AI estimate – equivalent textbook pages
+ICSE-10-HIS-005,ICSE,10,History & Civics,Mass Phase of the National Movement (1915-1947),5,2026-27,TRUE,S056,History,2,52,High,AI estimate – equivalent textbook pages
+ICSE-10-HIS-006,ICSE,10,History & Civics,The Contemporary World,6,2026-27,TRUE,S056,History,3,64,High,AI estimate – equivalent textbook pages

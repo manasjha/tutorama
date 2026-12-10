@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from "react";
 
 import {
-  boards, challenge, debate, expertise, goals, grades, subjects,
+  boards, challenge, debate, expertise, goals, grades,
   type LearningInput, type Step,
 } from "./options";
 
@@ -21,14 +21,16 @@ function SelectField({ label, value, options, change }: {
       <label htmlFor={id}>{label}</label>
       <select id={id} className={fieldClass} value={value} onChange={(event) => change(event.target.value)} required>
         <option value="">Select an option</option>
+        {value && !Object.hasOwn(options, value) && <option value={value} disabled>{value} (select a supported option)</option>}
         {Object.entries(options).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
       </select>
     </div>
   );
 }
 
-export function LearningFields({ step, input, change, subjectSelected }: {
+export function LearningFields({ step, input, change, subjectSelected, subjects }: {
   step: Step; input: LearningInput; change: (value: LearningInput) => void;
+  subjects: string[];
   subjectSelected?: (subject: string) => void;
 }) {
   if (step === 1) {
@@ -50,7 +52,7 @@ export function LearningFields({ step, input, change, subjectSelected }: {
     return (
       <fieldset className="grid gap-3">
         <legend className={legendClass}>Preferred subjects</legend>
-        {subjects.map((subject) => {
+        {[...subjects, debate].map((subject) => {
           const selected = input.subjects.find((item) => item.subject === subject);
           return (
             <div className="min-w-0" key={subject}>

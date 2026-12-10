@@ -5,14 +5,16 @@ import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { appRoutes } from "@/lib/constants/routes";
+import { adaptPreferences, curriculumSubjects, type SubjectCatalogue } from "./catalogue";
 import { saveLearningInput } from "./actions";
 import { recordLearningEvent } from "./record-event";
 import { LearningFields, LearningSummary, stepTitles } from "./LearningFields";
 import type { LearningInput, Step } from "./options";
 import { LearningView } from "./Tracking";
 
-export function LearningForm({ initial, resumeStep, resumed, editing = false, onCancel, onSaved }: {
+export function LearningForm({ initial, resumeStep, resumed, catalogue, correction, editing = false, onCancel, onSaved }: {
   initial: LearningInput; resumeStep: Step; resumed?: boolean; editing?: boolean;
+  catalogue: SubjectCatalogue; correction?: boolean;
   onCancel?: () => void; onSaved?: () => void;
 }) {
   const [input, setInput] = useState(initial);
@@ -62,6 +64,17 @@ export function LearningForm({ initial, resumeStep, resumed, editing = false, on
 
   const loadingText = editing ? "Saving changes…" : step === 3 ? "Setting up…" : "Saving progress…";
 
+  const available = curriculumSubjects(catalogue, input.board, input.grade);
+  function changeInput(next: LearningInput) {
+    const hasChangedCurriculum = next.board !== input.board || next.grade !== input.grade;
+    setInput(hasChangedCurriculum ? {
+      ...next,
+      subjects: adaptPreferences(
+        [...next.subjects, ...initial.subjects.filter((item) => !next.subjects.some((selected) => selected.subject === item.subject))],
+        curriculumSubjects(catalogue, next.board, next.grade),
+      ),
+    } : next);
+  }
   const fields = editing ? [1, 2, 3] as const : [step];
   return (
     <Card className="w-full max-w-2xl">
@@ -70,6 +83,7 @@ export function LearningForm({ initial, resumeStep, resumed, editing = false, on
           <LearningView event="onboarding_viewed" />
           <LearningView event="onboarding_step_viewed" value={step} />
           {resumed && <LearningView event="onboarding_resumed" value={resumeStep} />}
+          {correction && <p role="status" className="mb-3 text-sm">To choose curriculum topics, update the student’s school board and class. Your saved learning history is kept.</p>}
           <p className="text-sm font-semibold text-trust-blue">Step {step} of 3</p>
           <progress className="mt-2 h-2 w-full accent-trust-blue" aria-label="Onboarding progress" value={step} max={3} />
         </>
@@ -80,7 +94,7 @@ export function LearningForm({ initial, resumeStep, resumed, editing = false, on
             <section className="grid min-w-0 gap-3" key={field}>
               <h2 className="font-heading text-xl font-semibold" tabIndex={-1} ref={!editing ? heading : undefined}>{stepTitles[field - 1]}</h2>
               {field === 2 && !editing && <p className="text-sm text-text-muted">Confidence can vary by subject. Choose what feels closest today.</p>}
-              <LearningFields step={field} input={input} change={setInput}
+              <LearningFields step={field} input={input} change={changeInput} subjects={available}
                 subjectSelected={editing ? undefined : (subject) => { void recordLearningEvent("onboarding_subject_selected", appRoutes.onboarding, subject); }} />
             </section>
           ))}
