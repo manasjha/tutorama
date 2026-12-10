@@ -8,16 +8,21 @@ import {
 import { analyticsEvents } from "@/lib/analytics/events";
 import { trackEvent } from "@/lib/analytics/track";
 import { publicRoutes } from "@/lib/constants/routes";
+import { withAuthTimeout } from "@/lib/supabase/request";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+
+function redirectFromCallback(path: string, request: NextRequest) {
+  return NextResponse.redirect(new URL(path, request.url), {
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
 
   if (!isSupabaseConfigured()) {
-    return NextResponse.redirect(
-      new URL(`${publicRoutes.login}?error=supabase_not_configured`, request.url),
-    );
+    return redirectFromCallback(`${publicRoutes.login}?error=supabase_not_configured`, request);
   }
 
   if (!code) {
@@ -27,43 +32,22 @@ export async function GET(request: NextRequest) {
       properties: { error_type: "missing_google_code" },
     });
 
-    return NextResponse.redirect(
-      new URL(`${publicRoutes.login}?error=google_callback_failed`, request.url),
-    );
+    return redirectFromCallback(`${publicRoutes.login}?error=google_callback_failed`, request);
   }
 
   const supabase = await createClient();
-  const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+  const user = await withAuthTimeout(supabase.auth.exchangeCodeForSession(code))
+    .then(({ data, error }) => error ? null : data.user)
+    .catch(() => null);
 
-  if (exchangeError) {
+  if (!user) {
+    console.warn("[auth] Google code exchange failed");
     await trackEvent({
       eventName: analyticsEvents.authErrorShown,
       pagePath: "/auth/callback",
       properties: { error_type: "google_code_exchange_failed" },
     });
-
-    return NextResponse.redirect(
-      new URL(`${publicRoutes.login}?error=google_callback_failed`, request.url),
-    );
-  }
-
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) {
-    await supabase.auth.signOut();
-
-    await trackEvent({
-      eventName: analyticsEvents.authErrorShown,
-      pagePath: "/auth/callback",
-      properties: { error_type: "google_user_missing" },
-    });
-
-    return NextResponse.redirect(
-      new URL(`${publicRoutes.login}?error=google_callback_failed`, request.url),
-    );
+    return redirectFromCallback(`${publicRoutes.login}?error=google_callback_failed`, request);
   }
 
   try {
@@ -91,9 +75,9 @@ export async function GET(request: NextRequest) {
       userId: user.id,
     });
 
-    return NextResponse.redirect(new URL(destination, request.url));
+    return redirectFromCallback(destination, request);
   } catch {
-    await supabase.auth.signOut();
+    console.warn("[auth] profile synchronization failed");
 
     await trackEvent({
       eventName: analyticsEvents.authErrorShown,
@@ -102,8 +86,6 @@ export async function GET(request: NextRequest) {
       userId: user.id,
     });
 
-    return NextResponse.redirect(
-      new URL(`${publicRoutes.login}?error=profile_setup_failed`, request.url),
-    );
+    return redirectFromCallback(`${publicRoutes.login}?error=profile_setup_failed`, request);
   }
 }

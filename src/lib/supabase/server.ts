@@ -3,6 +3,9 @@ import { cookies } from "next/headers";
 
 import type { Database } from "@/types/database";
 
+import { fetchWithTimeout } from "./request";
+import { getSessionCookieKey } from "./session-request";
+
 export function isSupabaseConfigured() {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -23,6 +26,7 @@ export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
+    global: { fetch: fetchWithTimeout },
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -33,9 +37,27 @@ export async function createClient() {
             cookieStore.set(name, value, options);
           });
         } catch {
-          // Server Components cannot always write cookies. Middleware refreshes sessions.
+          // Server Components cannot always write cookies. Proxy refreshes sessions.
         }
       },
     },
   });
+}
+
+export async function clearLocalAuthCookies() {
+  const storageKey = getSessionCookieKey();
+  if (!storageKey) return;
+  const cookieStore = await cookies();
+  for (const { name } of cookieStore.getAll()) {
+    if (
+      name === storageKey ||
+      name === `${storageKey}-code-verifier` ||
+      name === `${storageKey}-user` ||
+      name.startsWith(`${storageKey}.`) ||
+      name.startsWith(`${storageKey}-code-verifier.`) ||
+      name.startsWith(`${storageKey}-user.`)
+    ) {
+      cookieStore.delete(name);
+    }
+  }
 }

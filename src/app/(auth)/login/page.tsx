@@ -5,7 +5,7 @@ import { LandingWordmark } from "@/components/landing/LandingWordmark";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Card } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { getParentProfile } from "@/features/auth/profile-service";
+import { getParentProfile, syncGoogleParentProfile } from "@/features/auth/profile-service";
 import {
   getAnalyticsOnboardingStatus,
   getPostLoginDestination,
@@ -13,6 +13,7 @@ import {
 import { analyticsEvents } from "@/lib/analytics/events";
 import { trackEvent } from "@/lib/analytics/track";
 import { publicRoutes } from "@/lib/constants/routes";
+import { sessionErrorCode, withAuthTimeout } from "@/lib/supabase/request";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 import { GoogleLoginButton } from "./GoogleLoginButton";
@@ -27,14 +28,16 @@ type LoginPageProps = {
 };
 
 const errorCopy: Record<string, string> = {
+  auth_unavailable: "We couldn’t complete your sign-in. Please try again.",
+  session_expired: "Please sign in again to continue.",
   callback_failed:
-    "Your Google sign-in could not be completed. Please return to login and try again.",
+    "We couldn’t complete your sign-in. Please try again.",
   email_not_confirmed:
     "Please finish confirming your email, then try again.",
   invalid_credentials: "That email and password did not match. Please try again.",
   login_failed: "We could not log you in. Check your email and password.",
   google_callback_failed:
-    "Your Google sign-in could not be completed. Please return to login and try again.",
+    "We couldn’t complete your sign-in. Please try again.",
   oauth_failed: "We couldn't connect to Google. Please try again.",
   profile_setup_failed:
     "You're signed in, but we couldn't finish setting up your Tutorama account. Please try again.",
@@ -56,41 +59,50 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   });
 
   const params = await searchParams;
-  const errorType = params.error && errorCopy[params.error] ? params.error : "unknown";
+  let errorCode = typeof params.error === "string" ? params.error : undefined;
 
-  if (params.error) {
+  if (!errorCode && isSupabaseConfigured()) {
+    const supabase = await createClient();
+    const { user, error } = await withAuthTimeout(supabase.auth.getUser())
+      .then(({ data, error }) => ({ user: data.user, error }))
+      .catch((error: unknown) => ({ user: null, error }));
+
+    if (error && sessionErrorCode(error) === "auth_unavailable") {
+      errorCode = "auth_unavailable";
+    }
+
+    if (user) {
+      const profile = await getParentProfile(supabase, user.id)
+        .then((profile) => profile ?? syncGoogleParentProfile(supabase, user))
+        .catch(() => null);
+
+      if (profile) {
+        const destination = getPostLoginDestination(profile.onboarding_status);
+        await trackEvent({
+          eventName: analyticsEvents.postLoginRouted,
+          pagePath: "/login",
+          userId: user.id,
+          properties: {
+            auth_method: "existing_session",
+            destination,
+            onboarding_status: getAnalyticsOnboardingStatus(profile.onboarding_status),
+          },
+        });
+        redirect(destination);
+      }
+      console.warn("[auth] profile lookup or repair failed");
+      errorCode = "profile_setup_failed";
+    }
+  }
+
+  const errorType = errorCode && Object.hasOwn(errorCopy, errorCode) ? errorCode : "unknown";
+
+  if (errorCode) {
     await trackEvent({
       eventName: analyticsEvents.authErrorShown,
       pagePath: "/login",
       properties: { error_type: errorType },
     });
-  }
-
-  if (isSupabaseConfigured()) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (user) {
-      const profile = await getParentProfile(supabase, user.id).catch(() => null);
-      const destination = getPostLoginDestination(profile?.onboarding_status);
-
-      await trackEvent({
-        eventName: analyticsEvents.postLoginRouted,
-        pagePath: "/login",
-        userId: user.id,
-        properties: {
-          auth_method: "existing_session",
-          destination,
-          onboarding_status: getAnalyticsOnboardingStatus(
-            profile?.onboarding_status,
-          ),
-        },
-      });
-
-      redirect(destination);
-    }
   }
 
   return (
@@ -107,10 +119,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </p>
         </div>
 
-        {params.error ? (
+        {errorCode ? (
           <ErrorState
             title="Sign-in needs attention"
-            message={errorCopy[params.error] ?? "Please try again."}
+            message={errorCopy[errorType] ?? "Please try again."}
           />
         ) : null}
 

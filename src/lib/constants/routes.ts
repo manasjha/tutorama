@@ -20,12 +20,3 @@ export const adminRoutes = {
   tutors: "/admin/tutors",
   payments: "/admin/payments",
 };
-
-export const protectedRoutePrefixes = [
-  "/dashboard",
-  "/onboarding",
-  "/profile",
-  "/tuitions",
-  "/classes",
-  "/admin",
-];

@@ -37,7 +37,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 4. In Supabase Auth, enable email/password auth.
 5. Set the local Site URL to `http://localhost:3000`.
 6. Add redirect URLs for `http://localhost:3000/auth/callback`, `https://tutorama.in/auth/callback`, and relevant Vercel preview callback URLs while testing.
-7. Run all SQL files in `supabase/migrations` with the Supabase CLI or SQL editor.
+7. For a fresh local database, apply migrations in order. For any existing database, follow the [foundation reconciliation and release runbook](docs/prd-4-0-foundation.md).
 
 ### Email/password confirmation
 
@@ -76,13 +76,7 @@ Also add relevant Vercel preview URLs while testing.
 
 Google login is not complete until both the app code and the Supabase/Google dashboard setup are tested.
 
-To make a founder admin, sign up normally, then update that profile row in Supabase:
-
-```sql
-update public.profiles
-set role = 'admin'
-where email = 'founder@example.com';
-```
+For founder admin access, follow the [UUID-verified provisioning procedure](docs/prd-4-0-foundation.md#founder-admin-provisioning).
 
 ## Routes
 

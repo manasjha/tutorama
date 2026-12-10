@@ -116,16 +116,12 @@ export async function syncGoogleParentProfile(
       email,
       display_name: displayName,
       avatar_url: avatarUrl,
-      onboarding_status: "not_started",
       last_login_at: now,
-      role: "parent",
-      created_at: now,
-      updated_at: now,
     };
 
     const { error } = await profilesTable.insert(profile);
 
-    if (error) {
+    if (error && !(typeof error === "object" && "code" in error && error.code === "23505")) {
       throw new ProfileSetupError();
     }
 
@@ -142,7 +138,6 @@ export async function syncGoogleParentProfile(
     email,
     avatar_url: avatarUrl,
     last_login_at: now,
-    updated_at: now,
   };
 
   if (isEmpty(existingProfile.display_name)) {
@@ -191,7 +186,6 @@ export async function ensureParentProfile(
       getStringMetadata(user, "display_name") ??
       getStringMetadata(user, "full_name") ??
       getStringMetadata(user, "name"),
-    role: "parent",
   };
 
   await getProfilesMutationTable(supabase).insert(profile);
