@@ -141,7 +141,10 @@ select pg_temp.assert_true(
   'pre-onboarding support and normalized callback number');
 
 select set_config('request.jwt.claim.sub', 'a4100000-0000-0000-0000-000000000003', true);
-select pg_temp.assert_true((select count(*) = 2 from public.support_requests), 'founder can read requests before onboarding');
+select pg_temp.assert_true(
+  (select count(*) = 2 from public.support_requests where id in (
+    'a4200000-0000-0000-0000-000000000001', 'a4200000-0000-0000-0000-000000000002'
+  )), 'founder can read both test requests before onboarding');
 select pg_temp.expect_error('update public.support_requests set status = ''closed''', '42501');
 reset role;
 

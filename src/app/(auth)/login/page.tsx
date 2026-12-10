@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 
 import { LandingWordmark } from "@/components/landing/LandingWordmark";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -149,12 +149,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </div>
         </Card>
 
-        <Link
+        <NavigationLink
           className="justify-self-center text-sm font-semibold text-trust-blue hover:text-trust-blue/80"
           href={publicRoutes.home}
         >
           Back to Tutorama
-        </Link>
+        </NavigationLink>
       </div>
     </PublicLayout>
   );

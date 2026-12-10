@@ -92,12 +92,15 @@ export function GoogleLoginButton({ disabled = false }: GoogleLoginButtonProps) 
     <div className="grid gap-3">
       <Button
         className="w-full"
-        disabled={disabled || isConnecting}
+        disabled={disabled}
+        isLoading={isConnecting}
+        loadingText="Connecting to Google…"
         onClick={handleGoogleLogin}
         type="button"
       >
-        {isConnecting ? "Connecting to Google..." : "Continue with Google"}
+        Continue with Google
       </Button>
+      <p className="sr-only" role="status">{isConnecting ? "Connecting to Google…" : ""}</p>
       {errorMessage ? (
         <p role="alert" className="rounded-lg border border-error/20 bg-error/5 px-3 py-2 text-sm leading-6 text-error">
           {errorMessage}

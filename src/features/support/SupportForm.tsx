@@ -74,10 +74,10 @@ export function SupportForm({ email, savedPhone }: { email?: string; savedPhone?
               )}
             </fieldset>
             {error && <p className="text-sm font-semibold text-error" id="support-error" role="alert">{error}</p>}
-            <p className="sr-only" role="status">{pending ? "Submitting your request…" : ""}</p>
-            <Button className="justify-self-start" disabled={pending} type="submit">{pending ? "Submitting your request…" : "Submit request"}</Button>
+            <Button className="justify-self-start" isLoading={pending} loadingText="Submitting…" type="submit">Submit request</Button>
           </form>
         )}
+        <p className="sr-only" role="status">{pending ? "Submitting your request…" : ""}</p>
       </Card>
     </section>
   );

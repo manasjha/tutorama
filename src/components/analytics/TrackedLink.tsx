@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 import type { AnchorHTMLAttributes } from "react";
 
 import type { AnalyticsEventName } from "@/lib/analytics/events";
@@ -21,7 +21,7 @@ export function TrackedLink({
   ...props
 }: TrackedLinkProps) {
   return (
-    <Link
+    <NavigationLink
       href={href}
       onClick={(event) => {
         onClick?.(event);

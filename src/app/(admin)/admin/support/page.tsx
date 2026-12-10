@@ -1,4 +1,8 @@
+import { Suspense } from "react";
+
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 import { PageShell } from "@/components/layout/PageShell";
+import { ContentSkeleton } from "@/components/ui/ContentSkeleton";
 import { Card } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { getAuthenticatedParentSession } from "@/features/auth/route-gates";
@@ -11,6 +15,19 @@ export default async function SupportRequestsPage({ searchParams }: { searchPara
   const { supabase, profile } = await getAuthenticatedParentSession();
   if (profile?.role !== "admin") return <ErrorState title="Admin access required" />;
 
+  return (
+    <PageShell title="Support requests">
+      <Suspense fallback={<ContentSkeleton label="Loading support requests…" />}>
+        <SupportRequestList supabase={supabase} searchParams={searchParams} />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+async function SupportRequestList({ supabase, searchParams }: {
+  supabase: Awaited<ReturnType<typeof getAuthenticatedParentSession>>["supabase"];
+  searchParams: Promise<{ page?: string }>;
+}) {
   const { page } = await searchParams;
   const parsed = Number(page);
   const current = Number.isSafeInteger(parsed) && parsed > 0 && parsed < 100000 ? parsed : 1;
@@ -31,7 +48,7 @@ export default async function SupportRequestsPage({ searchParams }: { searchPara
   const studentById = new Map(students?.data?.map((student) => [student.id, student.student_name]));
 
   return (
-    <PageShell title="Support requests">
+    <>
       {!visible.length && <Card><p className="text-sm text-text-muted">No requests on this page.</p></Card>}
       <ul className="grid gap-3">
         {visible.map((request) => (
@@ -53,9 +70,9 @@ export default async function SupportRequestsPage({ searchParams }: { searchPara
         ))}
       </ul>
       <nav className="flex gap-4 text-sm font-semibold text-trust-blue" aria-label="Support request pages">
-        {current > 1 && <a href={`?page=${current - 1}`}>Previous page</a>}
-        {requests.length > pageSize && <a href={`?page=${current + 1}`}>Next page</a>}
+        {current > 1 && <NavigationLink href={`?page=${current - 1}`}>Previous page</NavigationLink>}
+        {requests.length > pageSize && <NavigationLink href={`?page=${current + 1}`}>Next page</NavigationLink>}
       </nav>
-    </PageShell>
+    </>
   );
 }

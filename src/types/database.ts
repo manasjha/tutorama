@@ -1,4 +1,4 @@
-type ReadTable<Row> = { Row: Row; Insert: never; Update: never; Relationships: [] };
+type ReadTable<Row, Relationships = []> = { Row: Row; Insert: never; Update: never; Relationships: Relationships };
 
 export type Json =
   | string
@@ -348,7 +348,13 @@ export type Database = {
         is_preferred: boolean;
         created_at: string;
         updated_at: string;
-      }>;
+      }, [{
+        foreignKeyName: "student_subject_preferences_student_id_fkey";
+        columns: ["student_id"];
+        isOneToOne: false;
+        referencedRelation: "student_profiles";
+        referencedColumns: ["id"];
+      }]>;
       pricing_config: ReadTable<{
         id: string;
         regular_price_paise: number;

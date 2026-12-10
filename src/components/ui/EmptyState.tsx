@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 import type { ReactNode } from "react";
 
 import { Card } from "./Card";
@@ -29,12 +29,12 @@ export function EmptyState({
         </div>
         {actionLabel && actionHref ? (
           <div>
-            <Link
+            <NavigationLink
               className="inline-flex min-h-11 items-center justify-center rounded-xl bg-trust-blue px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-trust-blue/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-trust-blue"
               href={actionHref}
             >
               {actionLabel}
-            </Link>
+            </NavigationLink>
           </div>
         ) : null}
         {children}

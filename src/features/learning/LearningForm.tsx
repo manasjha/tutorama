@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -16,7 +15,6 @@ export function LearningForm({ initial, resumeStep, resumed, editing = false, on
   initial: LearningInput; resumeStep: Step; resumed?: boolean; editing?: boolean;
   onCancel?: () => void; onSaved?: () => void;
 }) {
-  const router = useRouter();
   const [input, setInput] = useState(initial);
   const [step, setStep] = useState(resumeStep);
   const [pending, setPending] = useState(false);
@@ -36,22 +34,33 @@ export function LearningForm({ initial, resumeStep, resumed, editing = false, on
     saving.current = true;
     setPending(true);
     setError("");
+    let navigating = false;
     try {
       const result = await saveLearningInput(editing ? "edit" : step, input);
-      if (result) setError(result);
-      else if (editing) {
+      if (result.status === "error") {
+        setError(result.message);
+      } else if (result.status === "completed") {
+        // A fresh request reads the committed profile and rebuilds the authenticated shell.
+        window.location.replace(`${appRoutes.dashboard}#first-class-offer`);
+        navigating = true;
+      } else if (editing) {
         onSaved?.();
-        router.refresh();
       } else if (step < 3) {
         move((step + 1) as Step);
       }
     } catch {
-      setError(editing ? "We could not save the profile. Please try again." : "We could not save your progress. Please try again.");
+      setError(!editing && step === 3
+        ? "We couldn’t confirm your setup. Your answers are still here. Select Continue to try again."
+        : "We couldn’t confirm the save. Your changes are still here. Please try again.");
     } finally {
-      saving.current = false;
-      setPending(false);
+      if (!navigating) {
+        saving.current = false;
+        setPending(false);
+      }
     }
   }
+
+  const loadingText = editing ? "Saving changes…" : step === 3 ? "Setting up…" : "Saving progress…";
 
   const fields = editing ? [1, 2, 3] as const : [step];
   return (
@@ -78,16 +87,15 @@ export function LearningForm({ initial, resumeStep, resumed, editing = false, on
           {!editing && step === 3 && <LearningSummary input={input} heading={<h3 className="font-heading font-semibold">Review the learning profile</h3>} />}
         </fieldset>
         {error && <p className="text-sm font-semibold text-error" id="learning-error" role="alert">{error}</p>}
-        <p className="sr-only" role="status">{pending ? "Saving your progress…" : ""}</p>
         <div className="flex flex-wrap items-center gap-2">
           {(editing || step > 1) && <Button className="order-2" disabled={pending} variant="ghost" type="button"
             onClick={editing ? onCancel : () => move((step - 1) as Step)}>{editing ? "Cancel" : "Back"}</Button>}
-          <Button type="submit" disabled={pending}>
-            {pending ? (step === 3 && !editing ? "Setting up your Tutorama experience…" : "Saving your progress…")
-              : editing ? "Save changes" : step === 3 ? "Continue to Book the First Class" : "Continue"}
+          <Button type="submit" isLoading={pending} loadingText={loadingText}>
+            {editing ? "Save changes" : step === 3 ? "Continue to Book the First Class" : "Continue"}
           </Button>
         </div>
       </form>
+      <p className="sr-only" role="status">{pending ? loadingText : ""}</p>
     </Card>
   );
 }

@@ -1,7 +1,7 @@
 "use server";
 
 import { getAuthenticatedParentSession } from "@/features/auth/route-gates";
-import { persistLearningEvent } from "@/features/learning/persist-event";
+import { recordLearningEventAfterResponse } from "@/features/learning/persist-event";
 import { appRoutes } from "@/lib/constants/routes";
 
 import { categories, channels, normalisePhone, validPhone } from "./options";
@@ -27,7 +27,7 @@ export async function submitSupport(id: string, form: FormData) {
       validation = "Enter a callback number with 10 to 15 digits, including the country code when needed.";
     }
     if (validation || typeof category !== "string" || typeof channel !== "string") {
-      await persistLearningEvent(supabase, user.id, "support_request_failed", appRoutes.help, { error_code: "invalid_input" });
+      recordLearningEventAfterResponse(supabase, user.id, "support_request_failed", appRoutes.help, { error_code: "invalid_input" });
       return validation || fallback;
     }
     if (typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return fallback;
@@ -36,10 +36,10 @@ export async function submitSupport(id: string, form: FormData) {
       response_channel: channel, callback_phone: channel === "email" ? null : phone || null,
     });
     if (error) {
-      await persistLearningEvent(supabase, user.id, "support_request_failed", appRoutes.help, { error_code: "save_failed" });
+      recordLearningEventAfterResponse(supabase, user.id, "support_request_failed", appRoutes.help, { error_code: "save_failed" });
       return fallback;
     }
-    if (created) await persistLearningEvent(supabase, user.id, "support_request_submitted", appRoutes.help);
+    if (created) recordLearningEventAfterResponse(supabase, user.id, "support_request_submitted", appRoutes.help);
     return null;
   } catch {
     return fallback;
