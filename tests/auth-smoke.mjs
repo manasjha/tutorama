@@ -51,10 +51,9 @@ for (const path of ["/dashboard", "/onboarding", "/profile", "/tuitions", "/clas
   assert.equal(params.get("next"), path);
   assert.equal(params.get("error"), "session_expired");
 }
-assert.equal(
-  destination(await request("/auth/callback?error=access_denied"), "/login").get("error"),
-  "google_callback_failed",
-);
+const cancelledCallback = await request("/auth/callback?error=access_denied");
+assert.equal(destination(cancelledCallback, "/login").get("error"), "google_callback_failed");
+assert.match(cancelledCallback.headers.get("cache-control"), /private.*no-store/);
 const cookieName = `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
 const staleCookies = new Map([[cookieName, "invalid"]]);
 assert.equal((await request("/", staleCookies)).status, 200);

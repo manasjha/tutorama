@@ -11,14 +11,18 @@ import { publicRoutes } from "@/lib/constants/routes";
 import { withAuthTimeout } from "@/lib/supabase/request";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
+function redirectFromCallback(path: string, request: NextRequest) {
+  return NextResponse.redirect(new URL(path, request.url), {
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
+
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
 
   if (!isSupabaseConfigured()) {
-    return NextResponse.redirect(
-      new URL(`${publicRoutes.login}?error=supabase_not_configured`, request.url),
-    );
+    return redirectFromCallback(`${publicRoutes.login}?error=supabase_not_configured`, request);
   }
 
   if (!code) {
@@ -28,9 +32,7 @@ export async function GET(request: NextRequest) {
       properties: { error_type: "missing_google_code" },
     });
 
-    return NextResponse.redirect(
-      new URL(`${publicRoutes.login}?error=google_callback_failed`, request.url),
-    );
+    return redirectFromCallback(`${publicRoutes.login}?error=google_callback_failed`, request);
   }
 
   const supabase = await createClient();
@@ -45,9 +47,7 @@ export async function GET(request: NextRequest) {
       pagePath: "/auth/callback",
       properties: { error_type: "google_code_exchange_failed" },
     });
-    return NextResponse.redirect(
-      new URL(`${publicRoutes.login}?error=google_callback_failed`, request.url),
-    );
+    return redirectFromCallback(`${publicRoutes.login}?error=google_callback_failed`, request);
   }
 
   try {
@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
       userId: user.id,
     });
 
-    return NextResponse.redirect(new URL(destination, request.url));
+    return redirectFromCallback(destination, request);
   } catch {
     console.warn("[auth] profile synchronization failed");
 
@@ -86,8 +86,6 @@ export async function GET(request: NextRequest) {
       userId: user.id,
     });
 
-    return NextResponse.redirect(
-      new URL(`${publicRoutes.login}?error=profile_setup_failed`, request.url),
-    );
+    return redirectFromCallback(`${publicRoutes.login}?error=profile_setup_failed`, request);
   }
 }
