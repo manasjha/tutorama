@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 
 import { adminRoutes, appRoutes } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
@@ -37,13 +37,13 @@ export function Sidebar({ variant = "app", className }: SidebarProps) {
     <aside className={cn("rounded-2xl border border-border-soft bg-card p-3", className)}>
       <nav className="grid gap-1">
         {items.map((item) => (
-          <Link
+          <NavigationLink
             className="rounded-xl px-3 py-2 text-sm font-medium text-text-muted transition hover:bg-background hover:text-text-primary"
             href={item.href}
             key={item.href}
           >
             {item.label}
-          </Link>
+          </NavigationLink>
         ))}
       </nav>
     </aside>

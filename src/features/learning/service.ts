@@ -3,10 +3,17 @@ import { validateStep, type LearningInput, type Step } from "./options";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
-export async function loadLearningProfile(supabase: Client, accountId: string, accountStatus?: string) {
+export async function loadLearningProfile(supabase: Client, accountId: string) {
   const { data: student, error } = await supabase.from("student_profiles")
-    .select("id, student_name, grade, board, learning_goals, learning_context, onboarding_status, first_class_offer_status")
-    .eq("parent_id", accountId).maybeSingle();
+    .select(`
+      id, student_name, grade, board, learning_goals, learning_context, onboarding_status, first_class_offer_status,
+      preferences:student_subject_preferences(subject, current_expertise, desired_challenge)
+    `)
+    .eq("parent_id", accountId)
+    .eq("preferences.is_preferred", true)
+    .order("created_at", { referencedTable: "preferences" })
+    .order("subject", { referencedTable: "preferences" })
+    .maybeSingle();
   if (error) throw new Error("Could not load the learning profile");
 
   const input: LearningInput = {
@@ -15,18 +22,11 @@ export async function loadLearningProfile(supabase: Client, accountId: string, a
     board: student?.board ?? "",
     learning_goals: student?.learning_goals ?? [],
     learning_context: student?.learning_context ?? "",
-    subjects: [],
+    subjects: student?.preferences ?? [],
   };
-  if (student) {
-    const preferences = await supabase.from("student_subject_preferences")
-      .select("subject, current_expertise, desired_challenge")
-      .eq("student_id", student.id).eq("is_preferred", true).order("created_at").order("subject");
-    if (preferences.error) throw new Error("Could not load learning preferences");
-    input.subjects = preferences.data;
-  }
   const step: Step = validateStep(input, 1) ? 1 : validateStep(input, 2) ? 2 : 3;
   const complete = step === 3 && !validateStep(input, 3) && !!student
-    && student.onboarding_status === "completed" && accountStatus === "completed";
+    && student.onboarding_status === "completed";
   return { student, input, step, complete };
 }
 

@@ -8,7 +8,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 import { getParentProfile } from "./profile-service";
 
-export const getAuthenticatedParentSession = cache(async () => {
+export const getVerifiedParentSession = cache(async () => {
   if (!isSupabaseConfigured()) redirect(`${publicRoutes.login}?error=supabase_not_configured`);
 
   const supabase = await createClient();
@@ -18,16 +18,22 @@ export const getAuthenticatedParentSession = cache(async () => {
   }
   if (!user) redirect(publicRoutes.login);
 
-  const profile = await getParentProfile(supabase, user.id);
-  return { profile, supabase, user };
+  return { supabase, user };
+});
+
+export const getAuthenticatedParentSession = cache(async () => {
+  const session = await getVerifiedParentSession();
+  const profile = await getParentProfile(session.supabase, session.user.id);
+  return { ...session, profile };
 });
 
 export const getLearningSession = cache(async () => {
-  const session = await getAuthenticatedParentSession();
-  return {
-    ...session,
-    ...await loadLearningProfile(session.supabase, session.user.id, session.profile?.onboarding_status),
-  };
+  const { supabase, user } = await getVerifiedParentSession();
+  const [session, learning] = await Promise.all([
+    getAuthenticatedParentSession(),
+    loadLearningProfile(supabase, user.id),
+  ]);
+  return { ...session, ...learning, complete: learning.complete && session.profile?.onboarding_status === "completed" };
 });
 
 export async function requireCompletedOnboarding() {

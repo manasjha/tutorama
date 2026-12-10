@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 
 import { PageShell } from "@/components/layout/PageShell";
 import { Card } from "@/components/ui/Card";
@@ -32,7 +32,7 @@ export default async function TuitionsPage() {
       ) : (
         <div className="grid gap-4">
           {tuitions.map((tuition) => (
-            <Link href={`/tuitions/${tuition.id}`} key={tuition.id}>
+            <NavigationLink href={`/tuitions/${tuition.id}`} key={tuition.id}>
               <Card className="transition hover:border-trust-blue/40">
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
@@ -46,7 +46,7 @@ export default async function TuitionsPage() {
                   <StatusBadge status={tuition.status} />
                 </div>
               </Card>
-            </Link>
+            </NavigationLink>
           ))}
         </div>
       )}

@@ -4,9 +4,10 @@ import { cn } from "@/lib/utils/cn";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   isLoading?: boolean;
+  loadingText?: string;
   children: ReactNode;
 };
 
@@ -24,6 +25,7 @@ const variantClasses: Record<ButtonVariant, string> = {
 export function Button({
   variant = "primary",
   isLoading = false,
+  loadingText,
   className,
   disabled,
   children,
@@ -32,14 +34,23 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
+        "inline-grid min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold motion-safe:transition disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
         variantClasses[variant],
         className,
       )}
       disabled={disabled || isLoading}
       {...props}
+      aria-busy={isLoading || undefined}
     >
-      {isLoading ? "Loading..." : children}
+      <span className={cn("col-start-1 row-start-1 inline-flex items-center justify-center", isLoading && "invisible")}>
+        {children}
+      </span>
+      {(loadingText || isLoading) && (
+        <span className={cn("col-start-1 row-start-1 inline-flex items-center justify-center gap-2", !isLoading && "invisible")}>
+          <span aria-hidden="true" className={cn("size-4 shrink-0 rounded-full border-2 border-current border-r-transparent", isLoading && "motion-safe:animate-spin")} />
+          {loadingText ?? "Loading…"}
+        </span>
+      )}
     </button>
   );
 }

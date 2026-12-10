@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 
 import { PageShell } from "@/components/layout/PageShell";
 import { Card } from "@/components/ui/Card";
@@ -17,7 +17,7 @@ export default async function ProgressPage() {
         {!data.length && <LearningView event="progress_empty_state_viewed" />}
         <h2 className="font-heading text-xl font-semibold">{data.length ? "Learning progress" : "Progress will take shape after completed classes."}</h2>
         <p className="text-sm text-text-muted">Class reports, concepts covered, strengths, practice areas, homework and recommended next steps will appear here.</p>
-        {!!data.length && <Link href={appRoutes.classes} className="justify-self-start text-sm font-semibold text-trust-blue underline">View classes</Link>}
+        {!!data.length && <NavigationLink href={appRoutes.classes} className="justify-self-start text-sm font-semibold text-trust-blue underline">View classes</NavigationLink>}
       </Card>
     </PageShell>
   );

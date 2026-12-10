@@ -1,8 +1,8 @@
-import Link from "next/link";
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 
 import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { LandingWordmark } from "@/components/landing/LandingWordmark";
-import { Button } from "@/components/ui/Button";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { logout } from "@/features/auth/auth-actions";
 import { analyticsEvents } from "@/lib/analytics/events";
@@ -48,12 +48,12 @@ export function Navbar({
         {isLanding ? (
           <LandingWordmark href={logoHref} />
         ) : (
-          <Link
+          <NavigationLink
             className="font-heading text-xl font-semibold text-trust-blue"
             href={logoHref}
           >
             Tutorama
-          </Link>
+          </NavigationLink>
         )}
         {!isAuthenticated ? (
           <nav
@@ -63,7 +63,7 @@ export function Navbar({
             )}
           >
             {landingLinks.map((link) => (
-              <Link
+              <NavigationLink
                 className={cn(
                   "shrink-0 transition",
                   isLanding ? "hover:text-[#1B2A4A]" : "hover:text-trust-blue",
@@ -72,7 +72,7 @@ export function Navbar({
                 key={link.href}
               >
                 {link.label}
-              </Link>
+              </NavigationLink>
             ))}
           </nav>
         ) : null}
@@ -98,9 +98,9 @@ export function Navbar({
                 ) : null}
               </div>
               <form action={logout}>
-                <Button className="min-h-9 px-3 py-1.5" type="submit" variant="ghost">
+                <SubmitButton className="min-h-9 px-3 py-1.5" loadingText="Signing out…" variant="ghost">
                   Log Out
-                </Button>
+                </SubmitButton>
               </form>
             </>
           ) : isLanding ? (
@@ -130,15 +130,15 @@ export function Navbar({
             </>
           ) : (
             <>
-              <Link className="text-trust-blue hover:text-trust-blue/80" href="/login">
+              <NavigationLink className="text-trust-blue hover:text-trust-blue/80" href="/login">
                 Log In
-              </Link>
-              <Link
+              </NavigationLink>
+              <NavigationLink
                 className="hidden min-h-10 items-center justify-center rounded-xl bg-trust-blue px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-trust-blue/90 sm:inline-flex"
                 href="/login"
               >
                 Sign Up & Book Tuitions
-              </Link>
+              </NavigationLink>
             </>
           )}
         </nav>

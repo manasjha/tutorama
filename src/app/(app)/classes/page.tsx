@@ -1,5 +1,5 @@
 import { primaryLink } from "@/features/learning/styles";
-import Link from "next/link";
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 
 import { PageShell } from "@/components/layout/PageShell";
 import { Card } from "@/components/ui/Card";
@@ -19,7 +19,7 @@ export default async function ClassesPage() {
           {classes.map((lesson) => (
             <li key={lesson.id}>
               <Card className="flex flex-wrap items-center justify-between gap-2">
-                <Link className="font-semibold text-trust-blue underline" href={`/classes/${lesson.id}`}>{lesson.subject_snapshot} class</Link>
+                <NavigationLink className="font-semibold text-trust-blue underline" href={`/classes/${lesson.id}`}>{lesson.subject_snapshot} class</NavigationLink>
                 <StatusBadge status={lesson.status} />
               </Card>
             </li>

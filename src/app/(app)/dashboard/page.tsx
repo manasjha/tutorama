@@ -1,10 +1,13 @@
-import { primaryLink } from "@/features/learning/styles";
-import Link from "next/link";
+import { Suspense } from "react";
+
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 
 import { PageShell } from "@/components/layout/PageShell";
+import { ContentSkeleton } from "@/components/ui/ContentSkeleton";
 import { Card } from "@/components/ui/Card";
 import { requireCompletedOnboarding } from "@/features/auth/route-gates";
 import { debate } from "@/features/learning/options";
+import { primaryLink } from "@/features/learning/styles";
 import { getClassPricing } from "@/features/learning/service";
 import { FocusOffer, LearningLink, LearningView, RetryPricing } from "@/features/learning/Tracking";
 import { appRoutes } from "@/lib/constants/routes";
@@ -18,37 +21,17 @@ const gettingStarted = [
 
 export default async function DashboardPage() {
   const { student, input, supabase } = await requireCompletedOnboarding();
-  const pricing = await getClassPricing(supabase);
   const eligible = student?.first_class_offer_status !== "used";
+  const pricingPromise = eligible ? getClassPricing(supabase) : null;
 
   return (
     <PageShell title={`${input.student_name}’s Tutorama`} description={`Class ${input.grade} · ${input.board}`}>
       <LearningView event="dashboard_viewed" />
-      <section id="first-class-offer" tabIndex={-1} aria-labelledby="offer-title">
+      <section id="first-class-offer" tabIndex={-1} aria-label="First-class offer">
         <FocusOffer />
-        <Card className="grid gap-3 border-trust-blue/20 bg-trust-blue/5">
-          {pricing && eligible ? (
-            <>
-              <LearningView event="first_class_banner_viewed" />
-              <h2 id="offer-title" className="font-heading text-2xl font-semibold">First {pricing.duration}-minute home class for {pricing.first}</h2>
-              <p className="text-sm text-text-muted">Regular price {pricing.regular}</p>
-              <LearningLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}
-                event="first_class_booking_started">Book the First Class</LearningLink>
-            </>
-          ) : eligible ? (
-            <>
-              <h2 id="offer-title" className="font-heading text-xl font-semibold">First-class pricing is temporarily unavailable</h2>
-              <RetryPricing />
-              <LearningLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}
-                event="first_class_booking_started">Book the First Class</LearningLink>
-            </>
-          ) : (
-            <>
-              <h2 id="offer-title" className="font-heading text-xl font-semibold">Book a class</h2>
-              <Link href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}>Book Class</Link>
-            </>
-          )}
-        </Card>
+        <Suspense fallback={<ContentSkeleton label="Loading first-class pricing…" />}>
+          <FirstClassOffer pricingPromise={pricingPromise} eligible={eligible} />
+        </Suspense>
       </section>
       {input.subjects.length === 1 && input.subjects[0].subject === debate && (
         <p className="rounded-xl border border-border-soft bg-card p-4 text-sm text-text-muted">Debate &amp; Communication Skills classes are coming soon. You can also explore Maths, Science and SST as they become available for booking.</p>
@@ -63,5 +46,36 @@ export default async function DashboardPage() {
         </ol>
       </Card>
     </PageShell>
+  );
+}
+
+async function FirstClassOffer({ pricingPromise, eligible }: {
+  pricingPromise: ReturnType<typeof getClassPricing> | null; eligible: boolean;
+}) {
+  const pricing = await pricingPromise;
+  return (
+    <Card className="grid gap-3 border-trust-blue/20 bg-trust-blue/5">
+      {pricing && eligible ? (
+        <>
+          <LearningView event="first_class_banner_viewed" />
+          <h2 id="offer-title" className="font-heading text-2xl font-semibold">First {pricing.duration}-minute home class for {pricing.first}</h2>
+          <p className="text-sm text-text-muted">Regular price {pricing.regular}</p>
+          <LearningLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}
+            event="first_class_booking_started">Book the First Class</LearningLink>
+        </>
+      ) : eligible ? (
+        <>
+          <h2 id="offer-title" className="font-heading text-xl font-semibold">First-class pricing is temporarily unavailable</h2>
+          <RetryPricing />
+          <LearningLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}
+            event="first_class_booking_started">Book the First Class</LearningLink>
+        </>
+      ) : (
+        <>
+          <h2 id="offer-title" className="font-heading text-xl font-semibold">Book a class</h2>
+          <NavigationLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}>Book Class</NavigationLink>
+        </>
+      )}
+    </Card>
   );
 }

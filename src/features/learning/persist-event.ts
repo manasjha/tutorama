@@ -1,3 +1,5 @@
+import { after } from "next/server";
+
 import { persistAuthenticatedEvent } from "@/lib/analytics/track";
 import type { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
@@ -10,4 +12,8 @@ export async function persistLearningEvent(
   await persistAuthenticatedEvent(supabase, {
     userId: accountId, eventName: event, pagePath: path, properties,
   });
+}
+
+export function recordLearningEventAfterResponse(...args: Parameters<typeof persistLearningEvent>) {
+  after(() => persistLearningEvent(...args));
 }

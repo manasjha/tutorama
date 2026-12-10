@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Manrope, Poppins } from "next/font/google";
 import "./globals.css";
 
+import { NavigationProgress } from "@/components/layout/NavigationProgress";
+
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
@@ -27,7 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${poppins.variable} ${manrope.variable} h-full`}>
       <body className="min-h-full bg-background font-sans antialiased">
-        {children}
+        <NavigationProgress>{children}</NavigationProgress>
       </body>
     </html>
   );
