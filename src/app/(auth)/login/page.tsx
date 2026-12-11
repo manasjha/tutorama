@@ -5,6 +5,8 @@ import { LandingWordmark } from "@/components/landing/LandingWordmark";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Card } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { Input } from "@/components/ui/Input";
+import { login } from "@/features/auth/auth-actions";
 import { getParentProfile, syncGoogleParentProfile } from "@/features/auth/profile-service";
 import {
   getAnalyticsOnboardingStatus,
@@ -17,6 +19,7 @@ import { sessionErrorCode, withAuthTimeout } from "@/lib/supabase/request";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 import { GoogleLoginButton } from "./GoogleLoginButton";
+import { LoginSubmitButton } from "./LoginSubmitButton";
 
 type LoginPageProps = {
   searchParams: Promise<{
@@ -59,6 +62,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   });
 
   const params = await searchParams;
+  const staging = process.env.TUTORAMA_STAGING === "1";
   let errorCode = typeof params.error === "string" ? params.error : undefined;
 
   if (!errorCode && isSupabaseConfigured()) {
@@ -114,8 +118,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             Enter Tutorama
           </h1>
           <p className="mt-3 text-sm leading-6 text-text-muted sm:text-base sm:leading-7">
-            Continue with Google to access your child&apos;s Tutorama setup,
-            classes, and progress updates.
+            {staging ? "Sign in with your synthetic staging account." :
+              "Continue with Google to access your child’s Tutorama setup, classes, and progress updates."}
           </p>
         </div>
 
@@ -134,19 +138,26 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         {!isSupabaseConfigured() ? (
           <ErrorState
-            title="Google sign-in unavailable"
-            message="Google sign-in is not available in this environment yet."
+            title="Sign-in unavailable"
+            message="Sign-in is not configured in this environment yet."
           />
         ) : null}
 
         <Card className="rounded-lg">
-          <div className="grid gap-4">
+          {staging ? (
+            <form action={login} className="grid gap-4">
+              <input type="hidden" name="next" value={params.next ?? ""} />
+              <Input label="Email" name="email" type="email" autoComplete="username" required />
+              <Input label="Password" name="password" type="password" autoComplete="current-password" required />
+              <LoginSubmitButton disabled={!isSupabaseConfigured()} loadingText="Signing in…">Sign in</LoginSubmitButton>
+            </form>
+          ) : <div className="grid gap-4">
             <GoogleLoginButton disabled={!isSupabaseConfigured()} />
             <p className="text-center text-xs leading-5 text-text-muted">
               We use your basic Google profile to create and secure your
               Tutorama account.
             </p>
-          </div>
+          </div>}
         </Card>
 
         <NavigationLink
