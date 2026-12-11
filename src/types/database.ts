@@ -1,3 +1,5 @@
+import type { Attachment, BookingDraft, TopicSnapshot, CurriculumTopic, EstimateConfig, SaveBookingResult } from "@/features/booking/model";
+
 type ReadTable<Row, Relationships = []> = { Row: Row; Insert: never; Update: never; Relationships: Relationships };
 
 export type Json =
@@ -11,6 +13,9 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      booking_drafts: ReadTable<BookingDraft>;
+      booking_draft_topics: ReadTable<TopicSnapshot>;
+      booking_attachments: ReadTable<Attachment>;
       profiles: {
         Row: {
           id: string;
@@ -409,8 +414,16 @@ export type Database = {
         Relationships: [];
       };
     };
-    Views: Record<never, never>;
+    Views: {
+      active_booking_estimate_config: { Row: EstimateConfig; Relationships: [] };
+      active_curriculum_topics: { Row: CurriculumTopic; Relationships: [] };
+    };
     Functions: {
+      save_booking_draft: { Args: { payload: Json }; Returns: SaveBookingResult };
+      mutate_booking_attachment: {
+        Args: { account: string; draft_key: string; operation: string; payload: Json };
+        Returns: Attachment;
+      };
       save_learning_profile: { Args: { save_mode: string; payload: Json }; Returns: boolean };
       submit_support_request: {
         Args: {

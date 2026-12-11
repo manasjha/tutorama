@@ -2,11 +2,11 @@ import { NavigationLink } from "@/components/layout/NavigationProgress";
 import type { ReactNode } from "react";
 
 import { SubmitButton } from "@/components/ui/SubmitButton";
-import { UserAvatar } from "@/components/ui/UserAvatar";
 import { logout } from "@/features/auth/auth-actions";
 import { appRoutes } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils/cn";
 
+import { AccountMenu } from "./AccountMenu";
 import { LearningNavigation } from "./LearningNavigation";
 
 export function AppLayout({ children, studentName, complete }: {
@@ -18,18 +18,7 @@ export function AppLayout({ children, studentName, complete }: {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <NavigationLink href={complete ? appRoutes.dashboard : appRoutes.onboarding} className="font-heading text-xl font-semibold text-trust-blue">Tutorama</NavigationLink>
           {complete ? (
-            <details className="relative min-w-0">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-1 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-trust-blue">
-                <UserAvatar displayName={studentName} />
-                <span className="max-w-28 truncate sm:max-w-52">{studentName}</span>
-                <span className="sr-only">Account menu</span>
-                <span aria-hidden="true">▾</span>
-              </summary>
-              <div className="absolute right-0 z-40 mt-1 grid min-w-36 rounded-xl border border-border-soft bg-card p-2 shadow-sm">
-                <NavigationLink className="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-background" href={appRoutes.profile}>My Profile</NavigationLink>
-                <form action={logout}><SubmitButton variant="ghost" className="w-full justify-start px-3" loadingText="Signing out…">Log Out</SubmitButton></form>
-              </div>
-            </details>
+            <AccountMenu studentName={studentName} />
           ) : (
             <div className="flex items-center gap-2 text-sm font-semibold">
               <NavigationLink href={appRoutes.help} className="flex min-h-11 items-center px-2 text-trust-blue">Help</NavigationLink>

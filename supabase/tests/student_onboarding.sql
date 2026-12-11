@@ -45,10 +45,10 @@ select pg_temp.assert_true(
 select pg_temp.assert_true((select onboarding_status = 'in_progress' from public.profiles), 'account is in progress');
 
 select pg_temp.expect_error($q$
-  select public.save_learning_profile('2', '{"subjects":[{"subject":"Maths","current_expertise":"invalid","desired_challenge":"foundation"}]}')
+  select public.save_learning_profile('2', '{"subjects":[{"subject":"Mathematics","current_expertise":"invalid","desired_challenge":"foundation"}]}')
 $q$, '23514');
 select public.save_learning_profile('2', '{"subjects":[
-  {"subject":"Maths","current_expertise":"foundation_support","desired_challenge":"foundation"},
+  {"subject":"Mathematics","current_expertise":"foundation_support","desired_challenge":"foundation"},
   {"subject":"Debate & Communication Skills","current_expertise":"grade_level","desired_challenge":"stretch"}
 ]}');
 select public.save_learning_profile('2', '{"subjects":[
@@ -90,17 +90,17 @@ set local role authenticated;
 select pg_temp.expect_error($q$
   select public.save_learning_profile('edit', '{
     "student_name":"Changed","grade":"8","board":"ICSE",
-    "subjects":[{"subject":"Science","current_expertise":"developing","desired_challenge":"balanced"}],
+    "subjects":[{"subject":"Physics","current_expertise":"developing","desired_challenge":"balanced"}],
     "learning_goals":["Invalid"]
   }')
 $q$, '22023');
 select pg_temp.assert_true(
   (select student_name = 'Éva Rao' from public.student_profiles)
-  and (select subject = 'Debate & Communication Skills' from public.student_subject_preferences),
+  and (select subject = 'Debate & Communication Skills' from public.student_subject_preferences where is_preferred),
   'failed edit rolls back details and preferences');
 select public.save_learning_profile('edit', '{
   "student_name":"Éva R.","grade":"8","board":"ICSE",
-  "subjects":[{"subject":"Science","current_expertise":"developing","desired_challenge":"balanced"}],
+  "subjects":[{"subject":"Physics","current_expertise":"developing","desired_challenge":"balanced"}],
   "learning_goals":["Get help with difficult concepts"]
 }');
 select pg_temp.assert_true(

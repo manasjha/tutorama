@@ -1,7 +1,22 @@
 import type { createClient } from "@/lib/supabase/server";
 import { validateStep, type LearningInput, type Step } from "./options";
 
+import { adaptPreferences, curriculumSubjects, type SubjectCatalogue } from "./catalogue";
+
 type Client = Awaited<ReturnType<typeof createClient>>;
+
+export async function loadSubjectCatalogue(supabase: Client) {
+  const { data, error } = await supabase.from("active_curriculum_topics")
+    .select("board,grade,subject").order("id");
+  if (error) throw new Error("Could not load the curriculum catalogue");
+  const catalogue: SubjectCatalogue = {};
+  for (const { board, grade, subject } of data) {
+    const subjects = catalogue[`${board}:${grade}`] ??= [];
+    if (!subjects.includes(subject)) subjects.push(subject);
+  }
+  for (const subjects of Object.values(catalogue)) subjects.sort();
+  return catalogue;
+}
 
 export async function loadLearningProfile(supabase: Client, accountId: string) {
   const { data: student, error } = await supabase.from("student_profiles")
@@ -16,6 +31,7 @@ export async function loadLearningProfile(supabase: Client, accountId: string) {
     .maybeSingle();
   if (error) throw new Error("Could not load the learning profile");
 
+  const catalogue = await loadSubjectCatalogue(supabase);
   const input: LearningInput = {
     student_name: student?.student_name ?? "",
     grade: student?.grade.replace(/^Class /, "") ?? "",
@@ -24,10 +40,14 @@ export async function loadLearningProfile(supabase: Client, accountId: string) {
     learning_context: student?.learning_context ?? "",
     subjects: student?.preferences ?? [],
   };
-  const step: Step = validateStep(input, 1) ? 1 : validateStep(input, 2) ? 2 : 3;
+  const available = curriculumSubjects(catalogue, input.board, input.grade);
+  if (!validateStep(input, 1) && available.length === 0) throw new Error("The curriculum catalogue is unavailable");
+  if (available.length) input.subjects = adaptPreferences(input.subjects, available);
+  const correction = !!student && !!validateStep(input, 1);
+  const step: Step = validateStep(input, 1) ? 1 : validateStep(input, 2, available) ? 2 : 3;
   const complete = step === 3 && !validateStep(input, 3) && !!student
     && student.onboarding_status === "completed";
-  return { student, input, step, complete };
+  return { student, input, step, complete, catalogue, correction };
 }
 
 export async function getClassPricing(supabase: Client) {

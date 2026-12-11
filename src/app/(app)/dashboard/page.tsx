@@ -6,6 +6,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { ContentSkeleton } from "@/components/ui/ContentSkeleton";
 import { Card } from "@/components/ui/Card";
 import { requireCompletedOnboarding } from "@/features/auth/route-gates";
+import { loadActiveBooking, loadEstimateConfig } from "@/features/booking/service";
 import { debate } from "@/features/learning/options";
 import { primaryLink } from "@/features/learning/styles";
 import { getClassPricing } from "@/features/learning/service";
@@ -24,11 +25,16 @@ export default async function DashboardPage() {
   const eligible = student?.first_class_offer_status !== "used";
   const pricingPromise = eligible ? getClassPricing(supabase) : null;
 
+  const bookingPromise = student ? loadActiveBooking(supabase, student.id) : null;
+
   return (
     <PageShell title={`${input.student_name}’s Tutorama`} description={`Class ${input.grade} · ${input.board}`}>
       <LearningView event="dashboard_viewed" />
       <section id="first-class-offer" tabIndex={-1} aria-label="First-class offer">
         <FocusOffer />
+        <Suspense fallback={<ContentSkeleton label="Checking for a saved booking…" />}>
+          <ContinueBooking bookingPromise={bookingPromise} supabase={supabase} />
+        </Suspense>
         <Suspense fallback={<ContentSkeleton label="Loading first-class pricing…" />}>
           <FirstClassOffer pricingPromise={pricingPromise} eligible={eligible} />
         </Suspense>
@@ -76,6 +82,25 @@ async function FirstClassOffer({ pricingPromise, eligible }: {
           <NavigationLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}>Book Class</NavigationLink>
         </>
       )}
+    </Card>
+  );
+}
+
+async function ContinueBooking({ bookingPromise, supabase }: {
+  bookingPromise: ReturnType<typeof loadActiveBooking> | null;
+  supabase: Parameters<typeof loadEstimateConfig>[0];
+}) {
+  const booking = await bookingPromise;
+  if (!booking) return null;
+  const config = await loadEstimateConfig(supabase).catch(() => null);
+  const step = config?.version === booking.draft.config_version && booking.draft.current_step === "address_timing"
+    ? "Address & Timing" : "Learning requirements";
+  return (
+    <Card className="mb-4 grid gap-2">
+      <h2 className="font-heading text-xl font-semibold">Continue Booking</h2>
+      <p className="text-sm">{booking.draft.subject}{booking.snapshots.length > 0 && <> · {booking.snapshots.map((topic) => topic.topic_name).join(" · ")}</>}</p>
+      <p className="text-sm text-text-muted">Current step: {step}</p>
+      <NavigationLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}>Continue Booking</NavigationLink>
     </Card>
   );
 }

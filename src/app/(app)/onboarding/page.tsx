@@ -4,12 +4,12 @@ import { LearningForm } from "@/features/learning/LearningForm";
 
 export default async function OnboardingPage() {
   await redirectCompletedOnboarding();
-  const { input, step, student } = await getLearningSession();
+  const { input, step, student, catalogue, correction } = await getLearningSession();
 
   return (
     <PageShell title="Let’s set up your Tutorama experience"
       description="Tell us about the student and what kind of learning support would be most useful.">
-      <LearningForm initial={input} resumeStep={step} resumed={!!student} />
+      <LearningForm initial={input} catalogue={catalogue} correction={correction} resumeStep={step} resumed={!!student} />
     </PageShell>
   );
 }

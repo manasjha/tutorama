@@ -1,7 +1,6 @@
 export const grades = ["6", "7", "8", "9", "10"] as const;
-export const boards = ["CBSE", "ICSE", "Karnataka State Board", "Other"] as const;
+export const boards = ["CBSE", "ICSE"] as const;
 export const debate = "Debate & Communication Skills";
-export const subjects = ["Maths", "Science", "SST", debate] as const;
 
 export const expertise = {
   foundation_support: "Needs help with the foundations",
@@ -45,7 +44,7 @@ export function includesOption(options: readonly string[], value: unknown) {
   return typeof value === "string" && options.includes(value);
 }
 
-export function validateStep(input: LearningInput, step: Step) {
+export function validateStep(input: LearningInput, step: Step, available: readonly string[] = []) {
   if (step === 1) {
     const length = typeof input.student_name === "string" ? [...input.student_name.trim()].length : 0;
     if (length < 2 || length > 80) return "Enter a student name between 2 and 80 characters.";
@@ -55,7 +54,7 @@ export function validateStep(input: LearningInput, step: Step) {
   if (step === 2) {
     if (!Array.isArray(input.subjects) || input.subjects.length === 0) return "Select at least one subject.";
     if (new Set(input.subjects.map((item) => item?.subject)).size !== input.subjects.length
-      || input.subjects.some((item) => !item || !includesOption(subjects, item.subject))) {
+      || input.subjects.some((item) => !item || !includesOption([...available, debate], item.subject))) {
       return "Select supported subjects.";
     }
     if (input.subjects.some((item) => !includesOption(Object.keys(expertise), item.current_expertise)

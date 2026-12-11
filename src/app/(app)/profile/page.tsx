@@ -6,7 +6,7 @@ import { ProfileEditor } from "@/features/learning/ProfileEditor";
 import { LearningView } from "@/features/learning/Tracking";
 
 export default async function ProfilePage() {
-  const { input, profile, user } = await requireCompletedOnboarding();
+  const { input, profile, user, catalogue } = await requireCompletedOnboarding();
 
   return (
     <PageShell title="My Profile">
@@ -21,7 +21,7 @@ export default async function ProfilePage() {
           </div>
         </div>
       </Card>
-      <ProfileEditor input={input} />
+      <ProfileEditor input={input} catalogue={catalogue} />
     </PageShell>
   );
 }
