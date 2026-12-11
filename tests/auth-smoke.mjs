@@ -46,7 +46,7 @@ assert.equal((await request("/")).status, 200);
 const login = await request("/login");
 assert.equal(login.status, 200);
 assert.match(await login.text(), /Continue with Google/);
-for (const path of ["/dashboard", "/onboarding", "/profile", "/tuitions", "/classes/schedule", "/help", "/progress", "/admin/support", "/admin"]) {
+for (const path of ["/dashboard", "/onboarding", "/profile", "/tuitions", "/classes/schedule", "/classes/schedule/address", "/help", "/progress", "/admin/support", "/admin"]) {
   const params = destination(await request(path), "/login");
   assert.equal(params.get("next"), path);
   assert.equal(params.get("error"), "session_expired");
