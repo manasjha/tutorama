@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { publicRoutes } from "@/lib/constants/routes";
+import { requestUrlForPath } from "@/lib/utils/request-url";
 import { updateSession } from "@/lib/supabase/middleware";
 import { hasSessionCookie } from "@/lib/supabase/session-request";
 
@@ -23,7 +24,7 @@ export async function proxy(request: NextRequest) {
       };
   if (user || (isLogin && errorCode !== "auth_unavailable")) return response;
 
-  const loginUrl = new URL(publicRoutes.login, request.url);
+  const loginUrl = requestUrlForPath(publicRoutes.login, request.url);
   loginUrl.searchParams.set("error", errorCode);
   if (!isLogin) loginUrl.searchParams.set("next", pathname);
   const redirectResponse = NextResponse.redirect(loginUrl);

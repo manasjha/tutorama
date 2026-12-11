@@ -8,11 +8,12 @@ import {
 import { analyticsEvents } from "@/lib/analytics/events";
 import { trackEvent } from "@/lib/analytics/track";
 import { publicRoutes } from "@/lib/constants/routes";
+import { requestUrlForPath } from "@/lib/utils/request-url";
 import { withAuthTimeout } from "@/lib/supabase/request";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 function redirectFromCallback(path: string, request: NextRequest) {
-  return NextResponse.redirect(new URL(path, request.url), {
+  return NextResponse.redirect(requestUrlForPath(path, request.url), {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
