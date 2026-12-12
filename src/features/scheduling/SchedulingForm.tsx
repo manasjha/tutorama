@@ -76,6 +76,12 @@ function AssistanceForm({ reason, hold, pending, email, phone, onSend, onCancel 
   onSend: (payload: Record<string, Json>) => void; onCancel: () => void;
 }) {
   const [channel, setChannel] = useState<keyof typeof channels>("email");
+  const formHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    formHeading.current?.focus();
+    formHeading.current?.scrollIntoView({ block: "start" });
+  }, []);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -91,7 +97,7 @@ function AssistanceForm({ reason, hold, pending, email, phone, onSend, onCancel 
 
   return (
     <Card className="grid min-w-0 gap-3">
-      <h2 className={heading}>{reason === "alternative_tutor" ? "Request another tutor" :
+      <h2 ref={formHeading} tabIndex={-1} className={heading}>{reason === "alternative_tutor" ? "Request another tutor" :
         reason === "unsupported_area" ? "Request tutoring in your area" : "Get help finding a time"}</h2>
       {reason === "alternative_tutor" && <p className="text-sm">Sending this request releases your current reservation. We’ll include your selected timing.</p>}
       <form className="grid gap-3" onSubmit={submit}>
@@ -194,6 +200,14 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }:
     initial.hold ? dayKey.format(new Date(initial.hold.start)) : "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const feedback = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (error || responseBy) {
+      feedback.current?.focus();
+      feedback.current?.scrollIntoView({ block: "center" });
+    }
+  }, [error, responseBy]);
   const busy = useRef(false);
   const refreshDue = useRef(false);
   const receipt = useRef<{ signature: string; id: string } | null>(null);
@@ -266,10 +280,10 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }:
 
   return (
     <div className="grid w-full min-w-0 max-w-3xl gap-4" aria-busy={pending}>
-      {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {error && <p ref={feedback} tabIndex={-1} role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       {state.notice && <p role="status" className="rounded-lg bg-trust-blue/5 p-3 text-sm">{notices[state.notice]}</p>}
       {pending && <p role="status" className="text-sm text-text-muted">Updating booking…</p>}
-      {responseBy && <Card><p role="status">We’ll get back to you within 24 hours, by {dateTime.format(new Date(responseBy))} IST.</p>
+      {responseBy && <Card><p ref={error ? undefined : feedback} tabIndex={-1} role="status">We’ll get back to you within 24 hours, by {dateTime.format(new Date(responseBy))} IST.</p>
         <NavigationLink href={`${appRoutes.help}#contact`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-trust-blue underline">Contact Tutorama</NavigationLink>
       </Card>}
       <Card className="grid min-w-0 gap-3">
@@ -301,6 +315,9 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }:
         handoff={handoff} onExpire={reload} onExpand={() => view("tutor_profile_expanded")}
         onRelease={() => void run("release", { holdId: hold.id })} onAlternative={() => setAssistance("alternative_tutor")}
         onContinue={() => void run("handoff", { holdId: hold.id })} />}
+      {assistance && (assistance !== "alternative_tutor" || hold) &&
+        <AssistanceForm key={assistance} reason={assistance} hold={hold} pending={pending}
+          email={defaultEmail} phone={defaultPhone} onSend={(payload) => void run("assist", { ...payload, addressId: state.addressId, revision: state.revision })} onCancel={() => setAssistance(null)} />}
       {state.covered && <Card className="grid min-w-0 gap-3">
         <h2 className={heading}>Choose a date and time</h2>
         <p className="text-sm text-text-muted">Indian Standard Time · 50-minute class</p>
@@ -318,9 +335,6 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }:
           <Button variant="ghost" disabled={pending} onClick={reload}>Refresh availability</Button>
         </div>
       </Card>}
-      {assistance && (assistance !== "alternative_tutor" || hold) &&
-        <AssistanceForm key={assistance} reason={assistance} hold={hold} pending={pending}
-          email={defaultEmail} phone={defaultPhone} onSend={(payload) => void run("assist", { ...payload, addressId: state.addressId, revision: state.revision })} onCancel={() => setAssistance(null)} />}
     </div>
   );
 }
