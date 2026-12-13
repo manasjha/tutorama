@@ -207,8 +207,8 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
       {complete ? (
         <Card className="grid gap-3">
           <h2 ref={message} tabIndex={-1} className="font-heading text-xl font-semibold">Learning requirements saved</h2>
-          <p>Address &amp; Timing is the next step. Scheduling will be available in a future update.</p>
           <div className="flex flex-wrap items-center gap-3">
+            <NavigationLink className="min-h-11 content-center font-semibold text-trust-blue underline" href={appRoutes.bookingAddress}>Choose address and time</NavigationLink>
             <NavigationLink className="min-h-11 content-center font-semibold text-trust-blue underline" href={appRoutes.dashboard}>Back to Home</NavigationLink>
             <Button variant="ghost" onClick={() => setComplete(false)}>Review learning requirements</Button>
           </div>

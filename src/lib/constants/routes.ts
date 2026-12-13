@@ -12,6 +12,7 @@ export const appRoutes = {
   tuitions: "/tuitions",
   classes: "/classes",
   scheduleClass: "/classes/schedule",
+  bookingAddress: "/classes/schedule/address",
 };
 
 export const adminRoutes = {

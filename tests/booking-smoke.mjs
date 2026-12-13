@@ -178,7 +178,7 @@ try {
     await alternate.getByRole("button", { name: "Continue to Address & Timing" }).click();
     await alternate.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
     await alternate.close();
-    await page.reload();
+    await page.goto(`${app}/classes/schedule?edit=1`);
     console.log("PASS missing Storage key: private read fails securely, upload can retry, and booking can finish");
   } else {
     await page.getByRole("button", { name: "Continue to Address & Timing" }).click();
@@ -205,12 +205,89 @@ try {
   await checked(client.auth.signInWithPassword(owner.auth));
   await context.addCookies([...owner.cookies.values()].map(({ name, value }) => ({ name, value, url: app })));
   await page.goto(`${app}/classes/schedule`);
+  await page.getByRole("heading", { name: "Where should the class take place?" }).waitFor();
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.getByRole("button", { name: "Add address" }).press("Enter");
+  await page.getByLabel("Label", { exact: true }).fill("Grandparents");
+  await page.getByLabel("Address line 1", { exact: true }).fill("Example street");
+  await page.getByLabel("Pincode").fill("110001");
+  await page.getByLabel("City", { exact: true }).fill("New Delhi");
+  await page.getByLabel("State", { exact: true }).fill("Delhi");
+  await page.getByRole("button", { name: "Save address" }).press("Enter");
+  await page.getByText(/We do not currently serve this pincode/).waitFor();
+  assert.equal(await page.getByRole("heading", { name: "Choose a date and time" }).count(), 0);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  await page.reload();
+  await page.getByRole("button", { name: "Select Grandparents" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Select Grandparents" }).getAttribute("aria-pressed"), "true");
+  await page.getByRole("link", { name: "Back to learning requirements" }).click();
   await page.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
+  console.log("PASS authenticated address resume, unsupported pincode, keyboard activation and 320px layout");
 
   if (configPsql) {
     const versions = [`test-${randomUUID()}`, `test-${randomUUID()}`];
     const sql = (input) => execFileSync(configPsql, ["-X", "-q", "-v", "ON_ERROR_STOP=1"], { input });
     const active = () => checked(client.from("booking_drafts").select("config_version,revision,total_minutes").eq("id", draft.id).single());
+    const tutor = randomUUID();
+    const schedule = (client, draftId, operation, payload = {}) => checked(client.rpc("booking_schedule", {
+      draft_id: draftId, operation, payload: { requestId: randomUUID(), ...payload },
+    }));
+    const home = { label: "Home", line1: "Example address", pincode: "560102", city: "Bengaluru", state: "Karnataka" };
+    sql(`
+      insert into public.tutors (id, full_name, status, public_profile_status)
+      values ('${tutor}', 'Scheduling test tutor', 'active', 'published');
+      insert into public.tutor_booking_eligibility (tutor_id, board, grade, subject, pincode)
+      values ('${tutor}', 'CBSE', '6', 'Mathematics', '560102');
+      insert into public.tutor_availability_rules (tutor_id, weekday, start_time, end_time)
+      select '${tutor}', weekday, '16:00', '20:00' from generate_series(1,7) weekday;
+    `);
+    try {
+      for (const [step, payload] of [
+        ["1", { student_name: "Second learner", grade: "6", board: "CBSE" }],
+        ["2", { subjects: [{ subject: "Mathematics", current_expertise: "grade_level", desired_challenge: "balanced" }] }],
+        ["3", { learning_goals: ["Strengthen fundamentals"] }],
+      ]) await checked(other.client.rpc("save_learning_profile", { save_mode: step, payload }));
+      const second = await checked(other.client.rpc("save_booking_draft", { payload: {
+        ...request, id: null, revision: null, requestId: randomUUID(), topicIds: [ids[0]], complete: true,
+      } }));
+      const [firstAddress, secondAddress] = await Promise.all([
+        schedule(client, draft.id, "save_address", home),
+        schedule(other.client, second.id, "save_address", home),
+      ]);
+      const slot = firstAddress.slots.find(({ available }) => available);
+      assert.ok(slot, "Expected configured test tutor slots");
+      const attempts = await Promise.all([
+        schedule(client, draft.id, "reserve", { start: slot.start, addressId: firstAddress.addressId, revision: firstAddress.revision }),
+        schedule(other.client, second.id, "reserve", { start: slot.start, addressId: secondAddress.addressId, revision: secondAddress.revision }),
+      ]);
+      assert.equal(attempts.filter(({ hold }) => hold).length, 1, "Parallel requests must produce one winner");
+      assert.equal(attempts.filter(({ notice }) => notice === "slot_unavailable").length, 1);
+      if (attempts[1].hold) await schedule(other.client, second.id, "release", { holdId: attempts[1].hold.id });
+
+      await page.goto(`${app}/classes/schedule`);
+      await page.getByRole("heading", { name: "Choose a date and time" }).waitFor();
+      if (!attempts[0].hold) await page.getByRole("group", { name: "Class time" }).getByRole("button").first().press("Enter");
+      await page.getByRole("heading", { name: "Meet your recommended tutor" }).waitFor();
+      await page.getByText("View tutor profile").press("Enter");
+      await page.getByText(/Available for the timing you selected/).waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      const held = await schedule(client, draft.id, "state");
+      await page.reload();
+      await page.getByRole("heading", { name: "Meet your recommended tutor" }).waitFor();
+      assert.equal((await schedule(client, draft.id, "state")).hold.expiresAt, held.hold.expiresAt);
+      await page.getByRole("button", { name: "Continue to review" }).click();
+      await page.getByText(/Booking review and payment are coming soon/).waitFor();
+      await page.getByRole("button", { name: "Request another tutor" }).click();
+      await page.getByRole("button", { name: "Send request" }).click();
+      await page.getByText(/We’ll get back to you within 24 hours/).waitFor();
+      assert.equal((await schedule(client, draft.id, "state")).hold, null);
+      await page.getByRole("link", { name: "Back to learning requirements" }).click();
+      await page.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
+      console.log("PASS concurrent reservations, accessible tutor review, unchanged expiry on refresh and alternative assistance");
+    } finally {
+      sql(`delete from public.tutor_slot_holds where tutor_id = '${tutor}';
+        delete from public.tutors where id = '${tutor}';`);
+    }
     const before = await active();
     assert.equal(before.config_version, "2026-27-v1");
     assert.equal(before.total_minutes, 130);

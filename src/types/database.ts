@@ -1,3 +1,4 @@
+import type { SchedulingState } from "@/features/scheduling/model";
 import type { Attachment, BookingDraft, TopicSnapshot, CurriculumTopic, EstimateConfig, SaveBookingResult } from "@/features/booking/model";
 
 type ReadTable<Row, Relationships = []> = { Row: Row; Insert: never; Update: never; Relationships: Relationships };
@@ -419,6 +420,7 @@ export type Database = {
       active_curriculum_topics: { Row: CurriculumTopic; Relationships: [] };
     };
     Functions: {
+      booking_schedule: { Args: { draft_id: string; operation: string; payload: Json }; Returns: SchedulingState | { error: string } };
       save_booking_draft: { Args: { payload: Json }; Returns: SaveBookingResult };
       mutate_booking_attachment: {
         Args: { account: string; draft_key: string; operation: string; payload: Json };
