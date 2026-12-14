@@ -168,7 +168,7 @@ try {
 
   if (appWithoutStorage) {
     const alternate = await context.newPage();
-    await alternate.goto(`${appWithoutStorage}/classes/schedule`);
+    await alternate.goto(`${appWithoutStorage}/classes/schedule?edit=1`);
     await alternate.getByRole("searchbox").fill("Lines and Angles");
     await alternate.getByRole("button", { name: "Remove Lines and Angles" }).waitFor();
     await alternate.locator('input[type="file"]').setInputFiles(material);
@@ -183,6 +183,8 @@ try {
   } else {
     await page.getByRole("button", { name: "Continue to Address & Timing" }).click();
   }
+  // Completing a draft can redirect the non-edit route during server revalidation.
+  await page.goto(`${app}/classes/schedule?edit=1`);
   await page.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
   await page.getByRole("link", { name: "Back to Home" }).click();
   await page.getByRole("link", { name: "Continue Booking" }).waitFor();
