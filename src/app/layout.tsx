@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
-import { Manrope, Poppins } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 
-const poppins = Poppins({
+const poppins = localFont({
   variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  display: "swap",
+  src: [
+    { path: "./fonts/Poppins-Medium.ttf", weight: "500" },
+    { path: "./fonts/Poppins-SemiBold.ttf", weight: "600" },
+    { path: "./fonts/Poppins-Bold.ttf", weight: "700" },
+  ],
 });
 
-const manrope = Manrope({
+const manrope = localFont({
   variable: "--font-manrope",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  src: "./fonts/Manrope-Variable.ttf",
+  weight: "400 700",
 });
 
 export const metadata: Metadata = {
