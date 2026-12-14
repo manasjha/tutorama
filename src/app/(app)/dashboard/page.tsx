@@ -1,3 +1,7 @@
+import { PaymentRecovery } from "@/features/checkout/Recovery";
+import { parentIntents, requestTime } from "@/features/checkout/service";
+import { formatClassTime } from "@/lib/utils/class-time";
+import { getClassesForParent } from "@/features/classes/class-service";
 import { Suspense } from "react";
 
 import { NavigationLink } from "@/components/layout/NavigationProgress";
@@ -21,8 +25,12 @@ const gettingStarted = [
 ];
 
 export default async function DashboardPage() {
-  const { student, input, supabase } = await requireCompletedOnboarding();
-  const eligible = student?.first_class_offer_status !== "used";
+  const { student, input, supabase, user } = await requireCompletedOnboarding();
+  const [classes, intents] = await Promise.all([getClassesForParent(user.id, supabase), parentIntents(user.id)]);
+  const upcoming = classes.find(lesson => lesson.status === "class_scheduled" && lesson.scheduled_start_at &&
+    Date.parse(lesson.scheduled_start_at) > requestTime());
+  const eligible = student?.first_class_offer_status !== "used" &&
+    !classes.some(lesson => lesson.payment_status === "completed" || lesson.payment_status === "refunded");
   const pricingPromise = eligible ? getClassPricing(supabase) : null;
 
   const bookingPromise = student ? loadActiveBooking(supabase, student.id) : null;
@@ -30,6 +38,14 @@ export default async function DashboardPage() {
   return (
     <PageShell title={`${input.student_name}’s Tutorama`} description={`Class ${input.grade} · ${input.board}`}>
       <LearningView event="dashboard_viewed" />
+      <PaymentRecovery intents={intents} />
+      {upcoming && <Card className="grid gap-2">
+        <h2 className="font-heading text-xl font-semibold">Upcoming class</h2>
+        <p>{upcoming.subject_snapshot} · {formatClassTime(upcoming.scheduled_start_at, upcoming.scheduled_end_at)}</p>
+        <NavigationLink href={`/classes/${upcoming.id}/confirmation`} className="font-semibold text-trust-blue underline">
+          Prepare for class
+        </NavigationLink>
+      </Card>}
       <section id="first-class-offer" tabIndex={-1} aria-label="First-class offer">
         <FocusOffer />
         <Suspense fallback={<ContentSkeleton label="Checking for a saved booking…" />}>
@@ -79,7 +95,7 @@ async function FirstClassOffer({ pricingPromise, eligible }: {
       ) : (
         <>
           <h2 id="offer-title" className="font-heading text-xl font-semibold">Book a class</h2>
-          <NavigationLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}>Book Class</NavigationLink>
+          <NavigationLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}>Book Another Class</NavigationLink>
         </>
       )}
     </Card>

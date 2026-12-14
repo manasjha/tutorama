@@ -1,3 +1,4 @@
+import { formatClassTime } from "@/lib/utils/class-time";
 import { PageShell } from "@/components/layout/PageShell";
 import { Card } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -47,7 +48,7 @@ export default async function ClassDetailPage({ params }: ClassDetailPageProps) 
           </h2>
           <div className="mt-4 grid gap-3 text-sm text-text-muted">
             <p>Topic: {classSession.topic_text ?? "To be confirmed"}</p>
-            <p>Time: {classSession.scheduled_start_at ?? "To be confirmed"}</p>
+            <p>Time: {formatClassTime(classSession.scheduled_start_at, classSession.scheduled_end_at) ?? "To be confirmed"}</p>
             <p>Tutor: {classSession.tutor_id ? "Assigned" : "Pending"}</p>
           </div>
         </Card>

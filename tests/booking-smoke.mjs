@@ -168,7 +168,7 @@ try {
 
   if (appWithoutStorage) {
     const alternate = await context.newPage();
-    await alternate.goto(`${appWithoutStorage}/classes/schedule`);
+    await alternate.goto(`${appWithoutStorage}/classes/schedule?edit=1`);
     await alternate.getByRole("searchbox").fill("Lines and Angles");
     await alternate.getByRole("button", { name: "Remove Lines and Angles" }).waitFor();
     await alternate.locator('input[type="file"]').setInputFiles(material);
@@ -183,6 +183,8 @@ try {
   } else {
     await page.getByRole("button", { name: "Continue to Address & Timing" }).click();
   }
+  // Completing a draft can redirect the non-edit route during server revalidation.
+  await page.goto(`${app}/classes/schedule?edit=1`);
   await page.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
   await page.getByRole("link", { name: "Back to Home" }).click();
   await page.getByRole("link", { name: "Continue Booking" }).waitFor();
@@ -276,7 +278,9 @@ try {
       await page.getByRole("heading", { name: "Meet your recommended tutor" }).waitFor();
       assert.equal((await schedule(client, draft.id, "state")).hold.expiresAt, held.hold.expiresAt);
       await page.getByRole("button", { name: "Continue to review" }).click();
-      await page.getByText(/Booking review and payment are coming soon/).waitFor();
+      await page.getByRole("heading", { name: "Review your class" }).waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      await page.getByRole("link", { name: "Edit address or time" }).click();
       await page.getByRole("button", { name: "Request another tutor" }).click();
       await page.getByRole("button", { name: "Send request" }).click();
       await page.getByText(/We’ll get back to you within 24 hours/).waitFor();
