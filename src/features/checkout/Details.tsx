@@ -3,7 +3,8 @@ import { NavigationLink } from "@/components/layout/NavigationProgress";
 import { objectives } from "@/features/booking/model";
 import { challenge } from "@/features/learning/options";
 import { UserAvatar } from "@/components/ui/UserAvatar";
-import { classTime, type Snapshot } from "./model";
+import { formatClassTime } from "@/lib/utils/class-time";
+import type { Snapshot } from "./model";
 
 const link = "min-h-11 w-fit content-center font-semibold text-trust-blue underline";
 
@@ -45,7 +46,7 @@ export function BookingDetails({ snapshot, editable }: { snapshot: Snapshot; edi
     </Card>
     <Card className="grid gap-2">
       <h2 className="font-heading text-xl font-semibold">Date, time and address</h2>
-      <p>{classTime(snapshot.start)} · 50 minutes</p>
+      <p>{formatClassTime(snapshot.start, snapshot.end)} · 50 minutes</p>
       <p className="break-words">{[address.label, address.line1, address.line2, address.landmark,
         address.city, address.state, address.pincode].filter(Boolean).join(", ")}</p>
       {editable && <NavigationLink className={link} href="/classes/schedule/address">Edit address or time</NavigationLink>}

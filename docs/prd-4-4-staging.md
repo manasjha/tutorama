@@ -20,3 +20,7 @@ For an ambiguous order creation, reconciliation looks up the exact receipt equal
 Email uses an approved staging sink. Set `TUTORAMA_EMAIL_TEST_SINK_URL`, `TUTORAMA_EMAIL_TEST_RECIPIENT` and `TUTORAMA_EMAIL_TEST_SINK_TOKEN` in Render only after confirming the sink is approved and available. The HTTPS sink accepts the JSON fields `to`, `subject`, and `text`. It must deduplicate the `Idempotency-Key` and return 2xx after durable acceptance. With no sink the email stays queued. Review queued and failed deliveries from the admin payments page after running reconciliation.
 
 Production enablement requires a separate approved implementation and release covering live keys, merchant activation, capture, supported methods, tutor serviceability, transactional sender, support ownership, refund and cancellation terms, tax treatment, reconciliation and controlled payment verification.
+
+### Preview confirmation messages
+
+For a confirmed test booking, open **Admin → Payments → Recent bookings → Preview confirmation email**. It shows the same subject and body used by the staging sink, with the class schedule in IST. If a staging test recipient is configured, it appears in the preview. Opening a preview leaves the outbox and delivery state unchanged.

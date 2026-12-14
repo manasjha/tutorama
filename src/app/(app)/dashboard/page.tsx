@@ -1,6 +1,6 @@
 import { PaymentRecovery } from "@/features/checkout/Recovery";
 import { parentIntents, requestTime } from "@/features/checkout/service";
-import { classTime } from "@/features/checkout/model";
+import { formatClassTime } from "@/lib/utils/class-time";
 import { getClassesForParent } from "@/features/classes/class-service";
 import { Suspense } from "react";
 
@@ -41,7 +41,7 @@ export default async function DashboardPage() {
       <PaymentRecovery intents={intents} />
       {upcoming && <Card className="grid gap-2">
         <h2 className="font-heading text-xl font-semibold">Upcoming class</h2>
-        <p>{upcoming.subject_snapshot} · {classTime(upcoming.scheduled_start_at!)}</p>
+        <p>{upcoming.subject_snapshot} · {formatClassTime(upcoming.scheduled_start_at, upcoming.scheduled_end_at)}</p>
         <NavigationLink href={`/classes/${upcoming.id}/confirmation`} className="font-semibold text-trust-blue underline">
           Prepare for class
         </NavigationLink>

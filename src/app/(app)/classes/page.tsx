@@ -1,3 +1,4 @@
+import { formatClassTime } from "@/lib/utils/class-time";
 import { PaymentRecovery } from "@/features/checkout/Recovery";
 import { parentIntents } from "@/features/checkout/service";
 import { primaryLink } from "@/features/learning/styles";
@@ -31,7 +32,12 @@ export default async function ClassesPage() {
           {group.lessons.map((lesson) => (
             <li key={lesson.id}>
               <Card className="flex flex-wrap items-center justify-between gap-2">
-                <NavigationLink className="font-semibold text-trust-blue underline" href={`/classes/${lesson.id}`}>{lesson.subject_snapshot} class</NavigationLink>
+                <div className="grid gap-1">
+                  <NavigationLink className="font-semibold text-trust-blue underline" href={`/classes/${lesson.id}`}>{lesson.subject_snapshot} class</NavigationLink>
+                  {lesson.scheduled_start_at && <p className="text-sm text-text-muted">
+                    {formatClassTime(lesson.scheduled_start_at, lesson.scheduled_end_at)}
+                  </p>}
+                </div>
                 <StatusBadge status={lesson.status} />
               </Card>
             </li>

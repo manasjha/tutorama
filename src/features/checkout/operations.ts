@@ -1,7 +1,8 @@
 import "server-only";
 import { checkoutDb, processEvent, recoverOrder, refreshIntent } from "./service";
 import { gatewayConfig } from "./razorpay";
-import { classTime, inr, type Intent } from "./model";
+import type { Intent } from "./model";
+import { confirmationEmail } from "./confirmation-email";
 
 async function sendEmail(row: { class_id: string; intent_id: string; attempts: number }) {
   // The approved staging sink accepts an idempotency key and returns 2xx after durable acceptance.
@@ -19,20 +20,11 @@ async function sendEmail(row: { class_id: string; intent_id: string; attempts: n
   const { data: intent } = await db.from("booking_intents").select("*").eq("id", row.intent_id)
     .eq("state", "fulfilled").eq("mode", "test").single<Intent>();
   if (!intent) throw new Error("Email booking unavailable");
-  const origin = "https://tutorama-staging.onrender.com";
   const response = await fetch(endpoint, {
     method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`,
       "Idempotency-Key": `tutorama-booking-confirmed-${row.class_id}` },
-    body: JSON.stringify({
-      to: recipient, subject: "Your Tutorama class is confirmed",
-      text: [
-        `Booking reference ${intent.id}`,
-        `${intent.snapshot.subject} with ${intent.snapshot.tutor.name}`,
-        classTime(intent.start_at), `Paid ${inr(intent.amount)}`,
-        `Class details ${origin}/classes/${row.class_id}`, `Support ${origin}/help`,
-      ].join("\n"),
-    }),
+    body: JSON.stringify(confirmationEmail(intent, row.class_id, recipient)),
   });
   if (!response.ok) throw new Error("Confirmation email delivery failed");
   const sent = await db.from("booking_email_outbox").update({ sent_at: new Date().toISOString() })

@@ -6,7 +6,8 @@ import { requireCompletedOnboarding } from "@/features/auth/route-gates";
 import { checkoutDb } from "@/features/checkout/service";
 import { uuid } from "@/features/checkout/razorpay";
 import { BookingDetails } from "@/features/checkout/Details";
-import { classTime, inr, type Intent } from "@/features/checkout/model";
+import { formatClassTime } from "@/lib/utils/class-time";
+import { inr, type Intent } from "@/features/checkout/model";
 import { primaryLink } from "@/features/learning/styles";
 
 export default async function ConfirmationPage({ params }: { params: Promise<{ classId: string }> }) {
@@ -25,7 +26,7 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
     <Card className="grid gap-2 break-words">
       <h2 className="font-heading text-xl font-semibold">Payment details</h2>
       <p>Amount paid {inr(intent.amount)} · {lesson.payment_status === "refunded" ? "Refunded" : "Captured"}</p>
-      {payment && <p>Payment recorded {classTime(payment.created_at)}</p>}
+      {payment && <p>Payment recorded {formatClassTime(payment.created_at)}</p>}
       <p>Booking reference {intent.id}</p>
       <p>Payment reference {intent.captured_payment_id}</p>
     </Card>
