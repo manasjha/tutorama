@@ -26,7 +26,7 @@ const faqs = [
   {
     question: "How much does it cost?",
     answer:
-      "The first class is ₹199. Regular classes are ₹399 per 50-minute class.",
+      "The first class is ₹199. Regular classes are ₹499 per 50-minute class.",
   },
   {
     question: "How does tutor pairing work?",

@@ -13,7 +13,7 @@ const pricingCards = [
   },
   {
     title: "Regular classes",
-    price: "₹399",
+    price: "₹499",
     body: "per 50-minute class",
   },
   {
