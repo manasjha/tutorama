@@ -5,7 +5,7 @@ const serviceBadges = [
   "Live in HSR, Bengaluru",
   "Classes 6-10",
   "First class ₹199",
-  "₹399 per 50-minute class",
+  "₹499 per 50-minute class",
 ];
 
 type LandingHeroProps = {

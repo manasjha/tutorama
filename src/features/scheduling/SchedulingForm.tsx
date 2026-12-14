@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { reviewUrl } from "@/features/checkout/model";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -124,8 +126,8 @@ function AssistanceForm({ reason, hold, pending, email, phone, onSend, onCancel 
   );
 }
 
-function Reservation({ hold, serverNow, pending, handoff, onExpire, onExpand, onContinue, onRelease, onAlternative }: {
-  hold: Hold; serverNow: string; pending: boolean; handoff: Hold | null;
+function Reservation({ hold, serverNow, pending, onExpire, onExpand, onContinue, onRelease, onAlternative }: {
+  hold: Hold; serverNow: string; pending: boolean;
   onExpire: () => void; onExpand: () => void; onContinue: () => void; onRelease: () => void; onAlternative: () => void;
 }) {
   const startingSeconds = Math.max(0, Math.ceil((Date.parse(hold.expiresAt) - Date.parse(serverNow)) / 1000));
@@ -176,9 +178,6 @@ function Reservation({ hold, serverNow, pending, handoff, onExpire, onExpand, on
             <li key={`${board}-${grade}-${subject}`}>{board} Class {grade} · {subject}</li>)}
         </ul>
       </details>
-      {handoff?.id === hold.id && seconds > 0 && <p role="status" className="rounded-lg bg-trust-blue/5 p-3 text-sm">
-        Booking review and payment are coming soon. Your reservation will expire at the time shown.
-      </p>}
       <div className="flex flex-wrap gap-2">
         <Button disabled={pending || seconds === 0} onClick={onContinue}>Continue to review</Button>
         <Button variant="secondary" disabled={pending || seconds === 0} onClick={onAlternative}>Request another tutor</Button>
@@ -195,7 +194,7 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }:
   const [editor, setEditor] = useState<Address | null | undefined>(undefined);
   const [assistance, setAssistance] = useState<AssistanceReason | null>(null);
   const [responseBy, setResponseBy] = useState<string | null>(null);
-  const [handoff, setHandoff] = useState<Hold | null>(null);
+  const router = useRouter();
   const [selectedDay, setSelectedDay] = useState(() =>
     initial.hold ? dayKey.format(new Date(initial.hold.start)) : "");
   const [pending, setPending] = useState(false);
@@ -252,8 +251,7 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }:
         setResponseBy(result.state.responseBy);
         setAssistance(null);
       }
-      if (operation === "handoff") setHandoff(result.state.handoff);
-      else if (operation !== "state") setHandoff(null);
+      if (operation === "handoff" && result.state.handoff) router.push(reviewUrl(draftId, result.state.handoff.id));
     } catch {
       setError("We couldn’t confirm this update. Your entries are still here. Try again.");
     } finally {
@@ -264,7 +262,7 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }:
         void update("state");
       }
     }
-  }, [draftId]);
+  }, [draftId, router]);
 
   const reload = useCallback(() => { void run("state"); }, [run]);
   const days = Array.from({ length: 7 }, (_, index) => {
@@ -312,7 +310,7 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }:
         <Button className="justify-self-start" disabled={pending} onClick={() => setAssistance("unsupported_area")}>Request tutoring in your area</Button>
       </Card>}
       {hold && <Reservation key={`${hold.id}:${state.serverNow}`} hold={hold} serverNow={state.serverNow} pending={pending}
-        handoff={handoff} onExpire={reload} onExpand={() => view("tutor_profile_expanded")}
+        onExpire={reload} onExpand={() => view("tutor_profile_expanded")}
         onRelease={() => void run("release", { holdId: hold.id })} onAlternative={() => setAssistance("alternative_tutor")}
         onContinue={() => void run("handoff", { holdId: hold.id })} />}
       {assistance && (assistance !== "alternative_tutor" || hold) &&

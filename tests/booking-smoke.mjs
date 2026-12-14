@@ -276,7 +276,9 @@ try {
       await page.getByRole("heading", { name: "Meet your recommended tutor" }).waitFor();
       assert.equal((await schedule(client, draft.id, "state")).hold.expiresAt, held.hold.expiresAt);
       await page.getByRole("button", { name: "Continue to review" }).click();
-      await page.getByText(/Booking review and payment are coming soon/).waitFor();
+      await page.getByRole("heading", { name: "Review your class" }).waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      await page.getByRole("link", { name: "Edit address or time" }).click();
       await page.getByRole("button", { name: "Request another tutor" }).click();
       await page.getByRole("button", { name: "Send request" }).click();
       await page.getByText(/We’ll get back to you within 24 hours/).waitFor();

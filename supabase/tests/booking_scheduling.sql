@@ -1,6 +1,8 @@
 -- Run after the PRD 4.2 catalogue is active, on a disposable database.
 begin;
 
+insert into public.serviceable_pincodes values ('569944','Bengaluru','Karnataka',true);
+
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data)
 values ('a4300000-0000-0000-0000-000000000001','schedule@example.test',now(),'{}'),
        ('a4300000-0000-0000-0000-000000000002','other-schedule@example.test',now(),'{}'),
@@ -29,8 +31,8 @@ insert into public.tutors (id,full_name,status,public_profile_status,phone)
 values ('a4300000-0000-0000-0000-000000000009','Test tutor A','active','published','9999999999'),
        ('a4300000-0000-0000-0000-000000000010','Test tutor B','active','draft',null);
 insert into public.tutor_booking_eligibility
-values ('a4300000-0000-0000-0000-000000000009','CBSE','6','Science','560102','{balanced}'),
-       ('a4300000-0000-0000-0000-000000000010','CBSE','6','Science','560102','{}');
+values ('a4300000-0000-0000-0000-000000000009','CBSE','6','Science','569944','{balanced}'),
+       ('a4300000-0000-0000-0000-000000000010','CBSE','6','Science','569944','{}');
 insert into public.tutor_availability_rules(tutor_id,weekday,start_time,end_time)
 select t.id,d.day,case when d.day <= 5 then time '16:00' else time '11:00' end,
   case when d.day <= 5 then time '20:00' else time '19:00' end
@@ -50,7 +52,7 @@ declare
   slot timestamptz;
   result jsonb;
   draft public.booking_drafts%rowtype;
-  save_address jsonb := '{"label":"Home","line1":"Example street","city":"Bengaluru","state":"Karnataka","pincode":"560102"}';
+  save_address jsonb := '{"label":"Home","line1":"Example street","city":"Bengaluru","state":"Karnataka","pincode":"569944"}';
   assist jsonb := '{"channel":"email","contact":"schedule@example.test","preferredSlots":[]}';
   request_data jsonb;
   address_id uuid;
@@ -131,7 +133,7 @@ begin
   end;
 
   result := public.booking_schedule(draft_id,'handoff',jsonb_build_object('requestId',gen_random_uuid(),'holdId',hold_id));
-  assert (result->'handoff'->>'id')::uuid = hold_id and result->'handoff'->'addressSnapshot'->>'pincode' = '560102',
+  assert (result->'handoff'->>'id')::uuid = hold_id and result->'handoff'->'addressSnapshot'->>'pincode' = '569944',
     'handoff missing active hold or snapshot';
   assert not exists (select from public.classes where student_id = draft.student_id), 'handoff created class';
 

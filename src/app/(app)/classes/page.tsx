@@ -1,3 +1,5 @@
+import { PaymentRecovery } from "@/features/checkout/Recovery";
+import { parentIntents } from "@/features/checkout/service";
 import { primaryLink } from "@/features/learning/styles";
 import { NavigationLink } from "@/components/layout/NavigationProgress";
 
@@ -11,12 +13,22 @@ import { appRoutes } from "@/lib/constants/routes";
 
 export default async function ClassesPage() {
   const { user, supabase } = await requireCompletedOnboarding();
-  const classes = await getClassesForParent(user.id, supabase);
+  const [classes, intents] = await Promise.all([getClassesForParent(user.id, supabase), parentIntents(user.id)]);
+  const groups = [
+    { title: "Upcoming", lessons: classes.filter(lesson => ["class_scheduled", "class_rescheduled", "class_in_progress"].includes(lesson.status)) },
+    { title: "Completed", lessons: classes.filter(lesson => lesson.status === "class_completed") },
+    { title: "Cancelled", lessons: classes.filter(lesson => lesson.status === "class_cancelled") },
+    { title: "Other classes", lessons: classes.filter(lesson => !["class_scheduled", "class_rescheduled",
+      "class_in_progress", "class_completed", "class_cancelled"].includes(lesson.status)) },
+  ];
   return (
     <PageShell title="Classes">
-      {classes.length ? (
+      <PaymentRecovery intents={intents} />
+      {classes.length ? (<>
+        {groups.filter(group => group.lessons.length).map(group => <section className="grid gap-3" key={group.title}>
+        <h2 className="font-heading text-xl font-semibold">{group.title}</h2>
         <ul className="grid gap-3">
-          {classes.map((lesson) => (
+          {group.lessons.map((lesson) => (
             <li key={lesson.id}>
               <Card className="flex flex-wrap items-center justify-between gap-2">
                 <NavigationLink className="font-semibold text-trust-blue underline" href={`/classes/${lesson.id}`}>{lesson.subject_snapshot} class</NavigationLink>
@@ -25,7 +37,9 @@ export default async function ClassesPage() {
             </li>
           ))}
         </ul>
-      ) : (
+        </section>)}
+        <NavigationLink className={primaryLink} href={appRoutes.scheduleClass}>Book Another Class</NavigationLink>
+      </>) : (
         <Card className="grid gap-4">
           <LearningView event="classes_empty_state_viewed" />
           <h2 className="font-heading text-xl font-semibold">Your first class is the beginning</h2>
