@@ -6,11 +6,11 @@ import { UserAvatar } from "@/components/ui/UserAvatar";
 import { formatClassTime } from "@/lib/utils/class-time";
 import type { Snapshot } from "./model";
 
-const link = "min-h-11 w-fit content-center font-semibold text-trust-blue underline";
+const link = "parent-link w-fit";
 
 export function ClassPlan({ snapshot }: { snapshot: Snapshot }) {
   const concepts = [...new Set(snapshot.topics.flatMap(topic => topic.keyConcepts ?? []))];
-  return <details className="grid gap-2 text-sm">
+  return <details className="parent-details text-sm">
     <summary className="min-h-11 cursor-pointer content-center font-semibold">How your class will work</summary>
     <ul className="grid gap-1">
       <li>10 min · Concept review</li><li>15 min · Revision problems</li>
@@ -21,8 +21,20 @@ export function ClassPlan({ snapshot }: { snapshot: Snapshot }) {
   </details>;
 }
 
-export function BookingDetails({ snapshot, editable }: { snapshot: Snapshot; editable: boolean }) {
+export function BookingAppointment({ snapshot, editable }: { snapshot: Snapshot; editable: boolean }) {
   const { addressSnapshot: address, tutor } = snapshot;
+  return <section className="parent-entry grid gap-2">
+      <p className="parent-meta parent-section-label">{snapshot.subject} home class · 50 minutes</p>
+      <h2 className="parent-entry-title">{formatClassTime(snapshot.start, snapshot.end)}</h2>
+      <p>{snapshot.studentName} · Class {snapshot.grade} · Tutor: {tutor.name}</p>
+      <p className="break-words">{[address.label, address.line1, address.line2, address.landmark,
+        address.city, address.state, address.pincode].filter(Boolean).join(", ")}</p>
+      {editable && <NavigationLink className={link} href="/classes/schedule/address">Edit address or time</NavigationLink>}
+  </section>;
+}
+
+export function BookingDetails({ snapshot, editable }: { snapshot: Snapshot; editable: boolean }) {
+  const { tutor } = snapshot;
   return <>
     <Card className="grid gap-2">
       <h2 className="font-heading text-xl font-semibold">Learning requirements</h2>
@@ -43,13 +55,6 @@ export function BookingDetails({ snapshot, editable }: { snapshot: Snapshot; edi
       {tutor.continuity && <p>Has taught this student in this subject before.</p>}
       {(tutor.bio || tutor.teachingApproach) && <details><summary className="min-h-11 cursor-pointer content-center">Tutor profile</summary>
         <p>{tutor.bio}</p><p>{tutor.teachingApproach}</p></details>}
-    </Card>
-    <Card className="grid gap-2">
-      <h2 className="font-heading text-xl font-semibold">Date, time and address</h2>
-      <p>{formatClassTime(snapshot.start, snapshot.end)} · 50 minutes</p>
-      <p className="break-words">{[address.label, address.line1, address.line2, address.landmark,
-        address.city, address.state, address.pincode].filter(Boolean).join(", ")}</p>
-      {editable && <NavigationLink className={link} href="/classes/schedule/address">Edit address or time</NavigationLink>}
     </Card>
     <Card className="grid gap-2">
       <h2 className="font-heading text-xl font-semibold">Prepare for your class</h2>

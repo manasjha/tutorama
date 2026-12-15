@@ -9,11 +9,13 @@ import type { Json } from "@/types/database";
 type SectionViewTrackerProps = {
   eventName: AnalyticsEventName;
   properties?: Record<string, Json>;
+  className?: string;
 };
 
 export function SectionViewTracker({
   eventName,
   properties,
+  className = "sr-only",
 }: SectionViewTrackerProps) {
   const markerRef = useRef<HTMLSpanElement | null>(null);
   const trackedRef = useRef(false);
@@ -45,5 +47,5 @@ export function SectionViewTracker({
     return () => observer.disconnect();
   }, [eventName, properties]);
 
-  return <span ref={markerRef} className="sr-only" aria-hidden="true" />;
+  return <span ref={markerRef} className={className} aria-hidden="true" />;
 }

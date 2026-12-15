@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -25,26 +26,30 @@ function track(event: LearningEvent, value?: string) {
   void recordLearningEvent(event, appRoutes.scheduleClass, value);
 }
 
-export function BookingForm({ topics, saved, config, catalogueChanged, estimateChanged, preferences, attachments }: {
+export function BookingForm({ topics, saved, config, catalogueChanged, estimateChanged, preferences, attachments, repeatSubject }: {
   topics: CurriculumTopic[]; saved: Saved | null; config: EstimateConfig;
   catalogueChanged: boolean; estimateChanged: boolean;
-  preferences: Preference[]; attachments: AttachmentSummary[];
+  preferences: Preference[]; attachments: AttachmentSummary[]; repeatSubject?: string;
 }) {
+  const router = useRouter();
+  const [topicLimit, setTopicLimit] = useState(6);
   const [estimate, setEstimate] = useState(config);
   const [reviewEstimate, setReviewEstimate] = useState(estimateChanged);
   const subjects = [...new Set(topics.map((topic) => topic.subject))].sort();
   const preferred = preferences.map(({ subject }) => subject).filter((subject) => subjects.includes(subject));
   const otherSubjects = subjects.filter((subject) => !preferred.includes(subject));
-  const [all, setAll] = useState(preferred.length === 0 || !!saved && !preferred.includes(saved.draft.subject));
+  const draft = saved?.draft;
+  const suggested = !draft && repeatSubject && subjects.includes(repeatSubject) ? repeatSubject : "";
+  const suggestedPreference = preferences.find(item => item.subject === suggested);
+  const [all, setAll] = useState(preferred.length === 0 || !!(draft?.subject || suggested) && !preferred.includes(draft?.subject ?? suggested));
   const [search, setSearch] = useState("");
   const searched = useRef(false);
-  const draft = saved?.draft;
   const [input, setInput] = useState<BookingInput>({
-    subject: draft && subjects.includes(draft.subject) ? draft.subject : "",
+    subject: draft && subjects.includes(draft.subject) ? draft.subject : suggested,
     topicIds: catalogueChanged ? [] : saved?.snapshots.map((topic) => topic.topic_id) ?? [],
     objective: draft?.learning_objective ?? "",
-    expertise: draft?.current_expertise_snapshot ?? "grade_level",
-    challenge: draft?.challenge_level_snapshot ?? "balanced",
+    expertise: draft?.current_expertise_snapshot ?? suggestedPreference?.current_expertise ?? "grade_level",
+    challenge: draft?.challenge_level_snapshot ?? suggestedPreference?.desired_challenge ?? "balanced",
     context: draft?.learning_requirement ?? "",
   });
   const [id, setId] = useState(draft?.id ?? null);
@@ -59,7 +64,7 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
   const queued = useRef<Job | null>(null);
   const retry = useRef<Job | null>(null);
   const debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const message = useRef<HTMLHeadingElement>(null);
+  const [moving, setMoving] = useState(false);
   const invalidated = useRef(catalogueChanged);
   const total = topics.reduce((sum, topic) => input.topicIds.includes(topic.id)
     ? sum + (estimateTopic(estimate, topic, input.expertise, input.challenge) ?? 0) : sum, 0);
@@ -115,7 +120,11 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
         if (job.complete && step === "address_timing") {
           setReviewEstimate(false);
           setComplete(true);
-          requestAnimationFrame(() => message.current?.focus());
+          if (!queued.current) {
+            setDirty(false);
+            setMoving(true);
+            router.push(appRoutes.bookingAddress);
+          }
         }
       }
       if (!debounce.current) setDirty(false);
@@ -156,6 +165,7 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
     const pref = preferences.find((item) => item.subject === subject);
     invalidated.current = false;
     setSearch("");
+    setTopicLimit(6);
     track("booking_subject_selected", subject);
     update({ ...input, subject, topicIds: [], expertise: pref?.current_expertise ?? "grade_level",
       challenge: pref?.desired_challenge ?? "balanced" });
@@ -204,9 +214,9 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
       {reviewEstimate && <Card className="bg-trust-blue/5 text-sm">
         <p role="status">The estimate has been updated. Review the recommended classes before continuing.</p>
       </Card>}
-      {complete ? (
+      {complete && !moving ? (
         <Card className="grid gap-3">
-          <h2 ref={message} tabIndex={-1} className="font-heading text-xl font-semibold">Learning requirements saved</h2>
+          <h2 className="font-heading text-xl font-semibold">Learning requirements saved</h2>
           <div className="flex flex-wrap items-center gap-3">
             <NavigationLink className="min-h-11 content-center font-semibold text-trust-blue underline" href={appRoutes.bookingAddress}>Choose address and time</NavigationLink>
             <NavigationLink className="min-h-11 content-center font-semibold text-trust-blue underline" href={appRoutes.dashboard}>Back to Home</NavigationLink>
@@ -215,11 +225,11 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
         </Card>
       ) : null}
       <Card className="grid gap-5">
-        <fieldset disabled={pending === "continue" || materialBusy} className="grid min-w-0 gap-5">
+        <fieldset disabled={pending === "continue" || moving || materialBusy} className="grid min-w-0 gap-5">
           <fieldset className="grid gap-2">
             <legend className="mb-2 font-heading text-lg font-semibold">Subject</legend>
             {[...preferred, ...(all ? otherSubjects : [])].map((subject) => (
-              <label key={subject} className="flex min-h-11 items-center gap-3 rounded-xl border border-border-soft px-3 text-sm has-[:checked]:border-trust-blue">
+              <label key={subject} className="parent-choice flex min-h-11 items-center gap-3 border px-3 text-sm">
                 <input type="radio" name="booking-subject" checked={input.subject === subject} onChange={() => selectSubject(subject)} />
                 {subject}
               </label>
@@ -238,40 +248,51 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
                   <input className={fieldClass} type="search" value={search} onChange={(event) => {
                     const value = event.target.value;
                     setSearch(value);
+                    setTopicLimit(6);
                     if (value.trim() && !searched.current) {
                       searched.current = true;
                       track("booking_topic_search_used");
                     }
                   }} />
                 </label>
-                <p className="text-sm text-text-muted">{input.topicIds.length} of 2 selected</p>
+                <div className="grid gap-1 border-b border-border-soft pb-2" aria-live="polite">
+                  <p className="parent-meta">{input.topicIds.length} of 2 selected{total > 0 && ` · ${total} min estimated`}</p>
+                  {input.topicIds.length > 0 && <ul className="flex flex-wrap gap-1" aria-label="Selected topics">
+                    {topics.filter(topic => input.topicIds.includes(topic.id)).map(topic => <li key={topic.id}>
+                      <Button variant="ghost" onClick={() => selectTopic(topic)}>Remove {topic.topic_name}</Button>
+                    </li>)}
+                  </ul>}
+                </div>
                 {visible.length === 0 && (
                   <div className="grid justify-items-start gap-2 text-sm">
                     <p>No topics match your search.</p>
                     <Button variant="ghost" onClick={() => setSearch("")}>Clear search</Button>
                   </div>
                 )}
-                <div className="grid max-h-96 gap-2 overflow-y-auto p-1">
-                  {visible.map((topic) => {
+                <div className="grid divide-y divide-border-soft border-y border-border-soft">
+                  {visible.slice(0, topicLimit).map((topic) => {
                     const minutes = estimateTopic(estimate, topic, input.expertise, input.challenge);
-                    return <label key={topic.id} className="flex min-h-12 items-start gap-3 rounded-xl border border-border-soft p-3 text-sm has-[:checked]:border-trust-blue has-[:checked]:bg-trust-blue/5">
-                      <input className="mt-1" type="checkbox" disabled={minutes === null}
-                        checked={input.topicIds.includes(topic.id)} onChange={() => selectTopic(topic)} />
-                      <span><strong>{topic.topic_name}</strong><br />
-                        <span className="text-text-muted">{minutes === null ? "Estimate unavailable" : `${minutes} min · ${topic.sizing} complexity`}
-                          {topic.topic_group ? ` · ${topic.topic_group}` : ""}</span>
-                        {topic.summary && <span className="block">{topic.summary}</span>}
-                        {topic.key_concepts?.length ? <span className="block">{topic.key_concepts.join(" · ")}</span> : null}
-                        {topic.self_practice_minutes !== null && <span className="block">Suggested practice: {topic.self_practice_minutes} min</span>}
-                      </span>
-                    </label>;
+                    return <div key={topic.id}>
+                      <label className="parent-choice flex min-h-12 items-start gap-3 px-3 py-2 text-sm">
+                        <input className="mt-1.5 shrink-0" type="checkbox" disabled={minutes === null}
+                          checked={input.topicIds.includes(topic.id)} onChange={() => selectTopic(topic)} />
+                        <span><strong>{topic.topic_name}</strong><br />
+                          <span className="text-text-muted">{minutes === null ? "Estimate unavailable" : `${minutes} min · ${topic.sizing} complexity`}
+                            {topic.topic_group ? ` · ${topic.topic_group}` : ""}</span>
+                        </span>
+                      </label>
+                      {(topic.summary || topic.key_concepts?.length || topic.self_practice_minutes !== null) ?
+                        <details className="px-7 pb-1 text-sm text-text-muted">
+                          <summary className="min-h-11 cursor-pointer content-center">About {topic.topic_name}</summary>
+                          {topic.summary && <p>{topic.summary}</p>}
+                          {!!topic.key_concepts?.length && <p>{topic.key_concepts.join(" · ")}</p>}
+                          {topic.self_practice_minutes !== null && <p>Suggested practice: {topic.self_practice_minutes} min</p>}
+                        </details> : null}
+                    </div>;
                   })}
                 </div>
-                {search && input.topicIds.length > 0 && <ul className="flex flex-wrap gap-2" aria-label="Selected topics">
-                  {topics.filter((topic) => input.topicIds.includes(topic.id)).map((topic) => <li key={topic.id}>
-                    <Button variant="ghost" onClick={() => selectTopic(topic)}>Remove {topic.topic_name}</Button>
-                  </li>)}
-                </ul>}
+                {visible.length > topicLimit && <Button variant="secondary" className="justify-self-start"
+                  onClick={() => setTopicLimit(topicLimit + 6)}>Show more topics</Button>}
               </fieldset>
               <label className="grid gap-1 text-sm font-semibold">Learning objective (required)
                 <select className={fieldClass} value={input.objective} onChange={(event) => {
@@ -282,7 +303,9 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
                   {Object.entries(objectives).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
               </label>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <details className="parent-details">
+                <summary>Adjust confidence, challenge or add a note</summary>
+                <div className="grid gap-3 pb-4 sm:grid-cols-2">
                 <label className="grid gap-1 text-sm font-semibold">Current confidence
                   <select className={fieldClass} value={input.expertise} onChange={(event) => {
                     track("booking_expertise_changed", event.target.value);
@@ -304,10 +327,11 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
                 <textarea className={fieldClass} rows={3} maxLength={1000} value={input.context}
                   onChange={(event) => update({ ...input, context: event.target.value }, true)} />
               </label>
+              </details>
             </>
           )}
         </fieldset>
-        {total > 0 && <section className="grid gap-2 rounded-xl bg-trust-blue/5 p-4 text-sm" aria-live="polite">
+        {total > 0 && <section className="grid gap-2 border-l-2 border-trust-blue bg-trust-blue/5 p-4 text-sm" aria-live="polite">
           <h2 className="font-heading text-lg font-semibold">Recommended: {Math.ceil(total / 50)} {total <= 50 ? "class" : "classes"} of 50 minutes each.</h2>
           <p>Estimated tutoring time: {total} minutes.</p>
           <p>This is an initial estimate based on the topic, current confidence and preferred challenge. Your tutor may adjust the plan after understanding the student.</p>
@@ -315,14 +339,17 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
           <p>You are booking one class now. You can book further classes later.</p>
         </section>}
         {(rule || overTime) && <p role="alert" className="text-sm font-semibold text-error">{rule || timeLimitMessage}</p>}
-        {id && <Materials draftId={id} initial={attachments} busy={materialBusy || pending === "continue"} onBusy={setMaterialBusy} />}
+        {id && <details className="parent-details" open={attachments.length ? true : undefined}>
+          <summary>Learning materials (optional)</summary>
+          <Materials draftId={id} initial={attachments} busy={materialBusy || pending === "continue" || moving} onBusy={setMaterialBusy} />
+        </details>}
         {error && <div role="alert" className="grid justify-items-start gap-2">
           <ErrorState title="Changes need attention" message={error} />
           <Button variant="secondary" isLoading={pending !== null} loadingText="Retrying…" onClick={() => void drain()}>Retry save</Button>
         </div>}
         <p role="status" className="text-sm text-text-muted">{pending ? "Saving booking…" : dirty ? "Unsaved changes" : id ? "Draft saved" : ""}</p>
         <Button className="justify-self-start" disabled={materialBusy || pending === "save" || complete || overTime || !!error}
-          isLoading={pending === "continue"} loadingText="Saving requirements…" onClick={continueBooking}>Continue to Address &amp; Timing</Button>
+          isLoading={pending === "continue" || moving} loadingText="Saving requirements…" onClick={continueBooking}>Continue to Address &amp; Timing</Button>
       </Card>
     </div>
   );

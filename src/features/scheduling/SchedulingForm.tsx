@@ -50,17 +50,17 @@ function AddressEditor({ address, pending, onSave, onCancel }: {
   }
 
   return (
-    <form className="grid gap-3 rounded-xl border border-brand-navy/15 p-3" onSubmit={submit}>
+    <form className="grid gap-3 border-t border-border-soft pt-3" onSubmit={submit}>
       <h3 className="font-semibold">{address ? "Edit address" : "Add an address"}</h3>
       <fieldset className="grid min-w-0 gap-3" disabled={pending}>
+        <Field label="Pincode"><input className={fieldClass} name="pincode" defaultValue={address?.pincode ?? "560102"}
+          inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
+          onBlur={(event) => updatePincode(event.currentTarget.value)} required /></Field>
+        <p className="text-sm text-text-muted">Home classes currently serve HSR Layout, Bengaluru (560102). We confirm coverage when you save.</p>
         <Field label="Label"><input className={fieldClass} name="label" defaultValue={address?.label} placeholder="Home" required maxLength={60} /></Field>
         <Field label="Address line 1"><input className={fieldClass} name="line1" defaultValue={address?.line1} required maxLength={200} /></Field>
         <Field label="Address line 2 (optional)"><input className={fieldClass} name="line2" defaultValue={address?.line2 ?? ""} maxLength={200} /></Field>
         <Field label="Landmark (optional)"><input className={fieldClass} name="landmark" defaultValue={address?.landmark ?? ""} maxLength={120} /></Field>
-        <Field label="Pincode"><input className={fieldClass} name="pincode" defaultValue={address?.pincode ?? "560102"}
-          inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
-          onBlur={(event) => updatePincode(event.currentTarget.value)} required /></Field>
-        <p className="text-sm text-text-muted">Enter the city and state for this pincode.</p>
         <Field label="City"><input className={fieldClass} name="city" value={location.city}
           onChange={(event) => setLocation({ ...location, city: event.target.value })} required maxLength={80} /></Field>
         <Field label="State"><input className={fieldClass} name="state" value={location.state}
@@ -149,7 +149,8 @@ function Reservation({ hold, serverNow, pending, onExpire, onExpand, onContinue,
   }, [startingSeconds, onExpire]);
 
   return (
-    <Card className="grid min-w-0 gap-3">
+    <Card className="parent-entry grid min-w-0 gap-3">
+      <p className="parent-meta parent-section-label">Tutor recommendation</p>
       <h2 className={heading}>Meet your recommended tutor</h2>
       <div className="flex items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-trust-blue/10 font-bold text-trust-blue" aria-hidden="true">
@@ -166,8 +167,8 @@ function Reservation({ hold, serverNow, pending, onExpire, onExpand, onContinue,
       <p role="status" className="text-sm">
         {seconds === 0 ? notices.expired : seconds < 120 ? "Your reservation will expire soon." : "Your slot is temporarily reserved."}
       </p>
-      <details onToggle={(event) => { if (event.currentTarget.open) onExpand(); }} className="grid gap-2 text-sm">
-        <summary className="min-h-11 cursor-pointer content-center font-semibold text-trust-blue">View tutor profile</summary>
+      <details onToggle={(event) => { if (event.currentTarget.open) onExpand(); }} className="parent-details text-sm">
+        <summary>View tutor profile</summary>
         <p>Available for the timing you selected and eligible for your student’s curriculum and subject.</p>
         {tutor.challengeFit && <p>Supports the challenge level you selected.</p>}
         {tutor.continuity && <p>Has taught your student in this subject before.</p>}
@@ -187,8 +188,8 @@ function Reservation({ hold, serverNow, pending, onExpire, onExpand, onContinue,
   );
 }
 
-export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }: {
-  draftId: string; initial: SchedulingState; defaultEmail: string; defaultPhone: string;
+export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, checkoutAvailable }: {
+  draftId: string; initial: SchedulingState; defaultEmail: string; defaultPhone: string; checkoutAvailable: boolean;
 }) {
   const [state, setState] = useState(initial);
   const [editor, setEditor] = useState<Address | null | undefined>(undefined);
@@ -284,9 +285,13 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }:
       {responseBy && <Card><p ref={error ? undefined : feedback} tabIndex={-1} role="status">We’ll get back to you within 24 hours, by {dateTime.format(new Date(responseBy))} IST.</p>
         <NavigationLink href={`${appRoutes.help}#contact`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-trust-blue underline">Contact Tutorama</NavigationLink>
       </Card>}
+      {!checkoutAvailable && <p className="border-l-2 border-warning pl-3 text-sm">
+        Online checkout is currently unavailable. <NavigationLink className="parent-link" href={`${appRoutes.help}#contact`}>Get booking help</NavigationLink>
+      </p>}
       <Card className="grid min-w-0 gap-3">
+        <h2 className={heading}>Class address</h2>
         {state.addresses.map((address) => (
-          <div key={address.id} className="grid min-w-0 gap-1 rounded-xl border border-brand-navy/15 p-3">
+          <div key={address.id} className="grid min-w-0 gap-1 border-b border-border-soft pb-3">
             <p className="break-words font-semibold">{address.label} · {address.pincode}</p>
             <p className="break-words text-sm text-text-muted">
               {[address.line1, address.line2, address.landmark, address.city, address.state].filter(Boolean).join(", ")}
@@ -318,11 +323,12 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone }:
           email={defaultEmail} phone={defaultPhone} onSend={(payload) => void run("assist", { ...payload, addressId: state.addressId, revision: state.revision })} onCancel={() => setAssistance(null)} />}
       {state.covered && <Card className="grid min-w-0 gap-3">
         <h2 className={heading}>Choose a date and time</h2>
-        <p className="text-sm text-text-muted">Indian Standard Time · 50-minute class</p>
-        <div role="group" aria-label="Class date" className="flex min-w-0 gap-2 overflow-x-auto pb-2">
-          {days.map((item) => <Button key={item.key} className="shrink-0" variant={item.key === day ? "primary" : "secondary"}
+        <p className="text-sm text-text-muted">Next 7 days · 50-minute class · Indian Standard Time</p>
+        <div role="group" aria-label="Class date" className="flex min-w-0 flex-wrap gap-2">
+          {days.map((item) => <Button key={item.key} className="parent-choice px-2.5" variant={item.key === day ? "primary" : "secondary"}
             aria-pressed={item.key === day} disabled={pending} onClick={() => setSelectedDay(item.key)}>{item.label}</Button>)}
         </div>
+        <p className="parent-meta" aria-live="polite">{days.find(item => item.key === day)?.label} · Start times in IST</p>
         {slots.length > 0 && <div role="group" aria-label="Class time" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {slots.map((slot) => <Button key={slot.start} variant={hold?.start === slot.start ? "primary" : "secondary"} disabled={pending || !slot.available}
             aria-pressed={hold?.start === slot.start} onClick={() => void run("reserve", { start: slot.start, addressId: state.addressId, revision: state.revision })}>{time.format(new Date(slot.start))}</Button>)}

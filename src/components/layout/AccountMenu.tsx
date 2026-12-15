@@ -22,8 +22,9 @@ export function AccountMenu({ studentName }: { studentName?: string | null }) {
     }
     function escape(event: KeyboardEvent) {
       if (event.key === "Escape" && details?.open) {
-        details.open = false;
+        event.preventDefault();
         trigger.current?.focus();
+        details.open = false;
       }
     }
     document.addEventListener("pointerdown", outside);
@@ -42,7 +43,7 @@ export function AccountMenu({ studentName }: { studentName?: string | null }) {
         <span className="sr-only">Account menu</span>
         <span aria-hidden="true">▾</span>
       </summary>
-      <div className="absolute right-0 z-40 mt-1 grid min-w-36 rounded-xl border border-border-soft bg-card p-2 shadow-sm">
+      <div className="absolute right-0 z-40 mt-1 grid min-w-36 border border-border-soft bg-card p-2 shadow-sm">
         <NavigationLink className="flex min-h-11 items-center rounded-lg px-3 text-sm hover:bg-background" href={appRoutes.profile}
           onClick={() => { if (menu.current) menu.current.open = false; }}>My Profile</NavigationLink>
         <form action={logout}><SubmitButton variant="ghost" className="w-full justify-start px-3" loadingText="Signing out…">Log Out</SubmitButton></form>

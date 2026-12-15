@@ -1,36 +1,50 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-
+import type { ReactNode } from "react";
+import { Icon } from "@/components/design-v2/primitives";
+import { NavigationLink } from "@/components/layout/NavigationProgress";
 import { LearningLink } from "@/features/learning/Tracking";
 import { appRoutes } from "@/lib/constants/routes";
-import { cn } from "@/lib/utils/cn";
 
 const destinations = [
-  { label: "Home", href: appRoutes.dashboard },
-  { label: "Classes", href: appRoutes.classes },
-  { label: "Book Class", href: appRoutes.scheduleClass },
-  { label: "Progress", href: appRoutes.progress },
-  { label: "Help", href: appRoutes.help },
-];
+  { label: "Home", href: appRoutes.dashboard, icon: "home" },
+  { label: "Classes", href: appRoutes.classes, icon: "calendar" },
+  { label: "Tuitions", href: appRoutes.tuitions, icon: "book" },
+  { label: "Profile", href: appRoutes.profile, icon: "person" },
+] as const;
 
 export function LearningNavigation() {
   const path = usePathname();
-  return (
-    <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-center gap-1 border-t border-border-soft bg-card px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-sm lg:sticky lg:top-6 lg:grid-cols-1 lg:rounded-2xl lg:border lg:p-3">
-      {destinations.map(({ label, href }) => {
-        const isBooking = href === appRoutes.scheduleClass;
-        const current = path === href || (href === appRoutes.classes && path.startsWith("/classes/") && path !== appRoutes.scheduleClass);
-        return (
-          <LearningLink key={href} href={href} event="dashboard_navigation_clicked" value={href}
-            aria-current={current ? "page" : undefined}
-            className={cn("flex min-h-11 items-center justify-center rounded-lg px-1 text-center text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-trust-blue lg:justify-start lg:px-3 lg:text-sm",
-              isBooking ? "bg-trust-blue text-white" : "text-text-muted hover:bg-background",
-              current && (isBooking ? "underline underline-offset-4" : "bg-trust-blue/10 text-trust-blue underline underline-offset-4"))}>
-            {label}
-          </LearningLink>
-        );
-      })}
-    </nav>
-  );
+
+  return <nav aria-label="Main navigation" className="parent-nav">
+    {destinations.map(({ label, href, icon }) => (
+      <LearningLink key={href} href={href} event="dashboard_navigation_clicked" value={href}
+        aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}>
+        <Icon name={icon} />{label}
+      </LearningLink>
+    ))}
+  </nav>;
+}
+
+export function ParentWorkspace({ children, complete, navigation }: {
+  children: ReactNode; complete: boolean; navigation: ReactNode;
+}) {
+  const path = usePathname();
+  const flow = path.startsWith(appRoutes.scheduleClass) || path.startsWith("/classes/review/");
+  const tabs = complete && !flow;
+  const back = flow ? { href: appRoutes.dashboard, label: "Home" }
+    : path.startsWith("/classes/") ? { href: appRoutes.classes, label: "Classes" }
+    : path.startsWith("/tuitions/") ? { href: appRoutes.tuitions, label: "Tuitions" }
+    : path === appRoutes.progress ? { href: appRoutes.dashboard, label: "Home" }
+    : null;
+  return <div className="parent-width parent-workspace" data-tabs={tabs} data-setup={!complete}>
+    {tabs && navigation}
+    <main id="main" tabIndex={-1} className="parent-main">
+      {back && <NavigationLink href={back.href} className="parent-link parent-back">
+        <Icon name="back" />{back.label}
+      </NavigationLink>}
+      {children}
+    </main>
+  </div>;
 }

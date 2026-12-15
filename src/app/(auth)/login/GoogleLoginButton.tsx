@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/Button";
+import { Action, Notice } from "@/components/design-v2/primitives";
 import { analyticsEvents } from "@/lib/analytics/events";
 import { trackEvent } from "@/lib/analytics/track";
 import {
@@ -90,7 +90,7 @@ export function GoogleLoginButton({ disabled = false }: GoogleLoginButtonProps) 
 
   return (
     <div className="grid gap-3">
-      <Button
+      <Action icon="arrow"
         className="w-full"
         disabled={disabled}
         isLoading={isConnecting}
@@ -99,12 +99,10 @@ export function GoogleLoginButton({ disabled = false }: GoogleLoginButtonProps) 
         type="button"
       >
         Continue with Google
-      </Button>
+      </Action>
       <p className="sr-only" role="status">{isConnecting ? "Connecting to Google…" : ""}</p>
       {errorMessage ? (
-        <p role="alert" className="rounded-lg border border-error/20 bg-error/5 px-3 py-2 text-sm leading-6 text-error">
-          {errorMessage}
-        </p>
+        <Notice tone="danger" title="Google sign-in couldn’t start">{errorMessage}</Notice>
       ) : null}
     </div>
   );
