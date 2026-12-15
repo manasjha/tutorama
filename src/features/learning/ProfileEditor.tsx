@@ -36,16 +36,16 @@ export function ProfileEditor({ input, catalogue }: { input: LearningInput; cata
         onSaved={(next) => { setCurrent(next); setSaved(true); close(); }} />
       : <>
         {saved && <p role="status" className="text-sm text-success">Learning profile saved.</p>}
-        <dl className="parent-ruled">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-soft py-2">
-            <div><dt className="parent-meta">Student basics</dt><dd>{current.student_name} · Class {current.grade} · {current.board}</dd></div>
+        <ul className="parent-ruled">
+          <li className="flex flex-wrap items-center justify-between gap-2">
+            <div><h3 className="parent-meta">Student basics</h3><p>{current.student_name} · Class {current.grade} · {current.board}</p></div>
             <Button variant="secondary" onClick={() => edit("basics")}>Edit basics</Button>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-soft py-2">
-            <div><dt className="parent-meta">Learning preferences</dt><dd>{current.subjects.map(({ subject }) => subject).join(" · ")}</dd></div>
+          </li>
+          <li className="flex flex-wrap items-center justify-between gap-2">
+            <div><h3 className="parent-meta">Learning preferences</h3><p>{current.subjects.map(({ subject }) => subject).join(" · ")}</p></div>
             <Button variant="secondary" onClick={() => edit("preferences")}>Edit learning preferences</Button>
-          </div>
-        </dl>
+          </li>
+        </ul>
         <details className="parent-details"><summary>View the full learning profile</summary><LearningSummary input={current} /></details>
       </>}
   </section>;
