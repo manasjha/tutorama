@@ -52,7 +52,7 @@ export function LandingHero() {
         <p className="ed-small ed-entry-hint">Continue with Google. Worksheet choices are optional and stay on this page.</p>
       </div>
       <figure className="ed-workbook">
-        <SectionViewTracker eventName={analyticsEvents.landingLearningArtifactsViewed} properties={{ section_name: "learning_artifacts" }} />
+        <SectionViewTracker className="ed-view-marker" eventName={analyticsEvents.landingLearningArtifactsViewed} properties={{ section_name: "learning_artifacts" }} />
         <div className="ed-paper-stack">
           <div className="ed-sheet">
             <header className="ed-index"><span>WORKED EXAMPLE</span><span>CLASS 8 / MATHS</span></header>

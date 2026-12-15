@@ -67,7 +67,7 @@ export function EditorialPricing() {
   return <section id="pricing" className="ed-section ed-white"><div className="ed-wrap ed-columns">
     <header><p className="ed-index">05 / Pricing</p><h2>Simple, per-class pricing.</h2><p>Every class lasts {publicPrice.minutes} minutes. Tutorama shows the price that applies to your booking before checkout.</p></header>
     <div className="ed-receipt">
-      <SectionViewTracker eventName={analyticsEvents.landingPricingViewed} properties={{ section_name: "pricing" }} />
+      <SectionViewTracker className="ed-view-marker" eventName={analyticsEvents.landingPricingViewed} properties={{ section_name: "pricing" }} />
       <div className="ed-index ed-receipt-label"><span>TUTORAMA / CLASS PRICES</span><span>INR</span></div>
       <dl>
         <div><dt>First class<small>For eligible families</small></dt><dd>{publicPrice.introductory}</dd></div>
