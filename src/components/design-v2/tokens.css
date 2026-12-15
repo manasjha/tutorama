@@ -70,7 +70,7 @@
 }
 .v2[data-font="b"] {
   --v2-serif: var(--newsreader), Georgia, serif;
-  --v2-sans: var(--manrope), system-ui, sans-serif;
+  --v2-sans: var(--manrope, var(--font-manrope)), system-ui, sans-serif;
 }
 @media (min-width: 48rem) {
   .v2 { --v2-gutter: var(--v2-space-8); }

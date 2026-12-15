@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
 
 const paths = {
+  home: "m2 7 6-5 6 5v7H9.5v-4h-3v4H2z",
+  book: "M2.5 3h4L8 4.5 9.5 3h4v9h-4L8 13.5 6.5 12h-4zM8 4.5v9",
   arrow: "M3 8h10m-4-4 4 4-4 4",
   back: "M13 8H3m4-4L3 8l4 4",
   check: "m3 8 3 3 7-7",

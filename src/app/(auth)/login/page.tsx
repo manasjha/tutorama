@@ -30,16 +30,16 @@ const errorCopy: Record<string, string> = {
   callback_failed:
     "We couldn’t complete your sign-in. Please try again.",
   email_not_confirmed:
-    "Please finish confirming your email, then try again.",
-  invalid_credentials: "That email and password did not match. Please try again.",
-  login_failed: "We could not log you in. Check your email and password.",
+    "Google sign-in could not verify your account. Try again with Google.",
+  invalid_credentials: "We couldn’t sign you in. Please continue with Google.",
+  login_failed: "We couldn’t sign you in. Please try again with Google.",
   google_callback_failed:
     "We couldn’t complete your sign-in. Please try again.",
   oauth_failed: "We couldn't connect to Google. Please try again.",
   profile_setup_failed:
     "You're signed in, but we couldn't finish setting up your Tutorama account. Please try again.",
   signup_failed:
-    "We could not create your account. Please check the details and try again.",
+    "We couldn’t create your account. Please try again with Google.",
   supabase_not_configured:
     "Google sign-in is not available in this environment yet.",
 };
@@ -109,7 +109,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="ed-auth-intro">
           <p className="ed-index">PARENT ACCOUNT</p>
           <h1>Enter Tutorama.</h1>
-          <p>Sign in with Google to set up your child’s profile, book a home class, or view your upcoming classes.</p>
+          <p>Continue with Google to book or manage your child’s home classes. If this is your first visit, we’ll create your parent account.</p>
         </div>
         <div className="ed-auth-stack">
           {errorCode && <Notice tone="danger" title="Sign-in needs attention">{errorCopy[errorType] ?? "Please try again."}</Notice>}

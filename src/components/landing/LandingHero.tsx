@@ -49,7 +49,7 @@ export function LandingHero() {
         </fieldset>
         <p className="ed-price-note"><strong>{publicPrice.introductory}</strong> eligible first class <span aria-hidden="true">·</span> <strong>{publicPrice.regular}</strong> regular <span aria-hidden="true">·</span> {publicPrice.minutes} min</p>
         <div className="ed-hero-actions"><BookingEntry placement="hero" /><LoginEntry placement="hero" /></div>
-        <p className="ed-small ed-entry-hint">Continue with Google. Worksheet choices are optional and stay on this page.</p>
+        <p className="ed-small ed-entry-hint">Continue with Google to book a class.</p>
       </div>
       <figure className="ed-workbook">
         <SectionViewTracker className="ed-view-marker" eventName={analyticsEvents.landingLearningArtifactsViewed} properties={{ section_name: "learning_artifacts" }} />

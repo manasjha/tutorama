@@ -6,19 +6,19 @@
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-card: #ffffff;
+  --color-background: var(--app-paper, var(--background));
+  --color-card: var(--app-surface, #ffffff);
   --color-foreground: var(--foreground);
-  --color-trust-blue: #1e3a8a;
+  --color-trust-blue: var(--app-pen, #1e3a8a);
   --color-progress-green: #16a34a;
-  --color-text-primary: #111827;
-  --color-text-muted: #6b7280;
-  --color-border-soft: #e5e7eb;
-  --color-error: #dc2626;
-  --color-warning: #d97706;
-  --color-info: #2563eb;
-  --color-success: #16a34a;
-  --font-heading: var(--font-poppins);
+  --color-text-primary: var(--app-ink, #111827);
+  --color-text-muted: var(--app-muted, #6b7280);
+  --color-border-soft: var(--app-rule, #e5e7eb);
+  --color-error: var(--app-error, #dc2626);
+  --color-warning: var(--app-warn, #d97706);
+  --color-info: var(--app-pen, #2563eb);
+  --color-success: var(--app-success, #16a34a);
+  --font-heading: var(--app-heading, var(--font-poppins));
   --font-sans: var(--font-manrope);
 }
 

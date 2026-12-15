@@ -10,7 +10,7 @@ export function Card({ children, className, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border-soft bg-card p-6 shadow-sm",
+        "ui-card rounded-2xl border border-border-soft bg-card p-6 shadow-sm",
         className,
       )}
       {...props}

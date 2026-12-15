@@ -1,0 +1,102 @@
+/* Parent routes opt into the existing V2 semantic roles. Admin retains its own theme. */
+.parent-app {
+  --app-paper: var(--v2-paper);
+  --app-surface: var(--v2-surface);
+  --app-ink: var(--v2-ink);
+  --app-muted: var(--v2-muted);
+  --app-rule: var(--v2-rule);
+  --app-heading: var(--v2-serif);
+  --app-pen: var(--v2-pen);
+  --app-error: var(--v2-error);
+  --app-warn: var(--v2-warn);
+  --app-success: var(--v2-success);
+  min-height: 100svh;
+}
+.parent-width { width: min(100%, 76rem); margin-inline: auto; padding-inline: var(--v2-gutter); }
+.parent-masthead { background: var(--v2-surface); border-bottom: 1px solid var(--v2-rule); }
+.parent-masthead-inner { min-height: 4rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .25rem .75rem; }
+.parent-brand, .parent-account { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+.parent-brand > a, .parent-link { display: inline-flex; align-items: center; min-height: var(--v2-target); }
+.parent-brand > span { display: none; }
+.parent-meta { font: 400 var(--v2-meta)/var(--v2-meta-line) var(--v2-mono); color: var(--v2-muted); letter-spacing: .025em; }
+.parent-link { gap: .4rem; color: var(--v2-pen); text-decoration: underline; text-underline-offset: .18em; font-weight: 650; font-size: var(--v2-secondary); }
+.parent-workspace { display: grid; gap: var(--v2-space-6); padding-block: var(--v2-space-4) calc(var(--v2-space-10) + env(safe-area-inset-bottom, 0px)); }
+.parent-workspace[data-tabs="true"] { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+.parent-workspace[data-setup="true"] { max-width: 50rem; }
+.parent-main { min-width: 0; }
+.parent-main:focus-visible { outline-offset: 0; }
+.parent-back { margin-bottom: .4rem; }
+.parent-nav {
+  position: fixed; z-index: 20; inset: auto 0 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  border-top: 1px solid var(--v2-boundary); background: var(--v2-surface);
+  padding: .25rem .45rem max(.25rem, env(safe-area-inset-bottom, 0px));
+}
+.parent-nav a {
+  min-height: var(--v2-target); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .18rem; padding: .25rem; text-align: center;
+  color: var(--v2-muted); font-size: var(--v2-meta); font-weight: 700; line-height: 1.2;
+  transition: background-color var(--v2-speed), color var(--v2-speed);
+}
+.parent-nav a[aria-current], .parent-nav a:hover { color: var(--v2-pen); background: var(--v2-pen-soft); }
+.parent-nav a[aria-current] { box-shadow: inset 0 2px var(--v2-pen); text-decoration: underline; text-underline-offset: .15em; }
+.parent-nav .v2-icon { width: 1.1rem; height: 1.1rem; }
+.parent-app .parent-heading { padding-bottom: var(--v2-space-4); border-bottom: 1px solid var(--v2-boundary); }
+.parent-app .parent-heading h1 { font: 550 var(--v2-heading)/var(--v2-heading-line) var(--v2-serif); letter-spacing: -.035em; }
+.parent-app :is(h2,h3).font-heading { letter-spacing: -.015em; }
+.parent-app .parent-main h2.font-heading { font-size: var(--v2-compact); line-height: var(--v2-compact-line); }
+.parent-app .parent-main h3.font-heading { line-height: 1.35; }
+.parent-app .ui-card { border-radius: var(--v2-radius-document); box-shadow: none; padding: var(--v2-space-4); }
+.parent-app .ui-button, .parent-app .parent-primary { border-radius: var(--v2-radius-control); box-shadow: none; }
+.parent-app .ui-button[data-variant="primary"], .parent-app .parent-primary { background: var(--v2-ink); color: var(--v2-surface); }
+.parent-app .ui-button[data-variant="primary"]:hover, .parent-app .parent-primary:hover { background: var(--v2-pen); }
+.parent-app .ui-button:disabled { opacity: 1; color: var(--v2-muted); background: var(--v2-soft); border: 1px solid var(--v2-boundary); }
+.parent-app .ui-badge { border-radius: var(--v2-radius-mark); line-height: 1.25; }
+.parent-app :where(input:not([type="checkbox"],[type="radio"],[type="hidden"]), select, textarea) {
+  max-width: 100%; border-color: var(--v2-boundary); border-radius: var(--v2-radius-control);
+  font-size: var(--v2-body);
+}
+.parent-app :where(input, select, textarea)[aria-invalid="true"] { border-color: var(--v2-error); }
+.parent-app :where(a, button, summary, input, select, textarea) { transition-duration: var(--v2-speed); scroll-margin-block: 1rem 6rem; }
+.parent-app :where(input[type="radio"],input[type="checkbox"]) { accent-color: var(--v2-pen); }
+.parent-app .parent-choice { border-color: var(--v2-boundary); border-radius: var(--v2-radius-control); }
+.parent-app .parent-choice:has(:checked) { background: var(--v2-pen-soft); border-color: var(--v2-pen); color: var(--v2-pen); }
+.parent-app .parent-choice:has(:focus-visible) { outline: 2px solid var(--v2-pen); outline-offset: 2px; }
+.parent-app .parent-ruled { border-block-start: 1px solid var(--v2-boundary); }
+.parent-app .parent-ruled > li { border-block-end: 1px solid var(--v2-rule); padding-block: .7rem; }
+.parent-app .parent-ruled a { text-decoration: underline; text-underline-offset: .18em; }
+.parent-app .parent-entry { padding: clamp(1rem,3vw,2rem); background: var(--v2-surface); border: 1px solid var(--v2-rule); }
+.parent-app .parent-entry--worksheet {
+  background: repeating-linear-gradient(0deg,transparent 0 31px,#e5e9f1 31px 32px), var(--v2-surface);
+  border-inline-start: 2px solid var(--v2-pen);
+}
+.parent-app .parent-entry-title { font: 550 clamp(2rem,5vw,3.1rem)/1.05 var(--v2-serif); letter-spacing: -.04em; }
+.parent-app .parent-details { border-block: 1px solid var(--v2-rule); }
+.parent-app .parent-details summary { display: flex; align-items: center; min-height: var(--v2-target); gap: .65rem; font-weight: 700; cursor: pointer; }
+.parent-app .parent-details summary::before { content: "+"; color: var(--v2-pen); }
+.parent-app .parent-details[open] summary::before { content: "−"; }
+.parent-app .parent-details summary::-webkit-details-marker { display: none; }
+.parent-app .parent-section-label { color: var(--v2-pen); }
+.parent-app .parent-receipt { border-top: 2px solid var(--v2-ink); }
+.parent-app .parent-receipt dl > div { padding-block: .55rem; border-block-end: 1px dashed var(--v2-boundary); }
+@media (max-width: 63.99rem) {
+  .parent-workspace:has(:is(input,textarea,select):focus) .parent-nav { display: none; }
+}
+@media (min-width: 48rem) {
+  .parent-brand > span { display: inline; }
+  .parent-app .ui-card { padding: var(--v2-space-6); }
+}
+@media (min-width: 64rem) {
+  .parent-workspace[data-tabs="true"] { grid-template-columns: 10rem minmax(0,1fr); padding-block: var(--v2-space-8); }
+  .parent-workspace[data-tabs="false"] { max-width: 68rem; }
+  .parent-workspace[data-setup="true"] { max-width: 50rem; }
+  .parent-nav { position: sticky; top: 1rem; align-self: start; grid-template-columns: minmax(0,1fr); padding: 0; border: 0; background: transparent; gap: .25rem; }
+  .parent-nav a { flex-direction: row; justify-content: flex-start; gap: .55rem; padding-inline: .65rem; font-size: var(--v2-secondary); }
+  .parent-nav a[aria-current] { box-shadow: inset 2px 0 var(--v2-pen); }
+}
+.parent-app :is(button[aria-pressed="true"],.parent-choice:has(:checked)) {
+  background: var(--v2-pen-soft);
+  color: var(--v2-pen);
+  box-shadow: inset 0 0 0 1px var(--v2-pen);
+}
+.parent-app button[aria-pressed="true"]:hover { background: var(--v2-pen-soft); color: var(--v2-pen); }
+.parent-app .parent-details > :last-child { margin-bottom: .5rem; }
