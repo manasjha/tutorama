@@ -22,6 +22,12 @@ export async function readReview(owner: string, draft: string, hold: string,
   return data as Review | null;
 }
 
+export async function fulfilledClassIntent(owner: string, classId: string) {
+  const { data } = await checkoutDb().from("booking_intents").select("*")
+    .eq("class_id", classId).eq("parent_id", owner).eq("state", "fulfilled").maybeSingle<Intent>();
+  return data;
+}
+
 export async function getIntent(id: string, owner?: string) {
   const query = checkoutDb().from("booking_intents").select("*").eq("id", id).eq("mode", "test");
   if (owner) query.eq("parent_id", owner);

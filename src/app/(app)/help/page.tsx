@@ -20,14 +20,14 @@ export default async function HelpPage() {
     ["Which classes and subjects are supported?", "Tutorama is intended for Classes 6–10 in Maths, Science and SST. Debate & Communication Skills can be saved as an interest. Classes in that subject are coming soon."],
     ["How does tutor matching work?", "Tutorama uses the student’s learning requirements, subject and timing to suggest a tutor when booking is available."],
     ["What is the first-class offer?", pricing
-      ? `An eligible student’s first ${pricing.duration}-minute home class costs ${pricing.first}. The regular price is ${pricing.regular}. Online booking will be available soon.`
+      ? `An eligible student’s first ${pricing.duration}-minute home class costs ${pricing.first}. The regular price is ${pricing.regular}. The price that applies to your class is shown when you review the booking.`
       : "Current pricing is temporarily unavailable. Please try again later or contact Tutorama."],
     ["Where are home classes available?", `Tutorama is starting in ${launchAreaLabel}. Contact us to ask about availability for your area.`],
     ["How can I contact Tutorama?", "Use the contact form to send a message and choose a response channel."],
   ];
 
   return (
-    <PageShell title="Help">
+    <PageShell title="Help" description="Get help with a class, tutor or booking.">
       <LearningView event="help_viewed" />
       <SupportForm email={user.email_confirmed_at ? user.email : undefined} savedPhone={validPhone(phone) ? phone : undefined} />
       {(validPhone(businessPhone) || validPhone(businessWhatsApp)) && (

@@ -15,9 +15,9 @@ export default async function ProgressPage() {
     <PageShell title="Progress">
       <Card className="grid gap-3">
         {!data.length && <LearningView event="progress_empty_state_viewed" />}
-        <h2 className="font-heading text-xl font-semibold">{data.length ? "Learning progress" : "Progress will take shape after completed classes."}</h2>
-        <p className="text-sm text-text-muted">Class reports, concepts covered, strengths, practice areas, homework and recommended next steps will appear here.</p>
-        {!!data.length && <NavigationLink href={appRoutes.classes} className="justify-self-start text-sm font-semibold text-trust-blue underline">View classes</NavigationLink>}
+        <h2 className="font-heading text-xl font-semibold">{data.length ? "Completed class history" : "No completed classes yet"}</h2>
+        <p className="text-sm text-text-muted">See the subjects, dates and status of your child’s classes in class history.</p>
+        <NavigationLink href={appRoutes.classes} className="parent-link justify-self-start">View classes</NavigationLink>
       </Card>
     </PageShell>
   );

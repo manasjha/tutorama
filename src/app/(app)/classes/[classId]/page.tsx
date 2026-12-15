@@ -1,6 +1,9 @@
+import { NavigationLink } from "@/components/layout/NavigationProgress";
+import { classNextStep } from "@/features/classes/ClassRecords";
+import { fulfilledClassIntent } from "@/features/checkout/service";
+import { appRoutes } from "@/lib/constants/routes";
 import { formatClassTime } from "@/lib/utils/class-time";
 import { PageShell } from "@/components/layout/PageShell";
-import { Card } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getClassForParent } from "@/features/classes/class-service";
@@ -36,32 +39,28 @@ export default async function ClassDetailPage({ params }: ClassDetailPageProps) 
     );
   }
 
-  return (
-    <PageShell
-      title={`${classSession.subject_snapshot} Class`}
-      description="Class details preserve the subject and grade snapshot from scheduling."
-    >
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <h2 className="font-heading text-lg font-semibold text-text-primary">
-            Session details
-          </h2>
-          <div className="mt-4 grid gap-3 text-sm text-text-muted">
-            <p>Topic: {classSession.topic_text ?? "To be confirmed"}</p>
-            <p>Time: {formatClassTime(classSession.scheduled_start_at, classSession.scheduled_end_at) ?? "To be confirmed"}</p>
-            <p>Tutor: {classSession.tutor_id ? "Assigned" : "Pending"}</p>
-          </div>
-        </Card>
-        <Card>
-          <h2 className="font-heading text-lg font-semibold text-text-primary">
-            Status
-          </h2>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <StatusBadge status={classSession.status} />
-            <StatusBadge status={classSession.payment_status} />
-          </div>
-        </Card>
+  const nextStep = classNextStep(classSession);
+  const confirmation = user && classSession.status === "class_scheduled"
+    ? await fulfilledClassIntent(user.id, classSession.id).catch(() => null) : null;
+  return <PageShell title={`${classSession.subject_snapshot} class`}>
+    <section className="parent-entry grid gap-3">
+      <p className="parent-meta parent-section-label">Home class · Class {classSession.grade_snapshot}</p>
+      <h2 className="parent-entry-title">{formatClassTime(classSession.scheduled_start_at, classSession.scheduled_end_at) ?? "Time to be confirmed"}</h2>
+      <div className="flex flex-wrap items-center gap-2"><StatusBadge status={classSession.status} /></div>
+      <dl className="grid gap-3 border-b border-border-soft pb-3 text-sm">
+        <div><dt className="parent-meta">Topic</dt><dd>{classSession.topic_text ?? "To be confirmed"}</dd></div>
+        <div><dt className="parent-meta">Tutor</dt><dd>{classSession.tutor_id ? "Assigned" : "Assignment pending"}</dd></div>
+        <div><dt className="parent-meta">Payment</dt><dd><StatusBadge status={classSession.payment_status} /></dd></div>
+      </dl>
+      {nextStep && <p>{nextStep}</p>}
+      <div className="flex flex-wrap gap-x-4">
+        {confirmation?.captured_payment_id &&
+          <NavigationLink href={`/classes/${classSession.id}/confirmation`} className="parent-link">Class preparation and receipt</NavigationLink>}
+        <NavigationLink href={`/tuitions/${classSession.tuition_id}`} className="parent-link">View tuition</NavigationLink>
+        <NavigationLink href={`${appRoutes.help}#contact`} className="parent-link">Get help with this class</NavigationLink>
+        {(classSession.status === "class_completed" || classSession.status === "class_cancelled") &&
+          <NavigationLink href={`${appRoutes.scheduleClass}?tuition=${classSession.tuition_id}`} className="parent-link">Book another class</NavigationLink>}
       </div>
-    </PageShell>
-  );
+    </section>
+  </PageShell>;
 }

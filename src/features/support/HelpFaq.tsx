@@ -5,7 +5,7 @@ import { appRoutes } from "@/lib/constants/routes";
 
 export function HelpFaq({ question, answer, index }: { question: string; answer: string; index: number }) {
   return (
-    <details className="rounded-xl border border-border-soft bg-card px-4"
+    <details className="parent-details"
       onToggle={(event) => {
         if (event.currentTarget.open) void recordLearningEvent("help_faq_expanded", appRoutes.help, index + 1);
       }}>
