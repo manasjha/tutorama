@@ -128,9 +128,9 @@ export function CheckoutButton({ draft, hold, offer, expires, serverNow, enabled
     {enabled && <Script src="https://checkout.razorpay.com/v1/checkout.js" onReady={() => setReady(true)}
       onError={() => setError("Checkout could not load. Refresh the page to try again.")} />}
     <p className="flex flex-wrap items-baseline justify-between gap-2 text-sm">Total payable <strong className="text-2xl tabular-nums">{inr(offer.amount)}</strong></p>
-    {seconds > 0 && <p role="timer" aria-live="off" className="text-sm">Slot reserved for {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</p>}
     <p role="status" className="text-sm">{error || (current?.refunded ? "Your payment was refunded." :
       (current && messages[current.state]) || (!seconds ? messages.expired : !enabled ? "Checkout is currently unavailable." : ""))}</p>
+    {seconds > 0 && <p role="timer" aria-live="off" className="text-sm">Slot reserved for {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</p>}
     {enabled && canPay && seconds > 0 && <Button disabled={!ready || busy} onClick={() => void pay()}>
       Pay {inr(offer.amount)} &amp; Confirm Class
     </Button>}

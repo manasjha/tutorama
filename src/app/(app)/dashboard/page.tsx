@@ -56,7 +56,7 @@ export default async function DashboardPage() {
         <h2 className="parent-entry-title">Pick up where you left off.</h2>
         <p>{booking.draft.subject}{booking.snapshots.length > 0 && <> · {booking.snapshots.map(topic => topic.topic_name).join(" · ")}</>}</p>
         <p className="text-sm text-text-muted">Next step: {resumeAtTime ? "address and timing" : "learning requirements"}</p>
-        <NavigationLink href={appRoutes.scheduleClass} className={`${primaryLink} w-fit`}>Continue booking</NavigationLink>
+        <NavigationLink href={appRoutes.scheduleClass} className={upcoming ? "parent-link w-fit" : `${primaryLink} w-fit`}>Continue booking</NavigationLink>
       </section> : firstVisit ? <Suspense fallback={<ContentSkeleton label="Loading first-class pricing…" />}>
         <FirstClassOffer pricingPromise={pricingPromise} />
       </Suspense> : <div className="flex flex-wrap gap-3">
