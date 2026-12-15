@@ -1,10 +1,8 @@
 import { redirect } from "next/navigation";
-import { NavigationLink } from "@/components/layout/NavigationProgress";
-
-import { LandingWordmark } from "@/components/landing/LandingWordmark";
-import { PublicLayout } from "@/components/layout/PublicLayout";
-import { Card } from "@/components/ui/Card";
-import { ErrorState } from "@/components/ui/ErrorState";
+import { Document, Notice } from "@/components/design-v2/primitives";
+import { EditorialFrame } from "@/components/landing/editorial-frame";
+import { EditorialHeader } from "@/components/landing/editorial-header";
+import { ContactLinks } from "@/components/landing/editorial-sections";
 import { getParentProfile, syncGoogleParentProfile } from "@/features/auth/profile-service";
 import {
   getAnalyticsOnboardingStatus,
@@ -12,7 +10,6 @@ import {
 } from "@/features/auth/routing";
 import { analyticsEvents } from "@/lib/analytics/events";
 import { trackEvent } from "@/lib/analytics/track";
-import { publicRoutes } from "@/lib/constants/routes";
 import { sessionErrorCode, withAuthTimeout } from "@/lib/supabase/request";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
@@ -105,57 +102,29 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     });
   }
 
-  return (
-    <PublicLayout showNavbar={false}>
-      <div className="mx-auto grid max-w-xl gap-6">
-        <div className="mx-auto grid max-w-2xl justify-items-center text-center">
-          <LandingWordmark />
-          <h1 className="mt-2 font-heading text-3xl font-semibold text-text-primary sm:text-4xl">
-            Enter Tutorama
-          </h1>
-          <p className="mt-3 text-sm leading-6 text-text-muted sm:text-base sm:leading-7">
-            Continue with Google to access your child&apos;s Tutorama setup,
-            classes, and progress updates.
-          </p>
+  return <EditorialFrame>
+    <EditorialHeader />
+    <main id="main" tabIndex={-1} className="ed-auth">
+      <div className="ed-wrap ed-auth-grid">
+        <div className="ed-auth-intro">
+          <p className="ed-index">PARENT ACCOUNT</p>
+          <h1>Enter Tutorama.</h1>
+          <p>Sign in with Google to set up your child’s profile, book a home class, or view your upcoming classes.</p>
         </div>
-
-        {errorCode ? (
-          <ErrorState
-            title="Sign-in needs attention"
-            message={errorCopy[errorType] ?? "Please try again."}
-          />
-        ) : null}
-
-        {params.message ? (
-          <Card className="rounded-lg border-success/20 bg-success/5 text-sm leading-6 text-text-primary">
-            {messageCopy[params.message] ?? "You can continue when ready."}
-          </Card>
-        ) : null}
-
-        {!isSupabaseConfigured() ? (
-          <ErrorState
-            title="Google sign-in unavailable"
-            message="Google sign-in is not available in this environment yet."
-          />
-        ) : null}
-
-        <Card className="rounded-lg">
-          <div className="grid gap-4">
+        <div className="ed-auth-stack">
+          {errorCode && <Notice tone="danger" title="Sign-in needs attention">{errorCopy[errorType] ?? "Please try again."}</Notice>}
+          {params.message && <Notice tone="success" title="Next step">{messageCopy[params.message] ?? "You can continue when ready."}</Notice>}
+          {!isSupabaseConfigured() && errorCode !== "supabase_not_configured" && <Notice tone="warning" title="Google sign-in unavailable">
+            Google sign-in is not available in this environment yet.
+          </Notice>}
+          <Document title="Sign in or create an account" label="TUTORAMA / SIGN-IN" className="ed-auth-paper">
             <GoogleLoginButton disabled={!isSupabaseConfigured()} />
-            <p className="text-center text-xs leading-5 text-text-muted">
-              We use your basic Google profile to create and secure your
-              Tutorama account.
-            </p>
-          </div>
-        </Card>
-
-        <NavigationLink
-          className="justify-self-center text-sm font-semibold text-trust-blue hover:text-trust-blue/80"
-          href={publicRoutes.home}
-        >
-          Back to Tutorama
-        </NavigationLink>
+            <p className="ed-small ed-google-privacy">We use your basic Google profile to create and secure your Tutorama account.</p>
+            <noscript><p className="ed-small">Enable JavaScript to continue with Google.</p></noscript>
+          </Document>
+          <div className="ed-auth-support"><p>Need help signing in?</p><ContactLinks emailOnly /></div>
+        </div>
       </div>
-    </PublicLayout>
-  );
+    </main>
+  </EditorialFrame>;
 }

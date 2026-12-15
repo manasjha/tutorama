@@ -1,6 +1,6 @@
 import { TrackedDetails } from "@/components/analytics/TrackedDetails";
 
-import { LandingSectionHeading } from "./LandingSectionHeading";
+import { publicPrice } from "./public-content";
 
 const faqs = [
   {
@@ -21,12 +21,12 @@ const faqs = [
   {
     question: "Which subjects do you support?",
     answer:
-      "We support Maths, Science, SST, and Debate & Communication Skills.",
+      "Maths, Science and SST are available. Debate & Communication Skills is coming soon.",
   },
   {
     question: "How much does it cost?",
     answer:
-      "The first class is ₹199. Regular classes are ₹499 per 50-minute class.",
+      `The first class is ${publicPrice.introductory} for eligible families. Regular classes are ${publicPrice.regular}. Each class runs for ${publicPrice.minutes} minutes.`,
   },
   {
     question: "How does tutor pairing work?",
@@ -36,7 +36,7 @@ const faqs = [
   {
     question: "What happens after I sign up?",
     answer:
-      "After signing up, you’ll enter your Tutorama dashboard. From there, we’ll help you set up your child’s details and start the tuition booking journey.",
+      "After signing in with Google, new parents set up their child’s profile before booking. Returning parents go to their Tutorama home.",
   },
   {
     question: "What if the tutor fit is not right?",
@@ -50,31 +50,12 @@ const faqs = [
 ];
 
 export function LandingFaqSection() {
-  return (
-    <section id="faq" className="scroll-mt-24 bg-[#FDF8F0] py-14 sm:py-20">
-      <div className="mx-auto grid w-full max-w-4xl gap-8 px-4 sm:px-6">
-        <LandingSectionHeading
-          align="center"
-          body="For anything else, contact Tutorama by phone, WhatsApp, or email."
-          title="FAQ"
-        />
-        <div className="grid gap-3">
-          {faqs.map((faq) => (
-            <TrackedDetails
-              className="rounded-lg border border-[#1B2A4A]/10 bg-white p-5 shadow-sm open:border-[#7ECBD9]"
-              key={faq.question}
-              question={faq.question}
-            >
-              <summary className="cursor-pointer font-heading text-base font-bold text-[#1B2A4A] marker:text-[#7ECBD9]">
-                {faq.question}
-              </summary>
-              <p className="mt-3 text-sm leading-6 text-[#667085]">
-                {faq.answer}
-              </p>
-            </TrackedDetails>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+  return <section id="faq" className="ed-section"><div className="ed-wrap ed-columns">
+    <header><p className="ed-index">06 / Questions</p><h2>What parents ask.</h2></header>
+    <div className="ed-faq">
+      {faqs.map(({question, answer}) => <TrackedDetails key={question} question={question}>
+        <summary>{question}<span aria-hidden="true" /></summary><p>{answer}</p>
+      </TrackedDetails>)}
+    </div>
+  </div></section>;
 }

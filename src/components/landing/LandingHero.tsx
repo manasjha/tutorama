@@ -1,146 +1,75 @@
-import { TrackedLink } from "@/components/analytics/TrackedLink";
+import { SectionViewTracker } from "@/components/analytics/SectionViewTracker";
+import { Icon } from "@/components/design-v2/primitives";
+import type { objectives } from "@/features/booking/model";
+import { grades } from "@/features/learning/options";
 import { analyticsEvents } from "@/lib/analytics/events";
+import { launchAreaLabel, launchServiceArea } from "@/lib/constants/serviceArea";
+import { supportedSubjects } from "@/lib/constants/subjects";
+import { BookingEntry, LoginEntry } from "./editorial-cta";
+import { publicPrice } from "./public-content";
 
-const serviceBadges = [
-  "Live in HSR, Bengaluru",
-  "Classes 6-10",
-  "First class ₹199",
-  "₹499 per 50-minute class",
-];
+const needLabels = {
+  learn_from_scratch: "learn the basics",
+  concept_clarity: "build understanding",
+  problem_solving: "practise problems",
+  exam_preparation: "prepare for an exam",
+  clear_doubts: "clear doubts",
+  revision: "revise a topic",
+} satisfies Record<keyof typeof objectives, string>;
 
-type LandingHeroProps = {
-  loginHref: string;
-};
-
-export function LandingHero({ loginHref }: LandingHeroProps) {
-  return (
-    <section className="relative overflow-hidden bg-[#FDF8F0]">
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-24 border-y border-[#1B2A4A]/5 bg-[repeating-linear-gradient(0deg,rgba(27,42,74,0.04)_0px,rgba(27,42,74,0.04)_1px,transparent_1px,transparent_16px)]"
-      />
-      <div className="relative mx-auto grid w-full max-w-6xl gap-8 px-4 pb-14 pt-8 sm:px-6 sm:pb-20 sm:pt-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
-        <div className="grid gap-6">
-          <div className="flex flex-wrap gap-2">
-            {serviceBadges.map((badge) => (
-              <span
-                className="rounded-full border border-[#1B2A4A]/10 bg-white px-3 py-1 text-xs font-semibold text-[#1B2A4A] shadow-sm"
-                key={badge}
-              >
-                {badge}
-              </span>
-            ))}
-          </div>
-          <div className="grid gap-4">
-            <h1 className="max-w-3xl font-heading text-4xl font-bold leading-tight text-[#1B2A4A] sm:text-5xl lg:text-6xl">
-              Offline home tutoring in HSR, managed end-to-end for your child.
-            </h1>
-            <p className="max-w-2xl text-base leading-7 text-[#526070] sm:text-lg sm:leading-8">
-              Tutorama helps parents find the right tutor fit for Classes 6-10
-              across Maths, Science, SST, and Debate & Communication Skills —
-              with tutor pairing, class continuity, and support managed by us.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <TrackedLink
-              className="inline-flex min-h-12 items-center justify-center rounded-lg bg-[#1B2A4A] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#26385F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B2A4A]"
-              eventName={analyticsEvents.landingPrimaryCtaClicked}
-              href={loginHref}
-              properties={{
-                cta_location: "hero",
-                cta_text: "Sign Up & Book Tuitions",
-              }}
-            >
-              Sign Up & Book Tuitions
-            </TrackedLink>
-            <TrackedLink
-              className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[#1B2A4A] bg-white px-5 py-3 text-sm font-semibold text-[#1B2A4A] transition hover:bg-[#1B2A4A]/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B2A4A]"
-              eventName={analyticsEvents.landingLoginClicked}
-              href={loginHref}
-              properties={{
-                cta_location: "hero",
-                cta_text: "Log In",
-              }}
-            >
-              Log In
-            </TrackedLink>
-          </div>
-        </div>
-        <StudyDeskVisual />
-      </div>
-    </section>
-  );
+function Blank({ name, label, children, value }: { name: string; label: string; children: React.ReactNode; value: string }) {
+  return <span className="ed-blank"><select aria-label={label} name={name} defaultValue={value}>{children}</select></span>;
 }
 
-function StudyDeskVisual() {
-  return (
-    <div className="relative mx-auto w-full max-w-lg lg:justify-self-end">
-      <div
-        aria-hidden="true"
-        className="relative aspect-[4/3] overflow-hidden rounded-lg bg-[#1B2A4A] p-6 shadow-[0_18px_50px_rgba(27,42,74,0.22)]"
-      >
-        <div className="absolute left-10 top-8 h-3 w-20 rounded-full bg-[#7ECBD9]" />
-        <div className="absolute left-32 top-8 h-3 w-16 rounded-full bg-[#F5D76E]" />
-        <div className="absolute left-56 top-8 h-3 w-14 rounded-full bg-[#7BC67E]" />
-
-        <div className="absolute bottom-10 left-1/2 top-16 w-[72%] -translate-x-1/2 rounded-lg border border-[#1B2A4A]/10 bg-[#FFFDF7] shadow-[0_16px_22px_rgba(0,0,0,0.2)]">
-          <div className="absolute bottom-4 left-1/2 top-4 w-px bg-[#E7DEC9]" />
-          <div className="absolute inset-x-8 top-8 grid gap-3">
-            {Array.from({ length: 9 }).map((_, index) => (
-              <span
-                className="h-px rounded-full bg-[#D9D1BF]"
-                key={`left-line-${index}`}
-              />
-            ))}
-          </div>
-          <div className="absolute inset-x-8 top-8 grid translate-x-[53%] gap-3">
-            {Array.from({ length: 9 }).map((_, index) => (
-              <span
-                className="h-px w-[42%] rounded-full bg-[#D9D1BF]"
-                key={`right-line-${index}`}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="absolute left-7 top-14 w-36 -rotate-6 rounded-lg border border-[#1B2A4A]/10 bg-white p-4 shadow-lg">
-          <div className="mb-3 h-2 w-16 rounded-full bg-[#7ECBD9]" />
-          <p className="font-heading text-lg font-bold text-[#1B2A4A]">
-            Class Plan
+export function LandingHero() {
+  return <section className="ed-hero" aria-labelledby="landing-title">
+    <div className="ed-wrap ed-hero-grid">
+      <div className="ed-hero-copy">
+        <p className="ed-index ed-location"><Icon name="pin" /> Home tutoring in {launchAreaLabel} · Classes {grades[0]}–{grades.at(-1)}</p>
+        <h1 id="landing-title">A tutor for the chapter <em>that won’t click.</em></h1>
+        <p className="ed-hero-lede">In-person lessons at home, with tutor matching and support managed by Tutorama.</p>
+        <fieldset className="ed-exercise">
+          <legend className="ed-index">01 / Fill in the blanks</legend>
+          <p className="ed-sentence">
+            <span>I need help with</span>{" "}
+            <Blank name="subject" label="Subject" value={supportedSubjects[0]}>
+              {supportedSubjects.map(subject => <option key={subject}>{subject}</option>)}
+            </Blank>{" "}
+            <span>in</span>{" "}
+            <Blank name="grade" label="Class" value="8">
+              {grades.map(grade => <option key={grade} value={grade}>Class {grade}</option>)}
+            </Blank>{" "}
+            <span>to</span>{" "}
+            <Blank name="need" label="Learning need" value="clear_doubts">
+              {Object.entries(needLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </Blank>{" "}
+            <span>at home in</span>{" "}
+            <Blank name="area" label="Service area" value={launchServiceArea}><option>{launchServiceArea}</option></Blank>.
           </p>
-          <div className="mt-3 grid gap-2">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <span
-                className="flex items-center gap-2"
-                key={`plan-line-${index}`}
-              >
-                <span className="h-2.5 w-2.5 rounded-full bg-[#7ECBD9]" />
-                <span className="h-px flex-1 bg-[#D9D1BF]" />
-              </span>
-            ))}
+        </fieldset>
+        <p className="ed-price-note"><strong>{publicPrice.introductory}</strong> eligible first class <span aria-hidden="true">·</span> <strong>{publicPrice.regular}</strong> regular <span aria-hidden="true">·</span> {publicPrice.minutes} min</p>
+        <div className="ed-hero-actions"><BookingEntry placement="hero" /><LoginEntry placement="hero" /></div>
+        <p className="ed-small ed-entry-hint">Continue with Google. Worksheet choices are optional and stay on this page.</p>
+      </div>
+      <figure className="ed-workbook">
+        <SectionViewTracker eventName={analyticsEvents.landingLearningArtifactsViewed} properties={{ section_name: "learning_artifacts" }} />
+        <div className="ed-paper-stack">
+          <div className="ed-sheet">
+            <header className="ed-index"><span>WORKED EXAMPLE</span><span>CLASS 8 / MATHS</span></header>
+            <div className="ed-sheet-body">
+              <p className="ed-index ed-blue">Linear equations</p>
+              <p className="ed-sheet-question">Find the value of <i>x</i>.</p>
+              <div className="ed-equation">
+                <span>3<i>x</i> + 4 = 19</span>
+                <span>3<i>x</i> = 15 <small>subtract 4</small></span>
+                <span><i>x</i> = <b>5</b> <small>divide by 3</small></span>
+              </div>
+            </div>
+            <p className="ed-proof"><Icon name="check" /> Check: 3 × 5 + 4 = 19</p>
           </div>
         </div>
-
-        <div className="absolute bottom-14 right-12 h-48 w-4 rounded-full bg-[#F5D76E] shadow-lg">
-          <div className="h-5 rounded-t-full bg-[#F5C4A1]" />
-          <div className="absolute bottom-0 h-5 w-full rounded-b-full bg-[#2B2D35]" />
-        </div>
-
-        <Sparkle className="right-24 top-20" />
-        <Sparkle className="bottom-20 left-16 scale-75" />
-      </div>
+        <figcaption className="ed-index">Fig. 01 / Work through the reason for each step.</figcaption>
+      </figure>
     </div>
-  );
-}
-
-function Sparkle({ className }: { className: string }) {
-  return (
-    <span
-      className={`absolute h-9 w-9 text-white ${className}`}
-      aria-hidden="true"
-    >
-      <span className="absolute left-1/2 top-0 h-full w-1 -translate-x-1/2 rounded-full bg-current" />
-      <span className="absolute left-0 top-1/2 h-1 w-full -translate-y-1/2 rounded-full bg-current" />
-    </span>
-  );
+  </section>;
 }
