@@ -100,3 +100,8 @@
 }
 .parent-app button[aria-pressed="true"]:hover { background: var(--v2-pen-soft); color: var(--v2-pen); }
 .parent-app .parent-details > :last-child { margin-bottom: .5rem; }
+.parent-brand > a > span { font-family: var(--font-poppins), sans-serif; color: var(--v2-ink); }
+.parent-app progress { appearance: none; color: var(--v2-pen); background: var(--v2-rule); border: 0; }
+.parent-app progress::-webkit-progress-bar { background: var(--v2-rule); }
+.parent-app progress::-webkit-progress-value { background: var(--v2-pen); }
+.parent-app progress::-moz-progress-bar { background: var(--v2-pen); }
