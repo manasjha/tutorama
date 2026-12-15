@@ -30,6 +30,7 @@ export function Badge({
         toneClasses[tone],
         className,
       )}
+      data-tone={tone}
       {...props}
     >
       {children}

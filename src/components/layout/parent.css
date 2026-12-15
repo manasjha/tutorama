@@ -51,6 +51,7 @@
 .parent-app .ui-button[data-variant="primary"]:hover, .parent-app .parent-primary:hover { background: var(--v2-pen); }
 .parent-app .ui-button:disabled { opacity: 1; color: var(--v2-muted); background: var(--v2-soft); border: 1px solid var(--v2-boundary); }
 .parent-app .ui-badge { border-radius: var(--v2-radius-mark); line-height: 1.25; }
+.parent-app .ui-badge[data-tone="success"] { background: var(--v2-surface); border-color: currentColor; }
 .parent-app :where(input:not([type="checkbox"],[type="radio"],[type="hidden"]), select, textarea) {
   max-width: 100%; border-color: var(--v2-boundary); border-radius: var(--v2-radius-control);
   font-size: var(--v2-body);
