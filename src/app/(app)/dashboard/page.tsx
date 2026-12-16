@@ -58,7 +58,7 @@ async function HomeClasses({ classesPromise, bookingPromise, session }: {
       <p className="parent-meta parent-section-label">Next home class</p>
       <h2 className="parent-entry-title">{formatClassTime(upcoming.scheduled_start_at, upcoming.scheduled_end_at)}</h2>
       <p><strong>{upcoming.subject_snapshot}</strong>{upcoming.topic_text && <> · {upcoming.topic_text}</>}</p>
-      <div className="flex flex-wrap items-center gap-2 text-sm"><StatusBadge status={upcoming.status} />{upcoming.tutor_id ? <Suspense fallback="Tutor assigned"><HomeTutor userId={user.id} classId={upcoming.id} /></Suspense>
+      <div className="flex flex-wrap items-center gap-2 text-sm"><StatusBadge status={upcoming.status} />{upcoming.tutor_id ? <Suspense fallback={<span>Tutor assigned</span>}><HomeTutor userId={user.id} classId={upcoming.id} /></Suspense>
         : "Tutor assignment pending"}</div>
       <NavigationLink href={`/classes/${upcoming.id}`} className={`${primaryLink} w-fit`}>View class details</NavigationLink>
     </section>}
@@ -95,7 +95,7 @@ async function HomeClasses({ classesPromise, bookingPromise, session }: {
 
 async function HomeTutor({ userId, classId }: { userId: string; classId: string }) {
   const intent = await fulfilledClassIntent(userId, classId).catch(() => null);
-  return intent?.snapshot.tutor.name ? `Tutor: ${intent.snapshot.tutor.name}` : "Tutor assigned";
+  return <span>{intent?.snapshot.tutor.name ? `Tutor: ${intent.snapshot.tutor.name}` : "Tutor assigned"}</span>;
 }
 
 async function FirstClassOffer({ pricingPromise }: { pricingPromise: ReturnType<typeof getClassPricing> | null }) {
