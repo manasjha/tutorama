@@ -183,7 +183,7 @@ try {
     await alternate.getByRole("button", { name: "Continue to location" }).click();
     await alternate.waitForURL("**/classes/schedule/address");
     await alternate.close();
-    await page.goto(`${app}/classes/schedule?edit=1`);
+    await page.goto(`${app}/classes/schedule`);
     console.log("PASS missing Storage key: private read fails securely, upload can retry, and booking can finish");
   } else {
     await page.getByRole("button", { name: "Continue", exact: true }).click();
