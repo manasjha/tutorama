@@ -12,6 +12,7 @@ export async function scheduleBooking(draftId: string, operation: SchedulingOper
 
   const { data, error } = await supabase.rpc("booking_schedule", { draft_id: draftId, operation, payload });
   if (data && "error" in data) return {
+    requiresLearningReview: true,
     error: "Review your learning requirements before continuing. Your draft may have expired or the curriculum or estimate may have changed.",
   };
   if (error || !data) {

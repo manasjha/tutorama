@@ -209,6 +209,7 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
     initial.hold ? dayKey.format(new Date(initial.hold.start)) : "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [requiresLearningReview, setRequiresLearningReview] = useState(false);
   const feedback = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
@@ -240,6 +241,7 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
     busy.current = true;
     setPending(true);
     setError("");
+    setRequiresLearningReview(false);
     const signature = JSON.stringify([operation, payload]);
     if (operation !== "state" && receipt.current?.signature !== signature) {
       receipt.current = { signature, id: crypto.randomUUID() };
@@ -248,6 +250,7 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
       const request = operation === "state" ? payload : { ...payload, requestId: receipt.current?.id };
       const result = await scheduleBooking(draftId, operation, request);
       if (!result.state) {
+        setRequiresLearningReview(!!result.requiresLearningReview);
         setError(result.error ?? "Try again in a moment.");
         return;
       }
@@ -349,7 +352,9 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
       exit={appRoutes.dashboard} dirty={editorDirty} pending={pending || moving}>
       {error && <div className="grid justify-items-start gap-2">
         <p ref={feedback} tabIndex={-1} role="alert" className="border-l-2 border-error pl-3 text-sm text-error">{error}</p>
-        <Action look="text" disabled={pending} onClick={reload}>Check latest booking state</Action>
+        {requiresLearningReview
+          ? <NavigationLink href={`${appRoutes.scheduleClass}?edit=review`} className="parent-link">Review learning requirements</NavigationLink>
+          : <Action look="text" disabled={pending} onClick={reload}>Check latest booking state</Action>}
       </div>}
       {state.notice && <p role="status" className="border-l-2 border-trust-blue pl-3 text-sm">{notices[state.notice]}</p>}
       <p role="status" className="sr-only">{pending ? "Updating booking…" : moving ? "Opening review…" : ""}</p>

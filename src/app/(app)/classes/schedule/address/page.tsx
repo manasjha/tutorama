@@ -20,6 +20,6 @@ export default async function BookingAddressPage({ searchParams }: { searchParam
     checkoutAvailable={!!gatewayConfig()} defaultEmail={profile?.email ?? ""} defaultPhone={profile?.phone ?? ""} />
     : <Task stage={1} stages={bookingStages} title="Your address and time" exit={appRoutes.dashboard}>
       <ErrorState title="Address and timing unavailable" message={result.error ?? "Try again in a moment."} />
-      <NavigationLink href={appRoutes.bookingAddress} className="parent-link w-fit">Return to booking</NavigationLink>
+      <NavigationLink href={`${appRoutes.scheduleClass}?edit=review`} className="parent-link w-fit">Review learning requirements</NavigationLink>
     </Task>;
 }

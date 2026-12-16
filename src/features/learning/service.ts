@@ -19,7 +19,8 @@ export async function loadSubjectCatalogue(supabase: Client) {
 }
 
 export async function loadLearningProfile(supabase: Client, accountId: string) {
-  const { data: student, error } = await supabase.from("student_profiles")
+  const [profile, catalogue] = await Promise.all([
+    supabase.from("student_profiles")
     .select(`
       id, student_name, grade, board, learning_goals, learning_context, onboarding_status, first_class_offer_status,
       preferences:student_subject_preferences(subject, current_expertise, desired_challenge)
@@ -28,10 +29,12 @@ export async function loadLearningProfile(supabase: Client, accountId: string) {
     .eq("preferences.is_preferred", true)
     .order("created_at", { referencedTable: "preferences" })
     .order("subject", { referencedTable: "preferences" })
-    .maybeSingle();
+      .maybeSingle(),
+    loadSubjectCatalogue(supabase),
+  ]);
+  const { data: student, error } = profile;
   if (error) throw new Error("Could not load the learning profile");
 
-  const catalogue = await loadSubjectCatalogue(supabase);
   const input: LearningInput = {
     student_name: student?.student_name ?? "",
     grade: student?.grade.replace(/^Class /, "") ?? "",

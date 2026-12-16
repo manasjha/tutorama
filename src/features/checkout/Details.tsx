@@ -22,7 +22,7 @@ export function ClassPlan({ snapshot }: { snapshot: Snapshot }) {
 
 export function BookingAppointment({ snapshot, editable }: { snapshot: Snapshot; editable: boolean }) {
   const { addressSnapshot: address, tutor } = snapshot;
-  return <section className="parent-entry grid gap-2">
+  return <section className="parent-entry v2-booking-appointment grid gap-2">
       <p className="parent-meta parent-section-label">{snapshot.subject} home class · 50 minutes</p>
       <h2 className="parent-entry-title">{formatClassTime(snapshot.start, snapshot.end)}</h2>
       <p>{snapshot.studentName} · Class {snapshot.grade} · Tutor: {tutor.name}</p>

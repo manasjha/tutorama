@@ -138,7 +138,7 @@
 }
 .v2-task .v2-actionbar-actions { width: 100%; justify-content: space-between; }
 .v2-task .v2-actionbar-actions > :last-child { margin-inline-start: auto; }
-.v2-task .v2-task-back { flex-direction: row-reverse; }
+.v2-task .v2-task-back > span { flex-direction: row-reverse; }
 .v2-task .v2-choice[data-appearance="row"] { padding-inline: .5rem; }
 .v2-task input:not([type=checkbox],[type=radio]), .v2-task select, .v2-task textarea { font-size: 1rem; }
 .v2-task-action-content { min-height: min(22rem, 45svh); }
@@ -197,3 +197,7 @@
 .v2-review-record { display: grid; gap: 0; background: var(--v2-surface); border: 1px solid var(--v2-rule); }
 .v2-review-record > section { min-width: 0; padding: 1rem; }
 .v2-review-record > section + section { border-top: 1px solid var(--v2-rule); }
+
+.v2-task .v2-booking-appointment .parent-entry-title { font-size: clamp(1.55rem, 4vw, 2.35rem); }
+.v2-task .v2-receipt :is(.v2-document-head, .v2-document-body) { padding: .85rem 1rem; }
+.v2-task .v2-receipt-lines > div { padding-block: .5rem; }

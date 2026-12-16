@@ -138,7 +138,7 @@ export function CheckoutButton({ draft, hold, offer, expires, serverNow, enabled
     {enabled && <Script src="https://checkout.razorpay.com/v1/checkout.js" onReady={() => setReady(true)}
       onError={() => setError("Checkout could not load. Refresh the page to try again.")} />}
     <p role="status" className="text-sm">{error || (current?.refunded ? "Your payment was refunded." :
-      (current && messages[current.state]) || (!seconds ? messages.expired : !enabled ? "Checkout is currently unavailable." : !ready ? "Loading secure checkout…" : ""))}</p>
+      (current && messages[current.state]) || (!seconds ? messages.expired : enabled && !ready ? "Loading secure checkout…" : ""))}</p>
     {seconds > 0 && <p role="timer" aria-live="off" className="text-sm">Slot reserved for {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</p>}
     {current && <Button variant="secondary" disabled={busy} onClick={() => {
       if (active.current) return;
