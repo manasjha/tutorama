@@ -1,6 +1,9 @@
-import { ContentSkeleton } from "@/components/ui/ContentSkeleton";
-import { PageShell } from "@/components/layout/PageShell";
+import { Task, bookingStages } from "@/components/design-v2/task";
+import { Skeleton } from "@/components/design-v2/primitives";
+import { appRoutes } from "@/lib/constants/routes";
 
 export default function LoadingBooking() {
-  return <PageShell title="What would you like to learn?"><ContentSkeleton label="Loading booking requirements…" /></PageShell>;
+  return <Task stage={0} stages={bookingStages} title="Your class booking" exit={appRoutes.dashboard} loading>
+    <Skeleton label="Loading your booking…" />
+  </Task>;
 }

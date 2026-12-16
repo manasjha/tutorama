@@ -45,10 +45,11 @@ function WorksheetChoices({ label, value, values, onChange, invalid }: {
   </fieldset>;
 }
 
-export function LearningFields({ step, input, change, subjectSelected, subjects, error }: {
+export function LearningFields({ step, input, change, subjectSelected, subjects, error, focused }: {
   step: Step; input: LearningInput; change: (value: LearningInput) => void;
   subjects: string[];
   error?: string;
+  focused?: { subject?: string };
   subjectSelected?: (subject: string) => void;
 }) {
   function errorFor(match: boolean) {
@@ -72,12 +73,12 @@ export function LearningFields({ step, input, change, subjectSelected, subjects,
   if (step === 2) {
     return (
       <fieldset className="grid gap-3">
-        <legend className={legendClass}>Preferred subjects</legend>
-        {[...subjects, debate].map((subject, index) => {
+        <legend className={focused ? "sr-only" : legendClass}>{focused?.subject ? "Learning preferences" : "Preferred subjects"}</legend>
+        {(focused?.subject ? [focused.subject] : [...subjects, debate]).map((subject, index) => {
           const selected = input.subjects.find((item) => item.subject === subject);
           return (
             <div className="min-w-0" key={subject}>
-              <label className={choiceClass}>
+              {!focused?.subject && <label className={choiceClass}>
                 <input type="checkbox" className="size-4 shrink-0 accent-trust-blue" checked={!!selected} {...errorFor(!input.subjects.length && index === 0)}
                   onChange={(event) => {
                     if (event.target.checked) {
@@ -88,9 +89,9 @@ export function LearningFields({ step, input, change, subjectSelected, subjects,
                     }
                   }} />
                 <span>{subject}{subject === debate && <span className="block text-xs text-text-muted">Classes coming soon</span>}</span>
-              </label>
-              {selected && (
-                <fieldset className="mt-2 grid gap-3 rounded-xl border border-border-soft p-3 sm:grid-cols-2">
+              </label>}
+              {selected && (!focused || focused.subject) && (
+                <fieldset className={focused ? "grid gap-4" : "mt-2 grid gap-3 rounded-xl border border-border-soft p-3 sm:grid-cols-2"}>
                   <legend className="sr-only">{subject} learning preferences</legend>
                   <SelectField label="Current confidence" invalid={!!error && !Object.hasOwn(expertise, selected.current_expertise)} value={selected.current_expertise} options={expertise}
                     change={(value) => change({ ...input, subjects: input.subjects.map((item) =>
@@ -119,12 +120,15 @@ export function LearningFields({ step, input, change, subjectSelected, subjects,
           </label>
         ))}
       </fieldset>
+      <details open={!focused || !!input.learning_context || !!error?.includes("1,000") || undefined} className="parent-details">
+      <summary>Additional context (optional)</summary>
       <label className="grid gap-1.5 text-sm font-semibold">
         Anything else you would like us to understand? (optional)
         <textarea className={fieldClass} rows={3} aria-describedby={error?.includes("1,000") ? "context-hint learning-error" : "context-hint"} aria-invalid={error?.includes("1,000") || undefined} value={input.learning_context}
           onChange={(event) => change({ ...input, learning_context: event.target.value })} />
       </label>
       <p id="context-hint" className="text-sm text-text-muted">Up to 1,000 characters. Please leave out sensitive personal, medical or contact information.</p>
+      </details>
     </div>
   );
 }

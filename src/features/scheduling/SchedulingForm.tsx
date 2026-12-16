@@ -2,10 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { reviewUrl } from "@/features/checkout/model";
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { NavigationLink } from "@/components/layout/NavigationProgress";
+import { NavigationLink, useTaskNavigation } from "@/components/layout/NavigationProgress";
+import { Action, Choice, Document, TutorEvidence } from "@/components/design-v2/primitives";
+import { bookingStages, Task, TaskActions, useTaskStep } from "@/components/design-v2/task";
 import { fieldClass } from "@/features/learning/styles";
 import { channels, normalisePhone } from "@/features/support/options";
 import { appRoutes } from "@/lib/constants/routes";
@@ -19,6 +21,7 @@ const dateTime = new Intl.DateTimeFormat("en-IN", {
 });
 const dayName = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" });
 const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+const schedulingStages = ["location", "time", "tutor"] as const;
 const heading = "font-heading text-xl font-semibold";
 const notices = {
   expired: "This slot is no longer reserved. Please choose an available time.",
@@ -30,8 +33,8 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="grid min-w-0 gap-1 text-sm font-medium">{label}{children}</label>;
 }
 
-function AddressEditor({ address, pending, onSave, onCancel }: {
-  address: Address | null; pending: boolean; onSave: (payload: Record<string, Json>) => void; onCancel: () => void;
+function AddressEditor({ address, pending, onSave, onCancel, onChange }: {
+  address: Address | null; pending: boolean; onSave: (payload: Record<string, Json>) => void; onCancel: () => void; onChange: () => void;
 }) {
   const [location, setLocation] = useState({
     pincode: address?.pincode ?? "560102",
@@ -50,7 +53,7 @@ function AddressEditor({ address, pending, onSave, onCancel }: {
   }
 
   return (
-    <form className="grid gap-3 border-t border-border-soft pt-3" onSubmit={submit}>
+    <form id="booking-address" className="grid gap-3 border-t border-border-soft pt-3" onSubmit={submit} onChange={onChange}>
       <h3 className="font-semibold">{address ? "Edit address" : "Add an address"}</h3>
       <fieldset className="grid min-w-0 gap-3" disabled={pending}>
         <Field label="Pincode"><input className={fieldClass} name="pincode" defaultValue={address?.pincode ?? "560102"}
@@ -65,9 +68,7 @@ function AddressEditor({ address, pending, onSave, onCancel }: {
           onChange={(event) => setLocation({ ...location, city: event.target.value })} required maxLength={80} /></Field>
         <Field label="State"><input className={fieldClass} name="state" value={location.state}
           onChange={(event) => setLocation({ ...location, state: event.target.value })} required maxLength={80} /></Field>
-        <div className="flex flex-wrap gap-2">
-          <Button type="submit">Save address</Button><Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
-        </div>
+        <Action look="text" className="w-fit" onClick={onCancel}>Cancel address edit</Action>
       </fieldset>
     </form>
   );
@@ -126,14 +127,15 @@ function AssistanceForm({ reason, hold, pending, email, phone, onSend, onCancel 
   );
 }
 
-function Reservation({ hold, serverNow, pending, onExpire, onExpand, onContinue, onRelease, onAlternative }: {
+function Reservation({ hold, serverNow, pending, onExpire, onExpand, onContinue, onRelease, onAlternative, onBack }: {
   hold: Hold; serverNow: string; pending: boolean;
-  onExpire: () => void; onExpand: () => void; onContinue: () => void; onRelease: () => void; onAlternative: () => void;
+  onExpire: () => void; onExpand: () => void; onContinue: () => void; onRelease: () => void; onAlternative: () => void; onBack: () => void;
 }) {
   const startingSeconds = Math.max(0, Math.ceil((Date.parse(hold.expiresAt) - Date.parse(serverNow)) / 1000));
   const [seconds, setSeconds] = useState(startingSeconds);
   const expired = useRef(false);
   const { tutor } = hold;
+  const expire = useEffectEvent(() => onExpire());
 
   useEffect(() => {
     const start = performance.now();
@@ -142,26 +144,18 @@ function Reservation({ hold, serverNow, pending, onExpire, onExpand, onContinue,
       setSeconds(remaining);
       if (!remaining && !expired.current) {
         expired.current = true;
-        onExpire();
+        expire();
       }
     }, 250);
     return () => window.clearInterval(interval);
-  }, [startingSeconds, onExpire]);
+  }, [startingSeconds]);
 
   return (
-    <Card className="parent-entry grid min-w-0 gap-3">
-      <p className="parent-meta parent-section-label">Tutor recommendation</p>
-      <h2 className={heading}>Meet your recommended tutor</h2>
-      <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-trust-blue/10 font-bold text-trust-blue" aria-hidden="true">
-          {tutor.name.split(" ").map((name) => name.charAt(0)).slice(0, 2).join("")}
-        </span>
-        <div className="min-w-0 break-words">
-          <h3 className="font-semibold">{tutor.name}</h3>
-          <p className="text-sm text-text-muted">{[tutor.qualification, tutor.institution].filter(Boolean).join(", ")}</p>
-          <p className="text-sm text-text-muted">{tutor.languages.join(" / ")}</p>
-        </div>
-      </div>
+    <div className="grid gap-5">
+      <Document title={tutor.name} label="Managed recommendation">
+      <div className="grid min-w-0 gap-3">
+      <TutorEvidence name={tutor.name} detail={[tutor.qualification, tutor.institution].filter(Boolean).join(", ")} />
+      {tutor.languages.length > 0 && <p className="text-sm text-text-muted">{tutor.languages.join(" / ")}</p>}
       <p className="text-sm">{dateTime.format(new Date(hold.start))} to {time.format(new Date(hold.end))} IST</p>
       <p role="timer" aria-live="off" className="font-semibold">Time remaining {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</p>
       <p role="status" className="text-sm">
@@ -180,22 +174,37 @@ function Reservation({ hold, serverNow, pending, onExpire, onExpand, onContinue,
         </ul>
       </details>
       <div className="flex flex-wrap gap-2">
-        <Button disabled={pending || seconds === 0} onClick={onContinue}>Continue to review</Button>
         <Button variant="secondary" disabled={pending || seconds === 0} onClick={onAlternative}>Request another tutor</Button>
         <Button variant="ghost" disabled={pending || seconds === 0} onClick={onRelease}>Release slot</Button>
       </div>
-    </Card>
+      </div>
+      </Document>
+      <TaskActions back={onBack} disabled={pending}>
+        <Action icon="arrow" disabled={seconds === 0} isLoading={pending} loadingText="Updating…" onClick={onContinue}>Review booking</Action>
+      </TaskActions>
+    </div>
   );
 }
 
-export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, checkoutAvailable }: {
-  draftId: string; initial: SchedulingState; defaultEmail: string; defaultPhone: string; checkoutAvailable: boolean;
+export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, checkoutAvailable, requested }: {
+  draftId: string; initial: SchedulingState; defaultEmail: string; defaultPhone: string; checkoutAvailable: boolean; requested?: string;
 }) {
   const [state, setState] = useState(initial);
   const [editor, setEditor] = useState<Address | null | undefined>(undefined);
   const [assistance, setAssistance] = useState<AssistanceReason | null>(null);
   const [responseBy, setResponseBy] = useState<string | null>(null);
   const router = useRouter();
+  const navigate = useTaskNavigation();
+  const [moving, setMoving] = useState(false);
+  const [editorDirty, setEditorDirty] = useState(false);
+  const [addressChoice, setAddressChoice] = useState(initial.addressId);
+  const [timeChoice, setTimeChoice] = useState<string | null>(initial.hold?.start ?? null);
+  const [initialStage] = useState<(typeof schedulingStages)[number]>(() => requested === "location" || !initial.covered ? "location"
+    : initial.hold && requested !== "time" ? "tutor" : "time");
+  const [current, move] = useTaskStep(initialStage, schedulingStages, next =>
+    next === "location" || (state.covered && (next === "time" || !!state.hold)));
+  const stage = current === "tutor" && !state.hold ? state.covered ? "time" : "location"
+    : current === "time" && !state.covered ? "location" : current;
   const [selectedDay, setSelectedDay] = useState(() =>
     initial.hold ? dayKey.format(new Date(initial.hold.start)) : "");
   const [pending, setPending] = useState(false);
@@ -220,9 +229,10 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
   }, [draftId]);
 
   useEffect(() => { view("address_step_viewed"); }, [view]);
-  useEffect(() => { if (state.covered) view("scheduling_viewed"); }, [state.covered, view]);
+  useEffect(() => { if (stage === "time") view("scheduling_viewed"); }, [stage, view]);
 
   const run = useCallback(async function update(operation: SchedulingOperation, payload: Record<string, Json> = {}) {
+    if (moving) return null;
     if (busy.current) {
       if (operation === "state") refreshDue.current = true;
       return;
@@ -243,16 +253,31 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
       }
       if (operation !== "state") receipt.current = null;
       setState(result.state);
-      if (operation === "save_address") setEditor(undefined);
+      if (operation === "save_address") {
+        setEditor(undefined);
+        setEditorDirty(false);
+      }
       if (operation === "save_address" || operation === "select_address") {
         setAssistance(null);
         setSelectedDay("");
+        setTimeChoice(result.state.hold?.start ?? null);
+        setAddressChoice(result.state.addressId);
+      }
+      if (operation === "reserve" && !result.state.hold) setTimeChoice(null);
+      if (operation === "release" || operation === "assist" || (operation === "state" && !result.state.hold && result.state.notice)) {
+        setTimeChoice(null);
       }
       if (operation === "assist" && result.state.responseBy) {
         setResponseBy(result.state.responseBy);
         setAssistance(null);
       }
-      if (operation === "handoff" && result.state.handoff) router.push(reviewUrl(draftId, result.state.handoff.id));
+      if (operation === "handoff" && result.state.handoff) {
+        setMoving(true);
+        const href = reviewUrl(draftId, result.state.handoff.id);
+        if (navigate) navigate(href);
+        else router.push(href);
+      }
+      return result.state;
     } catch {
       setError("We couldn’t confirm this update. Your entries are still here. Try again.");
     } finally {
@@ -263,7 +288,7 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
         void update("state");
       }
     }
-  }, [draftId, router]);
+  }, [draftId, moving, navigate, router]);
 
   const reload = useCallback(() => { void run("state"); }, [run]);
   const days = Array.from({ length: 7 }, (_, index) => {
@@ -276,69 +301,137 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
     available ? dayKey.format(new Date(available.start)) : days[0].key;
   const slots = state.slots.filter((slot) => dayKey.format(new Date(slot.start)) === day);
   const hold = state.hold;
+  const selectedSlot = state.slots.find(slot => slot.start === timeChoice && (slot.available || hold?.start === slot.start));
+  const [allDates, setAllDates] = useState(false);
+  const firstDate = Math.max(0, Math.min(days.findIndex(date => date.key === day) - 1, days.length - 4));
+  const dates = allDates ? days : days.slice(firstDate, firstDate + 4);
 
+  function cancelAddress() {
+    if (editorDirty && !window.confirm("Discard the address changes you haven’t saved?")) return;
+    setEditor(undefined);
+    setEditorDirty(false);
+  }
+
+  function back() {
+    setError("");
+    setAssistance(null);
+    if (editor !== undefined) return cancelAddress();
+    if (stage === "tutor") return move("time", true);
+    if (stage === "time") return move("location", true);
+    const href = `${appRoutes.scheduleClass}?edit=review`;
+    if (navigate) navigate(href);
+    else router.push(href);
+  }
+
+  async function saveAddress(payload: Record<string, Json>) {
+    const result = await run("save_address", payload);
+    if (result?.covered && (payload.id === null || payload.id === result.addressId)) move("time");
+  }
+
+  async function confirmAddress() {
+    if (!addressChoice) return;
+    const result = addressChoice === state.addressId ? state : await run("select_address", { id: addressChoice });
+    if (result?.covered) move("time");
+  }
+
+  async function confirmTime() {
+    if (!selectedSlot) return;
+    if (hold?.start === selectedSlot.start) return move("tutor");
+    const result = await run("reserve", { start: selectedSlot.start, addressId: state.addressId, revision: state.revision });
+    if (result?.hold?.start === selectedSlot.start) move("tutor");
+  }
+
+  const title = stage === "location" ? "Where should the class take place?"
+    : stage === "time" ? "When works for you?" : "Meet your recommended tutor";
   return (
-    <div className="grid w-full min-w-0 max-w-3xl gap-4" aria-busy={pending}>
-      {error && <p ref={feedback} tabIndex={-1} role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {state.notice && <p role="status" className="rounded-lg bg-trust-blue/5 p-3 text-sm">{notices[state.notice]}</p>}
-      {pending && <p role="status" className="text-sm text-text-muted">Updating booking…</p>}
+    <Task stage={schedulingStages.indexOf(stage) + 1} stages={bookingStages} title={title}
+      description={stage === "time" ? "50-minute home class · Indian Standard Time" : undefined}
+      exit={appRoutes.dashboard} dirty={editorDirty} pending={pending || moving}>
+      {error && <div className="grid justify-items-start gap-2">
+        <p ref={feedback} tabIndex={-1} role="alert" className="border-l-2 border-error pl-3 text-sm text-error">{error}</p>
+        <Action look="text" disabled={pending} onClick={reload}>Check latest booking state</Action>
+      </div>}
+      {state.notice && <p role="status" className="border-l-2 border-trust-blue pl-3 text-sm">{notices[state.notice]}</p>}
+      <p role="status" className="sr-only">{pending ? "Updating booking…" : moving ? "Opening review…" : ""}</p>
       {responseBy && <Card><p ref={error ? undefined : feedback} tabIndex={-1} role="status">We’ll get back to you within 24 hours, by {dateTime.format(new Date(responseBy))} IST.</p>
-        <NavigationLink href={`${appRoutes.help}#contact`} className="mt-2 inline-flex min-h-11 items-center font-semibold text-trust-blue underline">Contact Tutorama</NavigationLink>
+        <NavigationLink href={`${appRoutes.help}#contact`} className="parent-link">Contact Tutorama</NavigationLink>
       </Card>}
       {!checkoutAvailable && <p className="border-l-2 border-warning pl-3 text-sm">
         Online checkout is currently unavailable. <NavigationLink className="parent-link" href={`${appRoutes.help}#contact`}>Get booking help</NavigationLink>
       </p>}
-      <Card className="grid min-w-0 gap-3">
-        <h2 className={heading}>Class address</h2>
-        {state.addresses.map((address) => (
-          <div key={address.id} className="grid min-w-0 gap-1 border-b border-border-soft pb-3">
-            <p className="break-words font-semibold">{address.label} · {address.pincode}</p>
-            <p className="break-words text-sm text-text-muted">
-              {[address.line1, address.line2, address.landmark, address.city, address.state].filter(Boolean).join(", ")}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" disabled={pending} aria-pressed={state.addressId === address.id}
-                aria-label={`Select ${address.label}`} onClick={() => void run("select_address", { id: address.id })}>
-                {state.addressId === address.id ? "Selected" : "Select address"}
-              </Button>
-              <Button variant="ghost" disabled={pending} aria-label={`Edit ${address.label}`} onClick={() => setEditor(address)}>Edit</Button>
-            </div>
+      {stage === "location" && <>
+        <div className="v2-task-action-content grid content-start gap-4">
+          {hold && <p className="text-sm text-text-muted">Changing the class address releases your reserved time and tutor recommendation. You can keep this address and continue.</p>}
+          {!!state.addresses.length && <ul className="v2-ruled" aria-label="Saved class addresses">
+            {state.addresses.map(address => <li key={address.id} className="flex min-w-0 items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <Choice label={`${address.label} · ${address.pincode}`} appearance="row" mode="radio" name="booking-address-choice"
+                  disabled={pending || editor !== undefined} checked={addressChoice === address.id} onChange={() => setAddressChoice(address.id)}
+                  detail={[address.line1, address.line2, address.landmark, address.city, address.state].filter(Boolean).join(", ")} />
+              </div>
+              <Action look="text" disabled={pending || editor !== undefined} aria-label={`Edit ${address.label}`} onClick={() => setEditor(address)}>Edit</Action>
+            </li>)}
+          </ul>}
+          {editor !== undefined
+            ? <AddressEditor key={editor?.id ?? "new"} address={editor} pending={pending} onChange={() => setEditorDirty(true)}
+                onSave={payload => void saveAddress(payload)} onCancel={cancelAddress} />
+            : <Action className="justify-self-start" look="secondary" disabled={pending} onClick={() => setEditor(null)}>Add address</Action>}
+          {state.addressId && !state.covered && <div className="grid justify-items-start gap-2">
+            <p>We do not currently serve this pincode.</p>
+            <Action look="text" disabled={pending} onClick={() => setAssistance("unsupported_area")}>Request tutoring in your area</Action>
+          </div>}
+        </div>
+        {assistance === "unsupported_area" && <AssistanceForm reason={assistance} hold={null} pending={pending}
+          email={defaultEmail} phone={defaultPhone} onSend={payload => void run("assist", { ...payload, addressId: state.addressId, revision: state.revision })}
+          onCancel={() => setAssistance(null)} />}
+        <TaskActions back={back} disabled={pending}>
+          {editor !== undefined
+            ? <Action type="submit" form="booking-address" icon="arrow" isLoading={pending} loadingText="Checking address…">Save address</Action>
+            : <Action icon="arrow" disabled={!addressChoice || (state.addressId === addressChoice && !state.covered)}
+                isLoading={pending} loadingText="Checking address…" onClick={() => void confirmAddress()}>Use this address</Action>}
+        </TaskActions>
+      </>}
+      {stage === "time" && <>
+        <div className="v2-task-action-content grid content-start gap-4" aria-busy={pending}>
+          {hold && <p className="text-sm text-text-muted">Choosing a different time replaces your current reservation and may change the recommended tutor.</p>}
+          <div role="group" aria-label="Class date" className="v2-timetable-dates">
+            {dates.map(item => <Action key={item.key} look="secondary" aria-pressed={item.key === day} disabled={pending}
+              onClick={() => setSelectedDay(item.key)}>{item.label}</Action>)}
           </div>
-        ))}
-        {editor !== undefined
-          ? <AddressEditor key={editor?.id ?? "new"} address={editor} pending={pending}
-              onSave={(payload) => void run("save_address", payload)} onCancel={() => setEditor(undefined)} />
-          : <Button className="justify-self-start" variant="secondary" disabled={pending} onClick={() => setEditor(null)}>Add address</Button>}
-      </Card>
-      {state.addressId && !state.covered && <Card className="grid gap-3">
-        <p>We do not currently serve this pincode. Request tutoring in your area.</p>
-        <Button className="justify-self-start" disabled={pending} onClick={() => setAssistance("unsupported_area")}>Request tutoring in your area</Button>
-      </Card>}
-      {hold && <Reservation key={`${hold.id}:${state.serverNow}`} hold={hold} serverNow={state.serverNow} pending={pending}
-        onExpire={reload} onExpand={() => view("tutor_profile_expanded")}
-        onRelease={() => void run("release", { holdId: hold.id })} onAlternative={() => setAssistance("alternative_tutor")}
-        onContinue={() => void run("handoff", { holdId: hold.id })} />}
-      {assistance && (assistance !== "alternative_tutor" || hold) &&
-        <AssistanceForm key={assistance} reason={assistance} hold={hold} pending={pending}
-          email={defaultEmail} phone={defaultPhone} onSend={(payload) => void run("assist", { ...payload, addressId: state.addressId, revision: state.revision })} onCancel={() => setAssistance(null)} />}
-      {state.covered && <Card className="grid min-w-0 gap-3">
-        <h2 className={heading}>Choose a date and time</h2>
-        <p className="text-sm text-text-muted">Next 7 days · 50-minute class · Indian Standard Time</p>
-        <div role="group" aria-label="Class date" className="flex min-w-0 flex-wrap gap-2">
-          {days.map((item) => <Button key={item.key} className="parent-choice px-2.5" variant={item.key === day ? "primary" : "secondary"}
-            aria-pressed={item.key === day} disabled={pending} onClick={() => setSelectedDay(item.key)}>{item.label}</Button>)}
+          {dates.length < days.length && <Action className="w-fit" look="text" onClick={() => setAllDates(true)}>See all seven dates</Action>}
+          <p className="v2-meta" aria-live="polite">{days.find(item => item.key === day)?.label} · Start times in IST</p>
+          {slots.length > 0 && <fieldset className="v2-timetable-slots">
+            <legend className="sr-only">Class time</legend>
+            {slots.map(slot => <Choice key={slot.start} appearance="tile" mode="radio" name="booking-time"
+              label={time.format(new Date(slot.start))} detail={hold?.start === slot.start ? "Reserved" : slot.available ? undefined : "Unavailable"}
+              checked={timeChoice === slot.start} disabled={pending || (!slot.available && hold?.start !== slot.start)}
+              onChange={() => setTimeChoice(slot.start)} />)}
+          </fieldset>}
+          {!slots.some(slot => slot.available || hold?.start === slot.start) && <p role="status">No tutor is available on this date.</p>}
+          {selectedSlot && <p role="status" className="text-sm font-semibold text-trust-blue">
+            {hold?.start === selectedSlot.start ? "Reserved" : "Selected"} · {dateTime.format(new Date(selectedSlot.start))} IST
+          </p>}
+          <div className="flex flex-wrap gap-2">
+            <Action look="text" disabled={pending} onClick={() => setAssistance("no_slots")}>Get help finding a time</Action>
+            <Action look="text" disabled={pending} onClick={reload}>Refresh availability</Action>
+          </div>
         </div>
-        <p className="parent-meta" aria-live="polite">{days.find(item => item.key === day)?.label} · Start times in IST</p>
-        {slots.length > 0 && <div role="group" aria-label="Class time" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {slots.map((slot) => <Button key={slot.start} variant={hold?.start === slot.start ? "primary" : "secondary"} disabled={pending || !slot.available}
-            aria-pressed={hold?.start === slot.start} onClick={() => void run("reserve", { start: slot.start, addressId: state.addressId, revision: state.revision })}>{time.format(new Date(slot.start))}</Button>)}
-        </div>}
-        {!slots.some((slot) => slot.available) && <p role="status">No tutor is available for these timings right now.</p>}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" disabled={pending} onClick={() => setAssistance("no_slots")}>Get help finding a time</Button>
-          <Button variant="ghost" disabled={pending} onClick={reload}>Refresh availability</Button>
-        </div>
-      </Card>}
-    </div>
+        {assistance === "no_slots" && <AssistanceForm reason={assistance} hold={hold} pending={pending}
+          email={defaultEmail} phone={defaultPhone} onSend={payload => void run("assist", { ...payload, addressId: state.addressId, revision: state.revision })}
+          onCancel={() => setAssistance(null)} />}
+        <TaskActions back={back} disabled={pending}>
+          <Action icon="arrow" disabled={!selectedSlot} isLoading={pending} loadingText="Checking availability…" onClick={() => void confirmTime()}>Select this time</Action>
+        </TaskActions>
+      </>}
+      {stage === "tutor" && hold && <>
+        {assistance === "alternative_tutor" && <AssistanceForm reason={assistance} hold={hold} pending={pending}
+          email={defaultEmail} phone={defaultPhone} onSend={payload => void run("assist", { ...payload, addressId: state.addressId, revision: state.revision })}
+          onCancel={() => setAssistance(null)} />}
+        <Reservation key={hold.id} hold={hold} serverNow={state.serverNow} pending={pending || moving}
+          onExpire={reload} onExpand={() => view("tutor_profile_expanded")} onBack={back}
+          onRelease={() => void run("release", { holdId: hold.id })} onAlternative={() => setAssistance("alternative_tutor")}
+          onContinue={() => void run("handoff", { holdId: hold.id })} />
+      </>}
+    </Task>
   );
 }

@@ -27,18 +27,26 @@ export function LearningNavigation() {
   </nav>;
 }
 
+export function ParentMasthead({ children }: { children: ReactNode }) {
+  return isTaskPath(usePathname()) ? null : children;
+}
+
+function isTaskPath(path: string) {
+  return path === appRoutes.onboarding || path.startsWith(appRoutes.scheduleClass) || path.startsWith("/classes/review/");
+}
+
 export function ParentWorkspace({ children, complete, navigation }: {
   children: ReactNode; complete: boolean; navigation: ReactNode;
 }) {
   const path = usePathname();
-  const flow = path.startsWith(appRoutes.scheduleClass) || path.startsWith("/classes/review/");
+  const flow = isTaskPath(path);
   const tabs = complete && !flow;
-  const back = flow ? { href: appRoutes.dashboard, label: "Home" }
+  const back = flow ? null
     : path.startsWith("/classes/") ? { href: appRoutes.classes, label: "Classes" }
     : path.startsWith("/tuitions/") ? { href: appRoutes.tuitions, label: "Tuitions" }
     : path === appRoutes.progress ? { href: appRoutes.dashboard, label: "Home" }
     : null;
-  return <div className="parent-width parent-workspace" data-tabs={tabs} data-setup={!complete}>
+  return <div className="parent-width parent-workspace" data-tabs={tabs} data-setup={!complete} data-task={flow}>
     {tabs && navigation}
     <main id="main" tabIndex={-1} className="parent-main">
       {back && <NavigationLink href={back.href} className="parent-link parent-back">

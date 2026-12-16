@@ -76,21 +76,26 @@ try {
   await context.addCookies([...owner.cookies.values()].map(({ name, value }) => ({ name, value, url: app })));
   const page = await context.newPage();
   await page.goto(`${app}/classes/schedule`);
-  await page.getByRole("heading", { name: "What would you like to learn?" }).waitFor();
+  await page.getByRole("heading", { name: "What would you like help with?" }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
   await page.getByRole("button", { name: "See all subjects" }).click();
   await page.getByRole("radio", { name: "Mathematics" }).check();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("searchbox").fill("Lines and Angles");
   await page.getByRole("checkbox", { name: /Lines and Angles/ }).check();
-  await page.getByRole("heading", { name: "Recommended: 3 classes of 50 minutes each." }).waitFor();
   await page.getByText("Draft saved", { exact: true }).waitFor();
-  await page.getByLabel("Learning objective").selectOption("concept_clarity");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("radio", { name: "Strengthen conceptual understanding" }).check();
   await page.getByText("Adjust confidence, challenge or add a note", { exact: true }).click();
   await page.getByLabel("Help us serve you better").fill("Focus on worked examples");
   await page.getByText("Draft saved", { exact: true }).waitFor();
   await page.reload();
+  await page.getByRole("heading", { name: "Here’s the learning plan." }).waitFor();
+  await page.getByRole("heading", { name: "Recommended: 3 classes of 50 minutes each." }).waitFor();
+  await page.getByRole("button", { name: "Edit goal" }).click();
+  await page.getByText("Adjust confidence, challenge or add a note", { exact: true }).click();
   assert.equal(await page.getByLabel("Help us serve you better").inputValue(), "Focus on worked examples");
-  assert.equal(await page.getByLabel("Learning objective").inputValue(), "concept_clarity");
+  assert.ok(await page.getByRole("radio", { name: "Strengthen conceptual understanding" }).isChecked());
 
   const draft = await checked(client.from("booking_drafts").select("*").single());
   assert.deepEqual(await checked(other.client.from("booking_drafts").select("id")), []);
@@ -114,8 +119,6 @@ try {
   } })).error?.message, "booking_conflict");
   console.log("PASS mobile booking, persisted context, minimum/rounding/long topic, invalid selections and stale writes");
 
-  await page.getByRole("searchbox").fill("Lines and Angles");
-  await page.getByRole("button", { name: "Remove Lines and Angles" }).waitFor();
   await page.getByText("Learning materials (optional)", { exact: true }).click();
   const picker = page.locator('input[type="file"]');
   await picker.setInputFiles(fake);
@@ -170,27 +173,26 @@ try {
 
   if (appWithoutStorage) {
     const alternate = await context.newPage();
-    await alternate.goto(`${appWithoutStorage}/classes/schedule?edit=1`);
-    await alternate.getByRole("searchbox").fill("Lines and Angles");
-    await alternate.getByRole("button", { name: "Remove Lines and Angles" }).waitFor();
+    await alternate.goto(`${appWithoutStorage}/classes/schedule?edit=goal`);
     await alternate.getByText("Learning materials (optional)", { exact: true }).click();
     await alternate.locator('input[type="file"]').setInputFiles(material);
     await alternate.getByRole("button", { name: "Upload file" }).click();
     await alternate.getByText(/Learning materials are temporarily unavailable/).waitFor();
     assert.equal(await alternate.getByRole("button", { name: "Upload file" }).isEnabled(), true);
-    await alternate.getByRole("button", { name: "Continue to Address & Timing" }).click();
+    await alternate.getByRole("button", { name: "Continue", exact: true }).click();
+    await alternate.getByRole("button", { name: "Continue to location" }).click();
     await alternate.waitForURL("**/classes/schedule/address");
     await alternate.close();
     await page.goto(`${app}/classes/schedule?edit=1`);
     console.log("PASS missing Storage key: private read fails securely, upload can retry, and booking can finish");
   } else {
-    await page.getByRole("button", { name: "Continue to Address & Timing" }).click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue to location" }).click();
     await page.waitForURL("**/classes/schedule/address");
   }
-  // The edit URL deliberately offers an explicit resume after a completed save.
-  await page.goto(`${app}/classes/schedule?edit=1`);
-  await page.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
-  await page.getByRole("link", { name: "Back to Home" }).click();
+  // Exiting the address stage retains the completed learning draft.
+  await page.getByRole("heading", { name: "Where should the class take place?" }).waitFor();
+  await page.getByRole("button", { name: "Exit", exact: true }).click();
   await page.getByRole("link", { name: "Continue booking" }).waitFor();
   const menu = page.getByText("Account menu", { exact: true }).locator("..");
   await menu.click();
@@ -221,13 +223,13 @@ try {
   await page.getByLabel("State", { exact: true }).fill("Delhi");
   await page.getByRole("button", { name: "Save address" }).press("Enter");
   await page.getByText(/We do not currently serve this pincode/).waitFor();
-  assert.equal(await page.getByRole("heading", { name: "Choose a date and time" }).count(), 0);
+  assert.equal(await page.getByRole("heading", { name: "When works for you?" }).count(), 0);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await page.reload();
-  await page.getByRole("button", { name: "Select Grandparents" }).waitFor();
-  assert.equal(await page.getByRole("button", { name: "Select Grandparents" }).getAttribute("aria-pressed"), "true");
-  await page.getByRole("link", { name: "Back to learning requirements" }).click();
-  await page.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
+  await page.getByRole("radio", { name: /Grandparents/ }).waitFor();
+  assert.ok(await page.getByRole("radio", { name: /Grandparents/ }).isChecked());
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("heading", { name: "Here’s the learning plan." }).waitFor();
   console.log("PASS authenticated address resume, unsupported pincode, keyboard activation and 320px layout");
 
   if (configPsql) {
@@ -271,8 +273,11 @@ try {
       if (attempts[1].hold) await schedule(other.client, second.id, "release", { holdId: attempts[1].hold.id });
 
       await page.goto(`${app}/classes/schedule`);
-      await page.getByRole("heading", { name: "Choose a date and time" }).waitFor();
-      if (!attempts[0].hold) await page.getByRole("group", { name: "Class time" }).getByRole("button").first().press("Enter");
+      if (!attempts[0].hold) {
+        await page.getByRole("heading", { name: "When works for you?" }).waitFor();
+        await page.getByRole("group", { name: "Class time" }).locator('input:not([disabled])').first().press("Space");
+        await page.getByRole("button", { name: "Select this time" }).press("Enter");
+      }
       await page.getByRole("heading", { name: "Meet your recommended tutor" }).waitFor();
       await page.getByText("View tutor profile").press("Enter");
       await page.getByText(/Available for the timing you selected/).waitFor();
@@ -281,16 +286,19 @@ try {
       await page.reload();
       await page.getByRole("heading", { name: "Meet your recommended tutor" }).waitFor();
       assert.equal((await schedule(client, draft.id, "state")).hold.expiresAt, held.hold.expiresAt);
-      await page.getByRole("button", { name: "Continue to review" }).click();
+      await page.getByRole("button", { name: "Review booking" }).click();
       await page.getByRole("heading", { name: "Review your class" }).waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-      await page.getByRole("link", { name: "Edit address or time" }).click();
+      await page.getByText("Checkout is currently unavailable.", { exact: true }).waitFor();
+      assert.equal(await page.getByRole("button", { name: /^Pay / }).count(), 0);
+      await page.getByRole("link", { name: "Back", exact: true }).click();
       await page.getByRole("button", { name: "Request another tutor" }).click();
       await page.getByRole("button", { name: "Send request" }).click();
       await page.getByText(/We’ll get back to you within 24 hours/).waitFor();
       assert.equal((await schedule(client, draft.id, "state")).hold, null);
-      await page.getByRole("link", { name: "Back to learning requirements" }).click();
-      await page.getByRole("heading", { name: "Learning requirements saved" }).waitFor();
+      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await page.getByRole("button", { name: "Back", exact: true }).click();
+      await page.getByRole("heading", { name: "Here’s the learning plan." }).waitFor();
       console.log("PASS concurrent reservations, accessible tutor review, unchanged expiry on refresh and alternative assistance");
     } finally {
       sql(`delete from public.tutor_slot_holds where tutor_id = '${tutor}';
@@ -313,13 +321,13 @@ try {
       await page.reload();
       await page.getByText(/The estimate has been updated/).waitFor();
       await page.getByRole("heading", { name: "Recommended: 4 classes of 50 minutes each." }).waitFor();
-      assert.ok(await page.getByRole("checkbox", { name: /Lines and Angles/ }).isChecked());
+      assert.ok(await page.getByText("Lines and Angles", { exact: true }).isVisible());
       assert.deepEqual(await active(), before);
       activate(versions[1], 2);
-      await page.getByRole("button", { name: "Continue to Address & Timing" }).click();
+      await page.getByRole("button", { name: "Continue to location" }).click();
       await page.getByRole("heading", { name: "Recommended: 2 classes of 50 minutes each." }).waitFor();
       assert.deepEqual(await active(), before);
-      await page.getByRole("button", { name: "Continue to Address & Timing" }).click();
+      await page.getByRole("button", { name: "Continue to location" }).click();
       await page.waitForURL("**/classes/schedule/address");
       assert.deepEqual(await active(), { config_version: versions[1], revision: before.revision + 1, total_minutes: 80 });
       console.log("PASS estimate activation updates the recommendation, retains selected topics, and requires fresh confirmation");

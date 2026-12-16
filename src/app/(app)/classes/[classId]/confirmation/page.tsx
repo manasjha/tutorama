@@ -24,7 +24,7 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
   return <PageShell title="Booking confirmed">
     <BookingAppointment snapshot={intent.snapshot} editable={false} />
     <div className="flex flex-wrap gap-4">
-      <NavigationLink className={primaryLink} href={`/classes/${classId}`}>View Class Details</NavigationLink>
+      <NavigationLink className={primaryLink} href={`/classes/${classId}`}>View class</NavigationLink>
       <NavigationLink className="parent-link" href="/dashboard">Go to Home</NavigationLink>
     </div>
     <BookingDetails snapshot={intent.snapshot} editable={false} />

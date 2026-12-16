@@ -5,9 +5,9 @@ import { PageShell } from "@/components/layout/PageShell";
 import { ContentSkeleton } from "@/components/ui/ContentSkeleton";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { requireCompletedOnboarding } from "@/features/auth/route-gates";
-import { loadActiveBooking, loadEstimateConfig } from "@/features/booking/service";
+import { loadActiveBooking } from "@/features/booking/service";
 import { PaymentRecovery } from "@/features/checkout/Recovery";
-import { parentIntents, requestTime } from "@/features/checkout/service";
+import { fulfilledClassIntent, parentIntents, requestTime } from "@/features/checkout/service";
 import { ClassRecords } from "@/features/classes/ClassRecords";
 import { getClassesForParent } from "@/features/classes/class-service";
 import { debate } from "@/features/learning/options";
@@ -19,10 +19,32 @@ import { formatClassTime } from "@/lib/utils/class-time";
 
 export default async function DashboardPage() {
   const { student, input, supabase, user } = await requireCompletedOnboarding();
-  const [classes, intents, booking] = await Promise.all([
-    getClassesForParent(user.id, supabase), parentIntents(user.id),
-    student ? loadActiveBooking(supabase, student.id) : null,
-  ]);
+  const classes = getClassesForParent(user.id, supabase);
+  const booking = student ? loadActiveBooking(supabase, student.id) : Promise.resolve(null);
+  const intents = parentIntents(user.id);
+
+  return <PageShell title={`Hello, ${input.student_name}’s family.`} description={`Class ${input.grade} · ${input.board}`}>
+    <LearningView event="dashboard_viewed" />
+    <Suspense fallback={<ContentSkeleton label="Checking your payment status…" />}>
+      <HomePaymentRecovery intents={intents} />
+    </Suspense>
+    <Suspense fallback={<ContentSkeleton label="Loading your classes and booking…" />}>
+      <HomeClasses classesPromise={classes} bookingPromise={booking} session={{ student, input, user, supabase }} />
+    </Suspense>
+  </PageShell>;
+}
+
+async function HomePaymentRecovery({ intents }: { intents: ReturnType<typeof parentIntents> }) {
+  return <PaymentRecovery intents={await intents} />;
+}
+
+async function HomeClasses({ classesPromise, bookingPromise, session }: {
+  classesPromise: ReturnType<typeof getClassesForParent>;
+  bookingPromise: ReturnType<typeof loadActiveBooking>;
+  session: Pick<Awaited<ReturnType<typeof requireCompletedOnboarding>>, "student" | "input" | "user" | "supabase">;
+}) {
+  const { student, input, user, supabase } = session;
+  const [classes, booking] = await Promise.all([classesPromise, bookingPromise]);
   const upcoming = classes.find(lesson => ["class_scheduled", "class_rescheduled"].includes(lesson.status) &&
     lesson.scheduled_start_at && Date.parse(lesson.scheduled_start_at) > requestTime());
   const matching = classes.filter(lesson => lesson.status === "tutor_assignment_pending");
@@ -31,19 +53,15 @@ export default async function DashboardPage() {
     !classes.some(lesson => lesson.payment_status === "completed" || lesson.payment_status === "refunded");
   const firstVisit = !upcoming && previous.length === 0 && !matching.length && eligible;
   const pricingPromise = firstVisit ? getClassPricing(supabase) : null;
-  const config = booking ? await loadEstimateConfig(supabase).catch(() => null) : null;
-  const resumeAtTime = booking && config?.version === booking.draft.config_version && booking.draft.current_step === "address_timing";
-
-  return <PageShell title={`${input.student_name}’s Tutorama`} description={`Class ${input.grade} · ${input.board}`}>
-    <LearningView event="dashboard_viewed" />
+  return <>
     {upcoming && <section className="parent-entry grid gap-2">
       <p className="parent-meta parent-section-label">Next home class</p>
       <h2 className="parent-entry-title">{formatClassTime(upcoming.scheduled_start_at, upcoming.scheduled_end_at)}</h2>
       <p><strong>{upcoming.subject_snapshot}</strong>{upcoming.topic_text && <> · {upcoming.topic_text}</>}</p>
-      <div className="flex flex-wrap items-center gap-2 text-sm"><StatusBadge status={upcoming.status} />{upcoming.tutor_id ? "Tutor assigned" : "Tutor assignment pending"}</div>
+      <div className="flex flex-wrap items-center gap-2 text-sm"><StatusBadge status={upcoming.status} />{upcoming.tutor_id ? <Suspense fallback="Tutor assigned"><HomeTutor userId={user.id} classId={upcoming.id} /></Suspense>
+        : "Tutor assignment pending"}</div>
       <NavigationLink href={`/classes/${upcoming.id}`} className={`${primaryLink} w-fit`}>View class details</NavigationLink>
     </section>}
-    <PaymentRecovery intents={intents} />
     {!!matching.length && <section className="grid gap-2">
       <h2 className="font-heading font-semibold">Tutor matching</h2>
       <p className="text-sm text-text-muted">Tutorama is handling the assignment. Open the class to see its current status.</p>
@@ -55,7 +73,6 @@ export default async function DashboardPage() {
         <p className="parent-meta parent-section-label">Saved booking</p>
         <h2 className="parent-entry-title">Pick up where you left off.</h2>
         <p>{booking.draft.subject}{booking.snapshots.length > 0 && <> · {booking.snapshots.map(topic => topic.topic_name).join(" · ")}</>}</p>
-        <p className="text-sm text-text-muted">Next step: {resumeAtTime ? "address and timing" : "learning requirements"}</p>
         <NavigationLink href={appRoutes.scheduleClass} className={upcoming ? "parent-link w-fit" : `${primaryLink} w-fit`}>Continue booking</NavigationLink>
       </section> : firstVisit ? <Suspense fallback={<ContentSkeleton label="Loading first-class pricing…" />}>
         <FirstClassOffer pricingPromise={pricingPromise} />
@@ -73,7 +90,12 @@ export default async function DashboardPage() {
       </div>
       <ClassRecords lessons={previous} />
     </section>}
-  </PageShell>;
+  </>;
+}
+
+async function HomeTutor({ userId, classId }: { userId: string; classId: string }) {
+  const intent = await fulfilledClassIntent(userId, classId).catch(() => null);
+  return intent?.snapshot.tutor.name ? `Tutor: ${intent.snapshot.tutor.name}` : "Tutor assigned";
 }
 
 async function FirstClassOffer({ pricingPromise }: { pricingPromise: ReturnType<typeof getClassPricing> | null }) {

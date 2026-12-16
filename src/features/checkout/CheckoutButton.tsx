@@ -4,6 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { Action } from "@/components/design-v2/primitives";
+import { TaskActions } from "@/components/design-v2/task";
+import { NavigationLink, useTaskNavigation } from "@/components/layout/NavigationProgress";
+import { appRoutes } from "@/lib/constants/routes";
+import { primaryLink } from "@/features/learning/styles";
 import { checkCheckout, startCheckout } from "./actions";
 import { inr } from "./model";
 
@@ -21,11 +26,12 @@ const messages: Record<string, string> = {
   refund_required: "Your class could not be confirmed. Tutorama will help arrange a refund.",
 };
 
-export function CheckoutButton({ draft, hold, offer, expires, serverNow, enabled, initial }: {
+export function CheckoutButton({ draft, hold, offer, expires, serverNow, enabled, editable, initial }: {
   draft: string; hold: string; offer: { version: string; amount: number; revision: number };
-  expires: string; serverNow: string; enabled: boolean; initial?: { id: string; state: string; refunded: boolean };
+  expires: string; serverNow: string; enabled: boolean; editable: boolean; initial?: { id: string; state: string; refunded: boolean };
 }) {
   const router = useRouter();
+  const navigate = useTaskNavigation();
   const [current, setCurrent] = useState(initial);
   const [deadline, setDeadline] = useState(expires);
   const [seconds, setSeconds] = useState(Math.max(0, Math.ceil((Date.parse(expires) - Date.parse(serverNow)) / 1000)));
@@ -45,7 +51,11 @@ export function CheckoutButton({ draft, hold, offer, expires, serverNow, enabled
   function consume(next: { id: string; state: string; classId: string | null; expiry: string; refunded: boolean }) {
     setCurrent(next);
     setDeadline(next.expiry);
-    if (next.classId) router.replace(`/classes/${next.classId}/confirmation`);
+    if (next.classId) {
+      const href = `/classes/${next.classId}/confirmation`;
+      if (navigate) navigate(href, true);
+      else router.replace(href);
+    }
   }
 
   async function check(id: string, callback?: Callback) {
@@ -124,21 +134,24 @@ export function CheckoutButton({ draft, hold, offer, expires, serverNow, enabled
   }
 
   const canPay = !current || ["checkout_ready", "failed"].includes(current.state);
-  return <div className="grid gap-3">
+  return <>
     {enabled && <Script src="https://checkout.razorpay.com/v1/checkout.js" onReady={() => setReady(true)}
       onError={() => setError("Checkout could not load. Refresh the page to try again.")} />}
-    <p className="flex flex-wrap items-baseline justify-between gap-2 text-sm">Total payable <strong className="text-2xl tabular-nums">{inr(offer.amount)}</strong></p>
     <p role="status" className="text-sm">{error || (current?.refunded ? "Your payment was refunded." :
-      (current && messages[current.state]) || (!seconds ? messages.expired : !enabled ? "Checkout is currently unavailable." : ""))}</p>
+      (current && messages[current.state]) || (!seconds ? messages.expired : !enabled ? "Checkout is currently unavailable." : !ready ? "Loading secure checkout…" : ""))}</p>
     {seconds > 0 && <p role="timer" aria-live="off" className="text-sm">Slot reserved for {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</p>}
-    {enabled && canPay && seconds > 0 && <Button disabled={!ready || busy} onClick={() => void pay()}>
-      Pay {inr(offer.amount)} &amp; Confirm Class
-    </Button>}
     {current && <Button variant="secondary" disabled={busy} onClick={() => {
       if (active.current) return;
       active.current = true;
       void check(current.id);
     }}>Check payment status</Button>}
     {current && <p className="break-all text-xs">Booking reference {current.id}</p>}
-  </div>;
+    <TaskActions backHref={editable && seconds > 0 && !busy ? `${appRoutes.bookingAddress}?step=tutor` : undefined}>
+      {enabled && canPay && seconds > 0
+        ? <Action icon="arrow" disabled={!ready} isLoading={busy} loadingText="Opening checkout…" onClick={() => void pay()}>Pay {inr(offer.amount)}</Action>
+        : !seconds && canPay
+          ? <NavigationLink className={primaryLink} href={`${appRoutes.bookingAddress}?step=time`}>Choose another time</NavigationLink>
+          : <NavigationLink className="parent-link" href={`${appRoutes.help}#contact`}>Get checkout help</NavigationLink>}
+    </TaskActions>
+  </>;
 }
