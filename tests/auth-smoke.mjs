@@ -75,7 +75,7 @@ try {
   for (let i = 0; i < 2; i++) {
     const onboarding = await request("/onboarding", cookies);
     assert.equal(onboarding.status, 200);
-    assert.match(await onboarding.text(), /set up your Tutorama experience/);
+    assert.match(await onboarding.text(), /Who are we setting up/);
   }
 
   // Age the stored session so the app refreshes it against local Auth.

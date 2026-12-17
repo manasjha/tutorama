@@ -1,16 +1,21 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 
+import { Action } from "@/components/design-v2/primitives";
+import { Task, TaskActions, useTaskStep } from "@/components/design-v2/task";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { appRoutes } from "@/lib/constants/routes";
+import { appRoutes, publicRoutes } from "@/lib/constants/routes";
 import { adaptPreferences, curriculumSubjects, type SubjectCatalogue } from "./catalogue";
 import { saveLearningInput } from "./actions";
 import { recordLearningEvent } from "./record-event";
 import { LearningFields, LearningSummary, stepTitles } from "./LearningFields";
 import { validateStep, type LearningInput, type Step } from "./options";
 import { LearningView } from "./Tracking";
+
+const stages = ["Student", "Subjects", "Goals"] as const;
+type Panel = Step | `subject:${number}`;
 
 export function LearningForm({ initial, resumeStep, resumed, catalogue, correction, editing = false, editSection, onCancel, onSaved }: {
   initial: LearningInput; resumeStep: Step; resumed?: boolean; editing?: boolean;
@@ -19,24 +24,38 @@ export function LearningForm({ initial, resumeStep, resumed, catalogue, correcti
   onCancel?: () => void; onSaved?: (input: LearningInput) => void;
 }) {
   const [input, setInput] = useState(initial);
-  const [step, setStep] = useState(resumeStep);
+  const panels = useMemo<Panel[]>(() => [1, 2, ...input.subjects.map((_, index) => `subject:${index}` as const), 3], [input.subjects]);
+  const [panel, setPanel] = useTaskStep<Panel>(resumeStep, panels);
+  const step = typeof panel === "number" ? panel : 2;
+  const subjectIndex = typeof panel === "string" ? Number(panel.slice("subject:".length)) : -1;
+  const [savedInput, setSavedInput] = useState(initial);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [invalidStep, setInvalidStep] = useState<Step | null>(null);
   const errorNotice = useRef<HTMLParagraphElement>(null);
   const saving = useRef(false);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const completed = useRef(false);
 
-  function move(next: Step) {
-    setStep(next);
+  function move(next: Panel, replace = false) {
+    setPanel(next, replace);
     setError("");
     setInvalidStep(null);
-    requestAnimationFrame(() => heading.current?.focus());
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (saving.current) return;
+    if (!editing && step === 2 && input.subjects.length) {
+      if (subjectIndex === -1) {
+        move("subject:0");
+        return;
+      }
+      const preference = input.subjects[subjectIndex];
+      if (preference?.current_expertise && preference?.desired_challenge && subjectIndex < input.subjects.length - 1) {
+        move(`subject:${subjectIndex + 1}`);
+        return;
+      }
+    }
     saving.current = true;
     setPending(true);
     setError("");
@@ -46,6 +65,10 @@ export function LearningForm({ initial, resumeStep, resumed, catalogue, correcti
       const result = await saveLearningInput(editing ? "edit" : step, input);
       if (result.status === "error") {
         const invalid = (editing ? [1, 2, 3] as const : [step]).find(field => validateStep(input, field, available));
+        if (!editing && invalid === 2) {
+          const index = input.subjects.findIndex(preference => !preference.current_expertise || !preference.desired_challenge);
+          if (index !== subjectIndex) setPanel(index === -1 ? 2 : `subject:${index}`, true);
+        }
         setInvalidStep(invalid ?? null);
         setError(result.message);
         requestAnimationFrame(() => {
@@ -55,11 +78,15 @@ export function LearningForm({ initial, resumeStep, resumed, catalogue, correcti
         });
       } else if (result.status === "completed") {
         // A fresh request reads the committed profile and rebuilds the authenticated shell.
-        window.location.replace(`${appRoutes.dashboard}#first-class-offer`);
+        completed.current = true;
         navigating = true;
+        window.location.replace(`${appRoutes.dashboard}#first-class-offer`);
       } else if (editing) {
         onSaved?.(input);
       } else if (step < 3) {
+        setSavedInput(current => step === 1
+          ? { ...current, student_name: input.student_name, grade: input.grade, board: input.board }
+          : { ...current, subjects: input.subjects });
         move((step + 1) as Step);
       }
     } catch {
@@ -78,6 +105,8 @@ export function LearningForm({ initial, resumeStep, resumed, catalogue, correcti
 
   const available = curriculumSubjects(catalogue, input.board, input.grade);
   function changeInput(next: LearningInput) {
+    setError("");
+    setInvalidStep(null);
     const hasChangedCurriculum = next.board !== input.board || next.grade !== input.grade;
     setInput(hasChangedCurriculum ? {
       ...next,
@@ -90,43 +119,47 @@ export function LearningForm({ initial, resumeStep, resumed, catalogue, correcti
   const curriculumChanged = input.grade !== initial.grade || input.board !== initial.board;
   const fields = !editing ? [step] : editSection === "basics" && !curriculumChanged && invalidStep !== 2
     ? [1] as const : editSection === "preferences" && invalidStep !== 1 ? [2, 3] as const : [1, 2, 3] as const;
-  return (
-    <Card className="parent-entry--worksheet w-full max-w-2xl">
-      {!editing && (
-        <>
-          <LearningView event="onboarding_viewed" />
-          <LearningView event="onboarding_step_viewed" value={step} />
-          {resumed && <LearningView event="onboarding_resumed" value={resumeStep} />}
-          {correction && <p role="status" className="mb-3 text-sm">To choose curriculum topics, update the student’s school board and class. Your saved learning history is kept.</p>}
-          <p className="parent-meta parent-section-label">Step {step} of 3</p>
-          <progress className="mt-2 h-2 w-full accent-trust-blue" aria-label="Onboarding progress" value={step} max={3} />
-        </>
-      )}
-      <form className="mt-4 grid gap-4" onSubmit={submit} noValidate aria-busy={pending} aria-describedby={error ? "learning-error" : undefined}>
-        <fieldset disabled={pending} className="grid min-w-0 gap-6">
-          {fields.map((field) => (
-            <section className="grid min-w-0 gap-3" key={field}>
-              <h2 className="font-heading text-xl font-semibold" tabIndex={-1} ref={!editing ? heading : undefined}>{stepTitles[field - 1]}</h2>
-              {field === 2 && !editing && <p className="text-sm text-text-muted">Confidence can vary by subject. Choose what feels closest today.</p>}
-              <LearningFields step={field} input={input} change={changeInput} subjects={available} error={invalidStep === field ? error : undefined}
-                subjectSelected={editing ? undefined : (subject) => { void recordLearningEvent("onboarding_subject_selected", appRoutes.onboarding, subject); }} />
-            </section>
-          ))}
-          {!editing && step === 3 && <details className="parent-details">
-            <summary>Review the learning profile</summary>
-            <LearningSummary input={input} />
-          </details>}
-        </fieldset>
-        {error && <p ref={errorNotice} tabIndex={-1} className="text-sm font-semibold text-error" id="learning-error" role="alert">{error}</p>}
-        <div className="flex flex-wrap items-center gap-2">
-          {(editing || step > 1) && <Button className="order-2" disabled={pending} variant="ghost" type="button"
-            onClick={editing ? onCancel : () => move((step - 1) as Step)}>{editing ? "Cancel" : "Back"}</Button>}
-          <Button type="submit" isLoading={pending} loadingText={loadingText}>
-            {editing ? "Save changes" : step === 3 ? "Go to Home" : "Continue"}
-          </Button>
-        </div>
-      </form>
-      <p className="sr-only" role="status">{pending ? loadingText : ""}</p>
-    </Card>
+  const subject = step === 2 ? input.subjects[subjectIndex]?.subject : undefined;
+  const dirty = JSON.stringify(input) !== JSON.stringify(savedInput);
+  const questions = ["Who are we setting up?", "Which subjects need support?", "What would you like to work toward?"];
+  const form = (
+    <form className={editing ? "grid min-w-0 gap-4" : "v2-task-form"} onSubmit={submit} noValidate aria-busy={pending} aria-describedby={error ? "learning-error" : undefined}>
+      <fieldset disabled={pending} className={editing ? "grid min-w-0 gap-6" : "v2-task-action-content grid min-w-0 content-start gap-5"}>
+        {fields.map((field) => (
+          <section className="grid min-w-0 gap-3" key={field}>
+            {editing && <h2 className="font-heading text-xl font-semibold">{stepTitles[field - 1]}</h2>}
+            <LearningFields step={field} input={input} change={changeInput} subjects={available} error={invalidStep === field ? error : undefined}
+              focused={editing ? undefined : { subject }}
+              subjectSelected={editing ? undefined : (name) => { void recordLearningEvent("onboarding_subject_selected", appRoutes.onboarding, name); }} />
+          </section>
+        ))}
+        {!editing && step === 3 && <details className="parent-details">
+          <summary>Review the learning profile</summary>
+          <LearningSummary input={input} />
+        </details>}
+      </fieldset>
+      {error && <p ref={errorNotice} tabIndex={-1} className="text-sm font-semibold text-error" id="learning-error" role="alert">{error}</p>}
+      {editing ? <div className="flex flex-wrap gap-2">
+        <Button type="submit" isLoading={pending} loadingText={loadingText}>Save changes</Button>
+        <Button type="button" variant="ghost" disabled={pending} onClick={onCancel}>Cancel</Button>
+      </div> : <TaskActions disabled={pending} back={step > 1 ? () => {
+        if (subjectIndex >= 0) move(subjectIndex ? `subject:${subjectIndex - 1}` : 2, true);
+        else if (step === 3 && input.subjects.length) move(`subject:${input.subjects.length - 1}`, true);
+        else move((step - 1) as Step, true);
+      } : undefined}>
+        <Action type="submit" icon="arrow" isLoading={pending} loadingText={loadingText}>{step === 3 ? "Go to Home" : "Continue"}</Action>
+      </TaskActions>}
+      <p className="sr-only" role="status">{pending ? loadingText : step > 1 && !dirty ? "Progress saved" : ""}</p>
+    </form>
   );
+  if (editing) return <Card className="parent-entry--worksheet w-full max-w-2xl">{form}</Card>;
+  return <Task stage={step - 1} stages={stages} title={subject ? `What feels right for ${subject}?` : questions[step - 1]}
+    exit={publicRoutes.home} dirty={dirty} pending={pending} canUnload={() => completed.current}
+    description={subject ? "Choose the student’s current confidence and the challenge they would like." : undefined}>
+    <LearningView event="onboarding_viewed" />
+    <LearningView event="onboarding_step_viewed" value={step} />
+    {resumed && <LearningView event="onboarding_resumed" value={resumeStep} />}
+    {correction && <p role="status" className="text-sm">Update the student’s school board and class to choose curriculum topics. Your saved learning history is kept.</p>}
+    {form}
+  </Task>;
 }

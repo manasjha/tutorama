@@ -106,3 +106,5 @@
 .parent-app progress::-webkit-progress-bar { background: var(--v2-rule); }
 .parent-app progress::-webkit-progress-value { background: var(--v2-pen); }
 .parent-app progress::-moz-progress-bar { background: var(--v2-pen); }
+
+.parent-workspace[data-task="true"] { max-width: 46rem; padding-block: 1rem 0; }

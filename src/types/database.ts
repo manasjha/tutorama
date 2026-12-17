@@ -15,7 +15,13 @@ export type Database = {
   public: {
     Tables: {
       booking_drafts: ReadTable<BookingDraft>;
-      booking_draft_topics: ReadTable<TopicSnapshot>;
+      booking_draft_topics: ReadTable<TopicSnapshot, [{
+        foreignKeyName: "booking_draft_topics_draft_id_fkey";
+        columns: ["draft_id"];
+        isOneToOne: false;
+        referencedRelation: "booking_drafts";
+        referencedColumns: ["id"];
+      }]>;
       booking_attachments: ReadTable<Attachment>;
       profiles: {
         Row: {

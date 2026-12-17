@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils/cn";
 type LandingWordmarkProps = {
   className?: string;
   href?: string;
+  staticMark?: boolean;
   tone?: "navy" | "white";
 };
 
@@ -12,6 +13,7 @@ export function LandingWordmark({
   className,
   href = "/",
   tone = "navy",
+  staticMark = false,
 }: LandingWordmarkProps) {
   const wordmark = (
     <span
@@ -31,6 +33,8 @@ export function LandingWordmark({
       />
     </span>
   );
+
+  if (staticMark) return wordmark;
 
   return (
     <Link aria-label="Tutorama home" className="inline-flex" href={href}>

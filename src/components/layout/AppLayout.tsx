@@ -7,7 +7,7 @@ import { logout } from "@/features/auth/auth-actions";
 import { LearningLink } from "@/features/learning/Tracking";
 import { appRoutes } from "@/lib/constants/routes";
 import { AccountMenu } from "./AccountMenu";
-import { LearningNavigation, ParentWorkspace } from "./LearningNavigation";
+import { LearningNavigation, ParentMasthead, ParentWorkspace } from "./LearningNavigation";
 import "./parent.css";
 
 export function AppLayout({ children, studentName, complete }: {
@@ -15,7 +15,7 @@ export function AppLayout({ children, studentName, complete }: {
 }) {
   return (
     <DesignFrame className="parent-app">
-      <header className="parent-masthead">
+      <ParentMasthead><header className="parent-masthead">
         <div className="parent-width parent-masthead-inner">
           <div className="parent-brand">
             <LandingWordmark href={complete ? appRoutes.dashboard : appRoutes.onboarding} />
@@ -27,7 +27,7 @@ export function AppLayout({ children, studentName, complete }: {
               <form action={logout}><SubmitButton variant="ghost" className="px-2" loadingText="Signing out…">Log out</SubmitButton></form>}
           </div>
         </div>
-      </header>
+      </header></ParentMasthead>
       <ParentWorkspace complete={complete} navigation={<LearningNavigation />}>
         {children}
       </ParentWorkspace>

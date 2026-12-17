@@ -6,15 +6,15 @@ export async function loadActiveBooking(supabase: Client, studentId: string) {
   const { data: draft, error } = await supabase.from("booking_drafts").select(`
       id,account_id,student_id,board,grade,version_id,subject,learning_objective,learning_requirement,
       current_expertise_snapshot,challenge_level_snapshot,total_minutes,class_count,config_version,
-      current_step,status,revision,last_request_id,expires_at,updated_at,created_at
+      current_step,status,revision,last_request_id,expires_at,updated_at,created_at,
+      snapshots:booking_draft_topics(*)
     `)
-    .eq("student_id", studentId).eq("status", "active").gt("expires_at", new Date().toISOString()).maybeSingle();
+    .eq("student_id", studentId).eq("status", "active").gt("expires_at", new Date().toISOString())
+    .order("selection_order", { referencedTable: "snapshots" }).maybeSingle();
   if (error) throw new Error("Could not load the booking draft");
   if (!draft) return null;
-  const { data: snapshots, error: topicError } = await supabase.from("booking_draft_topics")
-    .select("*").eq("draft_id", draft.id).order("selection_order");
-  if (topicError) throw new Error("Could not load the saved topics");
-  return { draft, snapshots };
+  const { snapshots, ...details } = draft;
+  return { draft: details, snapshots };
 }
 
 export async function loadBookingTopics(supabase: Client, board: string, grade: string) {
@@ -34,7 +34,7 @@ export async function loadBooking(supabase: Client, studentId: string, board: st
   const [topics, saved, config] = await Promise.all([
     loadBookingTopics(supabase, board, grade), loadActiveBooking(supabase, studentId), loadEstimateConfig(supabase),
   ]);
-  if (!saved) return { topics, saved, config, attachments: [], catalogueChanged: false, estimateChanged: false };
+  if (!saved) return { topics, saved, config, catalogueChanged: false, estimateChanged: false };
   const { draft, snapshots } = saved;
   const selected = snapshots.map((snapshot) => topics.find((topic) =>
     topic.id === snapshot.topic_id && topic.subject === draft.subject));
@@ -42,8 +42,12 @@ export async function loadBooking(supabase: Client, studentId: string, board: st
     || selected.some((topic, index) => !topic || topic.topic_name !== snapshots[index].topic_name
       || topic.source_id !== snapshots[index].source_id || topic.estimated_pages !== snapshots[index].estimated_pages
       || topic.sizing !== snapshots[index].sizing);
+  return { topics, saved, config, catalogueChanged, estimateChanged: draft.config_version !== config.version };
+}
+
+export async function loadBookingAttachments(supabase: Client, draftId: string) {
   const { data: attachments, error } = await supabase.from("booking_attachments")
-    .select("id,filename,category,note,size_bytes").eq("draft_id", draft.id).order("created_at");
+    .select("id,filename,category,note,size_bytes").eq("draft_id", draftId).order("created_at");
   if (error) throw new Error("Could not load learning materials");
-  return { topics, saved, config, attachments, catalogueChanged, estimateChanged: draft.config_version !== config.version };
+  return attachments;
 }
