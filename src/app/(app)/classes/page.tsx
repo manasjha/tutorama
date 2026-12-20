@@ -5,7 +5,7 @@ import { primaryLink } from "@/features/learning/styles";
 import { NavigationLink } from "@/components/layout/NavigationProgress";
 
 import { PageShell } from "@/components/layout/PageShell";
-import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { requireCompletedOnboarding } from "@/features/auth/route-gates";
 import { getClassesForParent } from "@/features/classes/class-service";
 import { LearningLink, LearningView } from "@/features/learning/Tracking";
@@ -33,18 +33,11 @@ export default async function ClassesPage() {
         </section>)}
         <NavigationLink className={`${primaryLink} w-fit`} href={appRoutes.scheduleClass}>Book Another Class</NavigationLink>
       </>) : (
-        <Card className="grid gap-4">
+        <EmptyState title="Your first class is the beginning" description="Choose a topic and time, review your class and book.">
           <LearningView event="classes_empty_state_viewed" />
-          <h2 className="font-heading text-xl font-semibold">Your first class is the beginning</h2>
-          <ol className="grid list-decimal gap-2 pl-5 text-sm text-text-muted">
-            <li>Choose what to work on.</li>
-            <li>Select a suitable time.</li>
-            <li>Confirm the class.</li>
-            <li>Prepare and begin.</li>
-          </ol>
-          <LearningLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-start`}
+          <LearningLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-center`}
             event="first_class_booking_started">Book the First Class</LearningLink>
-        </Card>
+        </EmptyState>
       )}
     </PageShell>
   );

@@ -25,7 +25,7 @@ export default async function TuitionsPage() {
         <EmptyState
           actionHref={appRoutes.scheduleClass}
           actionLabel="Schedule a Class"
-          description="A tuition brings together home classes in the same subject. Start by booking a class."
+          description="Book a class to start a tuition that groups classes by subject."
           title="No tuitions yet"
         />
       ) : (
