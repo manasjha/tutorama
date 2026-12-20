@@ -1,3 +1,4 @@
+import { Icon } from "@/components/design-v2/primitives";
 import { Suspense } from "react";
 
 import { NavigationLink } from "@/components/layout/NavigationProgress";
@@ -54,24 +55,19 @@ async function HomeClasses({ classesPromise, bookingPromise, session }: {
   const firstVisit = !upcoming && previous.length === 0 && !matching.length && eligible;
   const pricingPromise = firstVisit ? getClassPricing(supabase) : null;
   return <>
-    {upcoming && <section className="parent-entry grid gap-2">
-      <p className="parent-meta parent-section-label">Next home class</p>
+    {upcoming && <section className="parent-entry parent-entry--upcoming grid gap-3">
+      <p className="parent-section-label flex items-center gap-2 text-sm font-bold"><Icon name="calendar" /> Next home class</p>
       <h2 className="parent-entry-title">{formatClassTime(upcoming.scheduled_start_at, upcoming.scheduled_end_at)}</h2>
       <p><strong>{upcoming.subject_snapshot}</strong>{upcoming.topic_text && <> · {upcoming.topic_text}</>}</p>
       <div className="flex flex-wrap items-center gap-2 text-sm"><StatusBadge status={upcoming.status} />{upcoming.tutor_id ? <Suspense fallback={<span>Tutor assigned</span>}><HomeTutor userId={user.id} classId={upcoming.id} /></Suspense>
         : "Tutor assignment pending"}</div>
       <NavigationLink href={`/classes/${upcoming.id}`} className={`${primaryLink} w-fit`}>View class details</NavigationLink>
     </section>}
-    {!!matching.length && <section className="grid gap-2">
-      <h2 className="font-heading font-semibold">Tutor matching</h2>
-      <p className="text-sm text-text-muted">Tutorama is handling the assignment. Open the class to see its current status.</p>
-      <ClassRecords lessons={matching} />
-    </section>}
     <section id="first-class-offer" tabIndex={-1} aria-label={firstVisit ? "First-class offer" : "Booking"} className="grid gap-3">
       <FocusOffer />
-      {booking ? <section className="parent-entry grid gap-2">
-        <p className="parent-meta parent-section-label">Saved booking</p>
-        <h2 className="parent-entry-title">Pick up where you left off.</h2>
+      {booking ? <section className="parent-entry parent-entry--saved grid gap-2">
+        <p className="parent-section-label flex items-center gap-2 text-sm font-bold"><Icon name="clipboard" /> Saved booking</p>
+        <h2 className="parent-entry-title">Continue your booking</h2>
         <p>{booking.draft.subject}{booking.snapshots.length > 0 && <> · {booking.snapshots.map(topic => topic.topic_name).join(" · ")}</>}</p>
         <NavigationLink href={appRoutes.scheduleClass} className={upcoming ? "parent-link w-fit" : `${primaryLink} w-fit`}>Continue booking</NavigationLink>
       </section> : firstVisit ? <Suspense fallback={<ContentSkeleton label="Loading first-class pricing…" />}>
@@ -81,6 +77,11 @@ async function HomeClasses({ classesPromise, bookingPromise, session }: {
           className={upcoming ? "parent-link" : primaryLink}>{previous[0] ? `Book another ${previous[0].subject_snapshot} class` : "Book a class"}</NavigationLink>
       </div>}
     </section>
+    {!!matching.length && <section className="grid gap-2">
+      <h2 className="font-heading font-semibold">Tutor matching</h2>
+      <p className="text-sm text-text-muted">Tutorama is handling the assignment. Open the class to see its current status.</p>
+      <ClassRecords lessons={matching} />
+    </section>}
     {input.subjects.length === 1 && input.subjects[0].subject === debate &&
       <p className="text-sm text-text-muted">Debate &amp; Communication Skills classes are coming soon. Maths, Science and SST are available to select.</p>}
     {!!previous.length && <section className="grid gap-2">
@@ -111,7 +112,6 @@ async function FirstClassOffer({ pricingPromise }: { pricingPromise: ReturnType<
       <p className="text-sm text-text-muted">First-class pricing is temporarily unavailable.</p>
       <RetryPricing />
     </>}
-    <p>Tell us what your child needs help with and choose a time. Tutorama recommends a tutor for your review.</p>
     <LearningLink href={appRoutes.scheduleClass} className={`${primaryLink} w-fit`}
       event="first_class_booking_started">Book the First Class</LearningLink>
   </div>;

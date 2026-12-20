@@ -17,6 +17,8 @@ const paths = {
   match: "M9 4a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM2 13a4.5 4.5 0 0 1 7-3.75m1.5 2.25 1.5 1.5 2.5-3",
   clipboard: "M6 3H4v11h8V3h-2M6 2h4v3H6zM6 8h4M6 11h4",
   message: "M13.5 3h-11v8H5v3l3-3h5.5zM5.5 6h5M5.5 8.5h3",
+  file: "M4 2h5l3 3v9H4zM9 2v3h3M6 8h4M6 11h4",
+  upload: "M8 10V2m-3 3 3-3 3 3M3 10v4h10v-4",
   target: "M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0ZM11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM8 8h.01",
   clock: "M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0ZM8 4.5V8l2 1.5",
   retry: "M13 5v4H9m4 0A5 5 0 1 0 11 12",
@@ -77,11 +79,12 @@ export function TextArea({ label, hint, error, id, ...props }: FieldMeta & Compo
   return <FieldWrap {...{ label, hint, error, id: attrs.id }}><textarea {...props} {...attrs} /></FieldWrap>;
 }
 
-export function Choice({ mode = "checkbox", label, detail, appearance = "chip", ...props }: ComponentProps<"input"> & {
-  mode?: "checkbox" | "radio"; label: string; detail?: string; appearance?: "chip" | "row" | "tile";
+export function Choice({ mode = "checkbox", label, detail, leading, appearance = "chip", ...props }: ComponentProps<"input"> & {
+  mode?: "checkbox" | "radio"; label: string; detail?: string; leading?: ReactNode; appearance?: "chip" | "row" | "tile";
 }) {
   return <label className="v2-choice" data-appearance={appearance}>
     <input type={mode} {...props} />
+    {leading}
     <span className="v2-choice-copy"><strong>{label}</strong>{detail && <small>{detail}</small>}</span>
   </label>;
 }

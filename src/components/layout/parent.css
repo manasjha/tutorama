@@ -67,7 +67,7 @@
 .parent-app .parent-ruled a { text-decoration: underline; text-underline-offset: .18em; }
 .parent-app .parent-entry { padding: clamp(1rem,3vw,2rem); background: var(--v2-surface); border: 1px solid var(--v2-rule); }
 .parent-app .parent-entry--worksheet {
-  background: repeating-linear-gradient(0deg,transparent 0 31px,#e5e9f1 31px 32px), var(--v2-surface);
+  background: var(--v2-warm);
   border-inline-start: 2px solid var(--v2-pen);
 }
 .parent-app .parent-entry-title { font: 550 clamp(2rem,5vw,3.1rem)/1.05 var(--v2-serif); letter-spacing: -.04em; }
@@ -108,3 +108,11 @@
 .parent-app progress::-moz-progress-bar { background: var(--v2-pen); }
 
 .parent-workspace[data-task="true"] { max-width: 46rem; padding-block: 1rem 0; }
+
+.parent-app .parent-entry { border-radius: 1rem; }
+.parent-app .parent-entry--upcoming { background: var(--v2-sage); border-color: var(--v2-sage-rule); }
+.parent-app .parent-entry--saved { background: var(--v2-warm); border-color: #e2dacb; }
+.parent-class-records { display: grid; gap: .55rem; }
+.parent-class-records > li {
+  background: var(--v2-surface); border: 1px solid var(--v2-rule); border-radius: .85rem; padding: .8rem 1rem;
+}
