@@ -323,7 +323,7 @@ try {
       await page.reload();
       await page.getByText(/The estimate has been updated/).waitFor();
       await page.getByRole("heading", { name: "Recommended: 4 classes of 50 minutes each." }).waitFor();
-      assert.ok(await page.getByText("Lines and Angles", { exact: true }).isVisible());
+      assert.ok(await page.getByRole("listitem").filter({ hasText: /^Lines and Angles · \d+ min estimated$/ }).isVisible());
       assert.deepEqual(await active(), before);
       activate(versions[1], 2);
       await page.getByRole("button", { name: "Continue to location" }).click();
