@@ -16,7 +16,11 @@ const needLabels = {
 } satisfies Record<keyof typeof objectives, string>;
 
 function Blank({ name, label, children, value }: { name: string; label: string; children: React.ReactNode; value: string }) {
-  return <label className="ed-blank"><span>{label}</span><select name={name} defaultValue={value}>{children}</select></label>;
+  const id = `hero-${name}`;
+  return <div className="ed-blank">
+    <label htmlFor={id}>{label}</label>
+    <select id={id} name={name} defaultValue={value}>{children}</select>
+  </div>;
 }
 
 export function LandingHero() {
