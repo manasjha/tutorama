@@ -67,7 +67,7 @@ async function HomeClasses({ classesPromise, bookingPromise, session }: {
       <FocusOffer />
       {booking ? <section className="parent-entry parent-entry--saved grid gap-2">
         <p className="parent-section-label flex items-center gap-2 text-sm font-bold"><Icon name="clipboard" /> Saved booking</p>
-        <h2 className="parent-entry-title">Continue your booking</h2>
+        <h2 className="parent-entry-title">Pick up where you left off.</h2>
         <p>{booking.draft.subject}{booking.snapshots.length > 0 && <> · {booking.snapshots.map(topic => topic.topic_name).join(" · ")}</>}</p>
         <NavigationLink href={appRoutes.scheduleClass} className={upcoming ? "parent-link w-fit" : `${primaryLink} w-fit`}>Continue booking</NavigationLink>
       </section> : firstVisit ? <Suspense fallback={<ContentSkeleton label="Loading first-class pricing…" />}>
