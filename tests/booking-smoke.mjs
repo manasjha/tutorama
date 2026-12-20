@@ -215,6 +215,8 @@ try {
   await page.goto(`${app}/classes/schedule`);
   await page.getByRole("heading", { name: "Where should the class take place?" }).waitFor();
   await page.setViewportSize({ width: 320, height: 740 });
+  // Task focuses its heading after hydration. A keyboard press on the server-rendered button can be lost before then.
+  await page.waitForFunction(() => document.activeElement?.id === "task-question");
   await page.getByRole("button", { name: "Add address" }).press("Enter");
   await page.getByLabel("Label", { exact: true }).fill("Grandparents");
   await page.getByLabel("Address line 1", { exact: true }).fill("Example street");
