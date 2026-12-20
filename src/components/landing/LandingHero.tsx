@@ -1,3 +1,6 @@
+import Image from "next/image";
+
+import homeTutoring from "../../../public/illustrations/h01-home-tutoring.webp";
 import { Icon } from "@/components/design-v2/primitives";
 import type { objectives } from "@/features/booking/model";
 import { grades } from "@/features/learning/options";
@@ -27,7 +30,7 @@ export function LandingHero() {
   return <section className="ed-hero" aria-labelledby="landing-title">
     <div className="ed-wrap ed-hero-grid">
       <div className="ed-hero-copy">
-        <p className="ed-location"><Icon name="pin" /> Home tutoring in {launchAreaLabel} · Classes {grades[0]}–{grades.at(-1)}</p>
+        <p className="ed-location"><Icon name="pin" /> <span>Home tutoring in {launchAreaLabel} · <span className="whitespace-nowrap">Classes {grades[0]}–{grades.at(-1)}</span></span></p>
         <h1 id="landing-title">A tutor for the chapter <em>that won’t click.</em></h1>
         <p className="ed-hero-lede">In-person home tutoring, one class at a time.</p>
         <fieldset className="ed-exercise">
@@ -49,6 +52,14 @@ export function LandingHero() {
         <div className="ed-hero-actions"><BookingEntry placement="hero" /><LoginEntry placement="hero" /></div>
         <p className="ed-small ed-entry-hint">Continue with Google to book a class.</p>
       </div>
+      <Image
+        src={homeTutoring}
+        alt="A tutor and student working through a notebook together at home"
+        className="ed-hero-art"
+        sizes="(min-width: 83rem) 640px, (min-width: 48rem) 49vw, (min-width: 38rem) 576px, calc(100vw - 32px)"
+        fetchPriority="high"
+        loading="eager"
+      />
     </div>
   </section>;
 }

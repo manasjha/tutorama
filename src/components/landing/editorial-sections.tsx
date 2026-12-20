@@ -1,5 +1,6 @@
 import { SectionViewTracker } from "@/components/analytics/SectionViewTracker";
 import { Icon, type IconName } from "@/components/design-v2/primitives";
+import { SubjectIllustration } from "@/components/ui/Illustrations";
 import { ClassPlanPreview } from "@/features/classes/ClassPlanPreview";
 import { debate } from "@/features/learning/options";
 import { analyticsEvents } from "@/lib/analytics/events";
@@ -10,10 +11,10 @@ import { LandingWordmark } from "./LandingWordmark";
 import { publicContact, publicPrice } from "./public-content";
 
 const subjects = {
-  Maths: { title: "Mathematics", description: "Concepts and problem-solving", icon: "target" },
-  Science: { title: "Science", description: "Understand how things work", icon: "search" },
-  SST: { title: "Social Studies", description: "History, civics and geography", icon: "book" },
-} satisfies Record<(typeof supportedSubjects)[number], { title: string; description: string; icon: IconName }>;
+  Maths: { title: "Mathematics", description: "Concepts and problem-solving" },
+  Science: { title: "Science", description: "Understand how things work" },
+  SST: { title: "Social Studies", description: "History, civics and geography" },
+} satisfies Record<(typeof supportedSubjects)[number], { title: string; description: string }>;
 
 type IconItem = { icon: IconName; title: string; description: string };
 
@@ -57,7 +58,8 @@ export function LearningSections() {
       <h2>Subjects we teach</h2>
       <ul className="ed-subjects">
         {supportedSubjects.map(subject => <li key={subject} className="ed-subject">
-          <IconItemContent {...subjects[subject]} />
+          <SubjectIllustration subject={subject} />
+          <div><h3>{subjects[subject].title}</h3><p>{subjects[subject].description}</p></div>
         </li>)}
       </ul>
       <p className="ed-small"><strong>{debate}</strong> · Coming soon</p>

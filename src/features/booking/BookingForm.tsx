@@ -1,5 +1,7 @@
 "use client";
 
+import { SubjectIllustration } from "@/components/ui/Illustrations";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -273,6 +275,7 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
             <legend className="sr-only">Subject</legend>
             {[...preferred, ...(all ? otherSubjects : [])].map((subject) => (
               <Choice key={subject} label={subject} appearance="row" mode="radio" name="booking-subject"
+                leading={<SubjectIllustration subject={subject} compact />}
                 checked={input.subject === subject} onChange={() => selectSubject(subject)} />
             ))}
             {!all && otherSubjects.length > 0 && <Button className="justify-self-start" variant="ghost" onClick={() => {

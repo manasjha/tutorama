@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import { Icon } from "@/components/design-v2/primitives";
+import { SubjectIllustration } from "@/components/ui/Illustrations";
 
 import {
   boards, challenge, debate, expertise, goals, grades,
@@ -89,6 +90,7 @@ export function LearningFields({ step, input, change, subjectSelected, subjects,
                       change({ ...input, subjects: input.subjects.filter((item) => item.subject !== subject) });
                     }
                   }} />
+                <SubjectIllustration subject={subject} compact />
                 <span>{subject}{subject === debate && <span className="block text-xs text-text-muted">Classes coming soon</span>}</span>
               </label>}
               {selected && (!focused || focused.subject) && (

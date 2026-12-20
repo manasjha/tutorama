@@ -6,6 +6,7 @@ import { NavigationLink } from "@/components/layout/NavigationProgress";
 
 import { PageShell } from "@/components/layout/PageShell";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { EmptyNotebook } from "@/components/ui/Illustrations";
 import { requireCompletedOnboarding } from "@/features/auth/route-gates";
 import { getClassesForParent } from "@/features/classes/class-service";
 import { LearningLink, LearningView } from "@/features/learning/Tracking";
@@ -33,7 +34,7 @@ export default async function ClassesPage() {
         </section>)}
         <NavigationLink className={`${primaryLink} w-fit`} href={appRoutes.scheduleClass}>Book Another Class</NavigationLink>
       </>) : (
-        <EmptyState title="Your first class is the beginning" description="Choose a topic and time, review your class and book.">
+        <EmptyState illustration={<EmptyNotebook />} title="Your first class is the beginning" description="Choose a topic and time, review your class and book.">
           <LearningView event="classes_empty_state_viewed" />
           <LearningLink href={appRoutes.scheduleClass} className={`${primaryLink} justify-self-center`}
             event="first_class_booking_started">Book the First Class</LearningLink>

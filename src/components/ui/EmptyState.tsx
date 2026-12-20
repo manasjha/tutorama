@@ -9,6 +9,7 @@ type EmptyStateProps = {
   actionLabel?: string;
   actionHref?: string;
   children?: ReactNode;
+  illustration?: ReactNode;
 };
 
 export function EmptyState({
@@ -17,10 +18,12 @@ export function EmptyState({
   actionLabel,
   actionHref,
   children,
+  illustration,
 }: EmptyStateProps) {
   return (
     <Card className="text-center">
       <div className="mx-auto grid max-w-xl gap-4">
+        {illustration}
         <div>
           <h2 className="font-heading text-xl font-semibold text-text-primary">
             {title}

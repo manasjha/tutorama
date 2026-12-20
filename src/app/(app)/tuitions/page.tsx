@@ -3,6 +3,7 @@ import { NavigationLink } from "@/components/layout/NavigationProgress";
 
 import { PageShell } from "@/components/layout/PageShell";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { EmptyNotebook } from "@/components/ui/Illustrations";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { getTuitionsForParent } from "@/features/tuitions/tuition-service";
 import { appRoutes } from "@/lib/constants/routes";
@@ -24,6 +25,7 @@ export default async function TuitionsPage() {
     >
       {tuitions.length === 0 ? (
         <EmptyState
+          illustration={<EmptyNotebook />}
           actionHref={appRoutes.scheduleClass}
           actionLabel="Schedule a Class"
           description="Book a class to start a tuition that groups classes by subject."
