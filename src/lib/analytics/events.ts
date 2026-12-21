@@ -1,6 +1,14 @@
 import type { LearningEvent } from "@/features/learning/analytics";
 
 export const analyticsEvents = {
+  landingHeroSlideViewed: "landing_hero_slide_viewed",
+  landingCarouselInteracted: "landing_carousel_interacted",
+  landingBookingFormStarted: "landing_booking_form_started",
+  landingBookingFormSubmitted: "landing_booking_form_submitted",
+  landingBookingFormFailed: "landing_booking_form_failed",
+  landingSubjectSelected: "landing_subject_selected",
+  landingBookingIntentApplied: "landing_booking_intent_applied",
+  landingBookingIntentFailed: "landing_booking_intent_failed",
   landingPageViewed: "landing_page_viewed",
   landingPrimaryCtaClicked: "landing_primary_cta_clicked",
   landingLoginClicked: "landing_login_clicked",

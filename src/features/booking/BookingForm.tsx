@@ -17,6 +17,7 @@ import { fieldClass } from "@/features/learning/styles";
 import { LearningView } from "@/features/learning/Tracking";
 import { appRoutes } from "@/lib/constants/routes";
 import { saveBooking } from "./actions";
+import { bookingSubject, readIntent, finishIntent } from "./landing-intent";
 import { Materials } from "./Materials";
 import {
   estimateTopic, objectives, timeLimitMessage, topicCountMessage, type AttachmentSummary,
@@ -67,6 +68,7 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
   const suggested = !draft && repeatSubject && subjects.includes(repeatSubject) ? repeatSubject : "";
   const suggestedPreference = preferences.find(item => item.subject === suggested);
   const [all, setAll] = useState(preferred.length === 0 || !!(draft?.subject || suggested) && !preferred.includes(draft?.subject ?? suggested));
+  const [subjectHint, setSubjectHint] = useState("");
   const [search, setSearch] = useState("");
   const searched = useRef(false);
   const [input, setInput] = useState<BookingInput>({
@@ -77,6 +79,26 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
     challenge: draft?.challenge_level_snapshot ?? suggestedPreference?.desired_challenge ?? "balanced",
     context: draft?.learning_requirement ?? "",
   });
+  useEffect(() => {
+    const intent = readIntent();
+    if (!intent) return;
+    if (draft || repeatSubject) return finishIntent(intent, "existing_draft");
+    const subject = bookingSubject(intent.subject, topics.map(topic => topic.subject));
+    const preference = preferences.find(item => item.subject === subject);
+    const timer = setTimeout(() => {
+      if (intent.subject && !preference) setAll(true);
+      if (intent.subject && !subject) {
+        setSubjectHint(`Choose the specific subject for ${intent.subject} in your child’s curriculum.`);
+      }
+      setInput(current => current.subject || current.objective ? current : {
+        ...current, subject, objective: intent.goal,
+        expertise: preference?.current_expertise ?? current.expertise,
+        challenge: preference?.desired_challenge ?? current.challenge,
+      });
+      finishIntent(intent, intent.subject && !subject ? "unavailable_subject" : "");
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [draft, repeatSubject, topics, preferences]);
   const [id, setId] = useState(draft?.id ?? null);
   const revision = useRef({ id: draft?.id ?? null, revision: draft?.revision ?? null });
   const resume: LearningStage = !draft || !input.subject ? "subject" : !input.topicIds.length ? "topics"
@@ -273,6 +295,7 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
         <fieldset disabled={pending === "continue" || moving || materialBusy} className="grid min-w-0 gap-5">
           {stage === "subject" && <fieldset className="v2-card-choices grid gap-2">
             <legend className="sr-only">Subject</legend>
+            {subjectHint && !input.subject && <p role="status">{subjectHint}</p>}
             {[...preferred, ...(all ? otherSubjects : [])].map((subject) => (
               <Choice key={subject} label={subject} appearance="row" mode="radio" name="booking-subject"
                 leading={<SubjectIllustration subject={subject} compact />}

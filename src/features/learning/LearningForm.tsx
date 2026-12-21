@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { bookingSubject, readIntent } from "../booking/landing-intent";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { Action } from "@/components/design-v2/primitives";
 import { Task, TaskActions, useTaskStep } from "@/components/design-v2/task";
@@ -24,6 +25,25 @@ export function LearningForm({ initial, resumeStep, resumed, catalogue, correcti
   onCancel?: () => void; onSaved?: (input: LearningInput) => void;
 }) {
   const [input, setInput] = useState(initial);
+  const [booking, setBooking] = useState(false);
+  useEffect(() => {
+    if (editing) return;
+    const intent = readIntent();
+    if (!intent) return;
+    const timer = setTimeout(() => {
+      setBooking(true);
+      if (resumed) return;
+      setInput(current => {
+        if (current !== initial) return current;
+        const grade = current.grade || intent.grade;
+        const board = current.board || intent.board;
+        const subject = bookingSubject(intent.subject, curriculumSubjects(catalogue, board, grade));
+        return { ...current, grade, board, subjects: current.subjects.length || !subject ? current.subjects
+          : [{ subject, current_expertise: "", desired_challenge: "" }] };
+      });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [editing, resumed, initial, catalogue]);
   const panels = useMemo<Panel[]>(() => [1, 2, ...input.subjects.map((_, index) => `subject:${index}` as const), 3], [input.subjects]);
   const [panel, setPanel] = useTaskStep<Panel>(resumeStep, panels);
   const step = typeof panel === "number" ? panel : 2;
@@ -80,7 +100,7 @@ export function LearningForm({ initial, resumeStep, resumed, catalogue, correcti
         // A fresh request reads the committed profile and rebuilds the authenticated shell.
         completed.current = true;
         navigating = true;
-        window.location.replace(`${appRoutes.dashboard}#first-class-offer`);
+        window.location.replace(readIntent() ? appRoutes.scheduleClass : `${appRoutes.dashboard}#first-class-offer`);
       } else if (editing) {
         onSaved?.(input);
       } else if (step < 3) {
@@ -147,7 +167,7 @@ export function LearningForm({ initial, resumeStep, resumed, catalogue, correcti
         else if (step === 3 && input.subjects.length) move(`subject:${input.subjects.length - 1}`, true);
         else move((step - 1) as Step, true);
       } : undefined}>
-        <Action type="submit" icon="arrow" isLoading={pending} loadingText={loadingText}>{step === 3 ? "Go to Home" : "Continue"}</Action>
+        <Action type="submit" icon="arrow" isLoading={pending} loadingText={loadingText}>{step === 3 ? booking ? "Continue to booking" : "Go to Home" : "Continue"}</Action>
       </TaskActions>}
       <p className="sr-only" role="status">{pending ? loadingText : step > 1 && !dirty ? "Progress saved" : ""}</p>
     </form>

@@ -1,3 +1,4 @@
+import { ResumeBooking } from "@/features/booking/ResumeBooking";
 import { Icon } from "@/components/design-v2/primitives";
 import { Suspense } from "react";
 
@@ -25,6 +26,7 @@ export default async function DashboardPage() {
   const intents = parentIntents(user.id);
 
   return <PageShell title={`Hello, ${input.student_name}’s family.`} description={`Class ${input.grade} · ${input.board}`}>
+    <ResumeBooking />
     <LearningView event="dashboard_viewed" />
     <Suspense fallback={<ContentSkeleton label="Checking your payment status…" />}>
       <HomePaymentRecovery intents={intents} />
