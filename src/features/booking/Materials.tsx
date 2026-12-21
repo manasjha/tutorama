@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Icon } from "@/components/design-v2/primitives";
 import { Button } from "@/components/ui/Button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fieldClass } from "@/features/learning/styles";
@@ -86,7 +87,10 @@ export function Materials({ draftId, initial, busy, onBusy }: {
       <p className="text-sm text-text-muted">Only you and authorised Tutorama staff can access these materials. We may share them securely with your assigned tutor to prepare for the class.</p>
       {files.map((entry) => (
         <div key={entry.id} className="grid gap-2 rounded-xl border border-border-soft p-3 text-sm">
-          <p className="break-all font-semibold">{entry.filename}</p>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Icon name="file" /><p className="min-w-0 [overflow-wrap:anywhere] font-semibold">{entry.filename}</p>
+            <span className="v2-status" data-tone="success">Uploaded</span>
+          </div>
           <p>{entry.category}{entry.note && <> · {entry.note}</>}</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="ghost" disabled={busy} isLoading={pending === `view:${entry.id}`} loadingText="Preparing…"
@@ -120,8 +124,10 @@ export function Materials({ draftId, initial, busy, onBusy }: {
       {(files.length < 5 || replacement) && (
         <fieldset disabled={busy} className="grid min-w-0 gap-3">
           {replacement && <p className="break-all text-sm font-semibold">Replacing {replacement.filename}</p>}
-          <label className="grid min-w-0 gap-1 text-sm font-semibold">File (PDF, JPG, JPEG or PNG, up to 10 MB)
-            <input className={fieldClass} ref={picker} type="file" accept=".pdf,.jpg,.jpeg,.png"
+          <label className="v2-upload grid min-w-0 gap-2 text-sm font-semibold">
+            <span className="flex items-center gap-2"><Icon name="upload" /> Choose a file</span>
+            <span className="font-normal text-text-muted">PDF, JPG, JPEG or PNG, up to 10 MB</span>
+            <input className={`${fieldClass} w-full`} ref={picker} type="file" accept=".pdf,.jpg,.jpeg,.png"
               onChange={(event) => setFile(event.target.files?.[0])} />
           </label>
           <label className="grid gap-1 text-sm font-semibold">Category

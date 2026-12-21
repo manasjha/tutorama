@@ -1,3 +1,4 @@
+import { Icon } from "@/components/design-v2/primitives";
 import { NavigationLink } from "@/components/layout/NavigationProgress";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatClassTime } from "@/lib/utils/class-time";
@@ -12,10 +13,10 @@ export function classNextStep(lesson: ClassSession) {
 }
 
 export function ClassRecords({ lessons }: { lessons: ClassSession[] }) {
-  return <ul className="parent-ruled">
+  return <ul className="parent-class-records">
     {lessons.map(lesson => <li key={lesson.id} className="grid min-w-0 gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-      <div>
-        <p className="parent-meta">{formatClassTime(lesson.scheduled_start_at, lesson.scheduled_end_at) ?? "Time to be confirmed"}</p>
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-sm text-text-muted"><Icon name="calendar" />{formatClassTime(lesson.scheduled_start_at, lesson.scheduled_end_at) ?? "Time to be confirmed"}</p>
         <NavigationLink className="inline-flex min-h-11 items-center font-bold text-trust-blue" href={`/classes/${lesson.id}`}>
           {lesson.subject_snapshot} class
         </NavigationLink>

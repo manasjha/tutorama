@@ -6,7 +6,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState, type FormEven
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { NavigationLink, useTaskNavigation } from "@/components/layout/NavigationProgress";
-import { Action, Choice, Document, TutorEvidence } from "@/components/design-v2/primitives";
+import { Action, Choice, Document, Icon, TutorEvidence } from "@/components/design-v2/primitives";
 import { bookingStages, Task, TaskActions, useTaskStep } from "@/components/design-v2/task";
 import { fieldClass } from "@/features/learning/styles";
 import { channels, normalisePhone } from "@/features/support/options";
@@ -152,12 +152,17 @@ function Reservation({ hold, serverNow, pending, onExpire, onExpand, onContinue,
 
   return (
     <div className="grid gap-5">
-      <Document title={tutor.name} label="Managed recommendation">
+      <Document title="Recommended tutor">
       <div className="grid min-w-0 gap-3">
-      <TutorEvidence name={tutor.name} detail={[tutor.qualification, tutor.institution].filter(Boolean).join(", ")} />
-      {tutor.languages.length > 0 && <p className="text-sm text-text-muted">{tutor.languages.join(" / ")}</p>}
-      <p className="text-sm">{dateTime.format(new Date(hold.start))} to {time.format(new Date(hold.end))} IST</p>
-      <p role="timer" aria-live="off" className="font-semibold">Time remaining {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</p>
+      <div className="v2-tutor-summary grid gap-2">
+        <TutorEvidence name={tutor.name} detail={[tutor.qualification, tutor.institution].filter(Boolean).join(", ")} />
+        {!!tutor.assignments.length && <p className="flex items-center gap-2 text-sm"><Icon name="book" />
+          {[...new Set(tutor.assignments.map(({ subject }) => subject))].join(" · ")}
+        </p>}
+        {tutor.languages.length > 0 && <p className="text-sm text-text-muted">{tutor.languages.join(" / ")}</p>}
+      </div>
+      <p className="flex items-center gap-2 text-sm"><Icon name="calendar" /> {dateTime.format(new Date(hold.start))} to {time.format(new Date(hold.end))} IST</p>
+      <p role="timer" aria-live="off" className="flex items-center gap-2 font-semibold"><Icon name="clock" /> Time remaining {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</p>
       <p role="status" className="text-sm">
         {seconds === 0 ? notices.expired : seconds < 120 ? "Your reservation will expire soon." : "Your slot is temporarily reserved."}
       </p>
@@ -367,7 +372,7 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
       {stage === "location" && <>
         <div className="v2-task-action-content grid content-start gap-4">
           {hold && <p className="text-sm text-text-muted">Changing the class address releases your reserved time and tutor recommendation. You can keep this address and continue.</p>}
-          {!!state.addresses.length && <ul className="v2-ruled" aria-label="Saved class addresses">
+          {!!state.addresses.length && <ul className="v2-card-choices grid gap-2" aria-label="Saved class addresses">
             {state.addresses.map(address => <li key={address.id} className="flex min-w-0 items-start gap-2">
               <div className="min-w-0 flex-1">
                 <Choice label={`${address.label} · ${address.pincode}`} appearance="row" mode="radio" name="booking-address-choice"
