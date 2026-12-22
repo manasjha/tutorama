@@ -224,7 +224,7 @@ try {
   await page.getByLabel("City", { exact: true }).fill("New Delhi");
   await page.getByLabel("State", { exact: true }).fill("Delhi");
   await page.getByRole("button", { name: "Save address" }).press("Enter");
-  await page.getByText(/We do not currently serve this pincode/).waitFor();
+  await page.getByText(/outside confirmed coverage/).waitFor();
   assert.equal(await page.getByRole("heading", { name: "When works for you?" }).count(), 0);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   await page.reload();
@@ -242,7 +242,7 @@ try {
     const schedule = (client, draftId, operation, payload = {}) => checked(client.rpc("booking_schedule", {
       draft_id: draftId, operation, payload: { requestId: randomUUID(), ...payload },
     }));
-    const home = { label: "Home", line1: "Example address", pincode: "560102", city: "Bengaluru", state: "Karnataka" };
+    const home = { apartment_id: "residency-park", label: "Home", line1: "Example address", pincode: "560102", city: "Bengaluru", state: "Karnataka" };
     sql(`
       insert into public.tutors (id, full_name, status, public_profile_status)
       values ('${tutor}', 'Scheduling test tutor', 'active', 'published');
@@ -264,7 +264,12 @@ try {
         schedule(client, draft.id, "save_address", home),
         schedule(other.client, second.id, "save_address", home),
       ]);
-      const slot = firstAddress.slots.find(({ available }) => available);
+      assert.equal(firstAddress.covered, false);
+      assert.equal(secondAddress.covered, false);
+      sql(`update public.launch_apartments set active = true where id = 'residency-park';
+        insert into tutorama_private.approved_visits
+        select selected_address_id,address_snapshot from public.booking_drafts where id in ('${draft.id}','${second.id}');`);
+      const slot = (await schedule(client, draft.id, "state")).slots.find(({ available }) => available);
       assert.ok(slot, "Expected configured test tutor slots");
       const attempts = await Promise.all([
         schedule(client, draft.id, "reserve", { start: slot.start, addressId: firstAddress.addressId, revision: firstAddress.revision }),
@@ -303,7 +308,8 @@ try {
       await page.getByRole("heading", { name: "Here’s the learning plan." }).waitFor();
       console.log("PASS concurrent reservations, accessible tutor review, unchanged expiry on refresh and alternative assistance");
     } finally {
-      sql(`delete from public.tutor_slot_holds where tutor_id = '${tutor}';
+      sql(`update public.launch_apartments set active = false where id = 'residency-park';
+        delete from public.tutor_slot_holds where tutor_id = '${tutor}';
         delete from public.tutors where id = '${tutor}';`);
     }
     const before = await active();

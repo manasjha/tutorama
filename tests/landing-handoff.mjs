@@ -23,9 +23,11 @@ const {
 try {
   assert.ifError(error);
   await page.goto(app, { waitUntil: "networkidle" });
-  for (const [field, value] of Object.entries({ grade: "6", board: "CBSE", subject: "Maths", goal: "revision" }))
-    await page.locator("#hero-" + field).selectOption(value);
-  await page.locator("#booking button").click();
+  for (const [field, name] of Object.entries({ grade: "Class 6", board: "CBSE", subject: "Mathematics", apartment: "Residency Park" })) {
+    await page.locator("#hero-" + field).click();
+    await page.locator("dialog").getByRole("button", { name, exact: true }).click();
+  }
+  await page.locator("#booking .ed-button").click();
   await page.waitForURL("**/login");
   const intent = JSON.parse(await read());
 
@@ -54,6 +56,7 @@ try {
   await page.waitForURL("**/classes/schedule", { waitUntil: "networkidle" });
   assert.ok(await page.getByRole("radio", { name: "Mathematics" }).isChecked());
   assert.equal(await read(), null);
+  assert.equal(await page.evaluate(k => JSON.parse(sessionStorage.getItem(k + ".address")).id, key), "residency-park");
   console.log("PASS onboarding and booking prefill");
   for (const raw of ["{", JSON.stringify({ ...intent, time: 1 }), JSON.stringify({ ...intent, goal: "bad" })]) {
     await page.evaluate(([k, v]) => sessionStorage.setItem(k, v), [key, raw]);
@@ -65,19 +68,21 @@ try {
   const returning = async (subject) => {
     await page.evaluate(
       ([k, v]) => sessionStorage.setItem(k, JSON.stringify(v)),
-      [key, { ...intent, subject, grade: "10", board: "ICSE" }],
+      [key, { ...intent, subject, grade: "10", board: "ICSE", goal: "revision", apartment: undefined }],
     );
     await page.goto(app + "/login");
     await page.waitForURL("**/classes/schedule", { waitUntil: "networkidle" });
     assert.equal(await read(), null);
   };
   await returning("Maths");
+  await page.getByText("Keep saved profile").click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("checkbox", { name: /Lines and Angles/ }).check();
   await page.getByText("Draft saved", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   assert.ok(await page.getByRole("radio", { name: /Revise a previously/ }).isChecked());
   await returning("Science");
+  await page.getByText("Keep saved draft").click();
   const { data } = await client.from("booking_drafts").select("subject,grade,board").single();
   assert.deepEqual(data, { subject: "Mathematics", grade: "6", board: "CBSE" });
   console.log("PASS returning parent, goal, profile conflict and draft priority");

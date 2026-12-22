@@ -1,6 +1,7 @@
 export type Address = {
   id: string;
   label: string;
+  apartment_id?: string | null;
   line1: string;
   line2: string | null;
   landmark: string | null;

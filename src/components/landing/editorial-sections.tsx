@@ -12,11 +12,11 @@ import { publicContact, type LandingPrice } from "./public-content";
 type IconItem = { icon: IconName; title: string; description: string };
 
 const matching: IconItem[] = [
-  { icon: "book", title: "Subject knowledge", description: "Matched to your child’s class, subject and topics." },
+  { icon: "book", title: "Subject fit", description: "We match tutors based on your child’s subject and learning needs." },
   {
     icon: "clipboard",
-    title: "Clear explanations",
-    description: "A structured approach to the concepts your child needs.",
+    title: "Before a visit",
+    description: "Review the tutor profile and ask us about home-visit arrangements.",
   },
   { icon: "retry", title: "Continuity", description: "Keep a suitable tutor where possible." },
   {
@@ -55,20 +55,21 @@ export function LearningSections({
   operational: boolean;
 }) {
   const steps = [
-    ["01-choose-chapter", "Choose what to learn", "Pick a chapter and tell us your child’s learning goal."],
-    ["02-book-class", "Book your class", "Choose a time, review the recommended tutor and confirm."],
-    ["03-learn-at-home", "Learn at home", `Your tutor visits for a personal, ${price.minutes}-minute class.`],
+    ["01-choose-and-book", "Choose a chapter & book", "Pick what your child needs help with and schedule a class."],
+    reports ? ["02-lesson-plan", "Prepared before class", "The tutor prepares a focused lesson plan with learning objectives and practice questions."]
+      : ["review", "Review your tutor", "Check the tutor recommendation and timing before confirming."],
+    ["03-learn-at-home", "Learn at home", `A personal, ${price.minutes}-minute session at your home.`],
     [
       "04-learning-report",
-      "Stay informed",
-      reports ? "Receive a learning report after class." : "Contact Tutorama with questions about your class.",
+      reports ? "Stay informed" : "Booking support",
+      reports ? "Receive a learning report with concepts covered, feedback and next steps." : "Contact Tutorama with questions about your class.",
     ],
   ];
   return (
     <>
       <section id="subjects" className="ed-section">
         <div className="ed-wrap ed-section-stack">
-          <h2>Subjects we teach</h2>
+          <div><h2>Subjects we teach</h2><p className="mt-2">Classes 6–10 · CBSE &amp; ICSE</p></div>
           <SubjectCards />
         </div>
       </section>
@@ -78,7 +79,7 @@ export function LearningSections({
           <ol className="lp-grid lp-process">
             {steps.map(([file, title, text]) => (
               <li key={file}>
-                {reports || file !== "04-learning-report" ? (
+                {file !== "review" && (reports || file !== "04-learning-report") ? (
                   <Image
                     src={`/illustrations/landing/process/${file}.webp`}
                     width={1536}
@@ -127,7 +128,7 @@ export function LearningSections({
       )}
       <section id="tutor-fit" className="ed-section">
         <div className="ed-wrap ed-section-stack">
-          <h2>Chosen for what your child needs</h2>
+          <h2>Tutor quality &amp; safety</h2>
           <div className="lp-grid lp-fit">
             {matching.map((item) => (
               <div key={item.title}>
@@ -161,11 +162,9 @@ export function EditorialPricing({ price, commitment }: { price: LandingPrice; c
           <BookingEntry placement="pricing" />
         </div>
         <div className="lp-prices">
+          {price.introductory && <div>First class at<strong>{price.introductory}</strong>Once per account</div>}
           <div>
-            First class<strong>{price.introductory}</strong>For eligible families
-          </div>
-          <div>
-            Regular class<strong>{price.regular}</strong>Per class
+            <strong>{price.regular}</strong>per class{price.introductory && " thereafter"}.
           </div>
         </div>
       </div>
@@ -193,9 +192,9 @@ export function EditorialClosing({ price }: { price: LandingPrice }) {
       <section className="ed-section ed-closing">
         <div className="ed-wrap">
           <div>
-            <h2>Book your first class</h2>
+            <h2>Ready to choose a chapter?</h2>
             <p>
-              {price.introductory} for eligible families · {price.regular} regular
+              One-on-one home tuition · {price.minutes} minutes
             </p>
           </div>
           <BookingEntry placement="closing" />
@@ -205,7 +204,7 @@ export function EditorialClosing({ price }: { price: LandingPrice }) {
         <div className="ed-wrap ed-footer-inner">
           <div>
             <LandingWordmark />
-            <p>{launchAreaLabel} · Home tutoring</p>
+            <p>Selected apartments in {launchAreaLabel}</p>
           </div>
           <ContactLinks />
           <div className="ed-footer-links">

@@ -6,11 +6,11 @@ export function LandingFaqSection({ price }: { price: LandingPrice }) {
   const faqs = [
     {
       question: "Where is Tutorama currently available?",
-      answer: "Home classes are available in HSR Layout, Bengaluru.",
+      answer: "We serve selected apartments in HSR Layout, Bengaluru. Choose your community above. We check your full address before booking.",
     },
     {
-      question: "Is this online or offline tutoring?",
-      answer: "Classes take place in person at your home.",
+      question: "What if my apartment isn’t listed?",
+      answer: "Choose “My apartment isn't listed”, enter the name and send the prepared WhatsApp message to request availability. No payment is needed.",
     },
     {
       question: "Which classes and boards do you support?",
@@ -22,7 +22,11 @@ export function LandingFaqSection({ price }: { price: LandingPrice }) {
     },
     {
       question: "How much does it cost?",
-      answer: `The first class is ${price.introductory} for eligible families. Regular classes are ${price.regular}. Each class runs for ${price.minutes} minutes.`,
+      answer: `${price.introductory ? "The first class is " + price.introductory + ", once per parent account. " : ""}Regular classes are ${price.regular}. Each class runs for ${price.minutes} minutes.`,
+    },
+    {
+      question: "Can I book just one chapter?",
+      answer: "Yes. Select the chapter and learning goal during booking. Review the estimate and schedule a one-on-one class at home.",
     },
     {
       question: "How does tutor pairing work?",

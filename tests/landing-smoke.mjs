@@ -30,8 +30,8 @@ try {
     console.log(width, await page.evaluate(() => window.metrics));
     await page.locator('[aria-label="Play slides"]').waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-    assert.match(await page.locator(".lp-slide img").getAttribute("src"), /01-pricing/);
-    const button = await page.locator("#booking button").boundingBox();
+    assert.match(await page.locator(".lp-slide img:not(.lp-out)").getAttribute("src"), /01-pricing/);
+    const button = await page.locator("#booking .ed-button").boundingBox();
     console.log(width, "CTA bottom", button.y + button.height);
     if (width === 390) assert.ok(button.y + button.height <= height);
     if (output) {
@@ -44,25 +44,51 @@ try {
       });
       await page.screenshot({ fullPage: true, path: `${output}/full-${width}.png` });
     }
+    if (width === 390) {
+      await page.locator(".ed-menu summary").click();
+      await page.locator(".ed-menu a").first().press("Escape");
+      assert.equal(await page.locator(".ed-menu[open]").count(), 0);
+    }
     assert.equal(await page.locator(".lp-process li").count(), 4);
     assert.equal(await page.locator(".lp-subjects button").count(), 3);
     await page.locator('[aria-label="Show slide 2"]').click();
     await page.keyboard.press("ArrowRight");
-    assert.match(await page.locator(".lp-slide img").getAttribute("src"), /03-chapter/);
-    assert.deepEqual(await page.locator("#booking button").boundingBox(), button);
+    assert.match(await page.locator(".lp-slide img:not(.lp-out)").getAttribute("src"), /03-chapter/);
+    assert.deepEqual(await page.locator("#booking .ed-button").boundingBox(), button);
     await page.locator(".lp-subjects button").last().click();
-    assert.equal(await page.locator("#hero-subject:focus").inputValue(), "SST");
+    await page.getByRole("button", { name: "6", exact: true }).click();
+    await page.getByRole("button", { name: "ICSE" }).click();
+    await page.locator(".lp-chapters li").first().waitFor();
+    if (output && width === 390) await page.screenshot({ path: `${output}/chapters.png` });
+    await page.locator("dialog .ed-button").click();
+    await page.locator("#hero-subject:focus").waitFor();
+    assert.match(await page.locator("#hero-subject").textContent(), /Choose subject/);
+    assert.equal(await page.locator("#booking select").count(), 0);
     await page.locator("#faq summary").first().press("Enter");
     assert.equal(await page.locator("#faq details[open]").count(), 1);
     await page.locator("#pricing .ed-button").click();
     await page.waitForURL("**/#booking");
-    await page.locator("#hero-grade").selectOption("6");
-    await page.locator("#hero-board").selectOption("CBSE");
-    await page.locator("#hero-goal").selectOption("revision");
-    await page.locator("#booking button").click();
+    const choose = async (field, name) => {
+      await page.locator("#hero-" + field).click();
+      await page.locator("dialog").getByRole("button", { name, exact: true }).click();
+    };
+    await page.locator("#booking .ed-button").click();
+    await page.locator("#hero-subject:focus").waitFor();
+    await choose("subject", "Social Studies");
+    await choose("grade", "Class 6");
+    await choose("board", "CBSE");
+    await choose("apartment", "My apartment isn't listed");
+    assert.equal(await page.locator("#booking .ed-button").innerText(), "Request availability");
+    await page.locator("#hero-apartment").click();
+    if (output && width === 390) await page.screenshot({ path: `${output}/apartment.png` });
+    await page.keyboard.press("Escape");
+    await page.locator("#hero-apartment:focus").waitFor();
+    await choose("apartment", "Innovative Timberleaf");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    await page.locator("#booking .ed-button").click();
     await page.waitForURL("**/login");
     const stored = await page.evaluate(() => JSON.parse(sessionStorage.getItem("tutorama.booking-entry.v1")));
-    assert.deepEqual([stored.subject, stored.grade, stored.board, stored.goal], ["SST", "6", "CBSE", "revision"]);
+    assert.deepEqual([stored.subject, stored.grade, stored.board, stored.apartment], ["SST", "6", "CBSE", "innovative-timberleaf"]);
     await page.goto(url, { waitUntil: "networkidle" });
     await page.locator(".ed-header-actions .ed-text-link").click();
     await page.waitForURL("**/login");
@@ -74,7 +100,7 @@ try {
   await page.route("**/*01-pricing*", (route) => route.abort());
   await page.goto(url, { waitUntil: "networkidle" });
   await page.locator(".lp-slide strong").waitFor({ timeout: 3000 });
-  assert.ok(await page.locator("#booking button").isEnabled());
+  assert.ok(await page.locator("#booking .ed-button").isEnabled());
   await page.locator('[aria-label="Show slide 2"]').waitFor({state:"visible"});
   await page.waitForSelector('[aria-label="Show slide 2"][aria-current=true]',{timeout:7000});
   await page.locator(".lp-slide").dispatchEvent("touchstart",{touches:[{identifier:1,clientX:230,clientY:80}]});

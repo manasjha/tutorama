@@ -1,5 +1,6 @@
 -- Synthetic checkout assertions. Transactions roll back all fixtures.
 begin;
+update public.launch_apartments set active = true where id = 'residency-park';
 
 insert into public.serviceable_pincodes values ('569944','Bengaluru','Karnataka',true);
 
@@ -52,7 +53,7 @@ declare
   other_draft uuid := 'a4400000-0000-0000-0000-000000000007';
   parent uuid := 'a4400000-0000-0000-0000-000000000001';
   other_parent uuid := 'a4400000-0000-0000-0000-000000000011';
-  address jsonb := '{"label":"Home","line1":"Synthetic street","pincode":"569944","city":"Bengaluru","state":"Karnataka"}';
+  address jsonb := '{"apartment_id":"residency-park","label":"Home","line1":"Synthetic street","pincode":"569944","city":"Bengaluru","state":"Karnataka"}';
   updated jsonb;
   held uuid;
   quote jsonb;
@@ -68,12 +69,19 @@ begin
 
   perform set_config('request.jwt.claim.sub',parent::text,true);
   updated := public.booking_schedule(draft,'save_address',address || jsonb_build_object('requestId',gen_random_uuid()));
+  assert not (updated->>'covered')::boolean, 'unverified address offered slots';
+  insert into tutorama_private.approved_visits
+    select selected_address_id,address_snapshot from public.booking_drafts where id = draft;
+  updated := public.booking_schedule(draft,'state');
   select (value->>'start')::timestamptz into original_slot from jsonb_array_elements(updated->'slots')
     where (value->>'available')::boolean limit 1;
   updated := public.booking_schedule(draft,'reserve',jsonb_build_object('requestId',gen_random_uuid(),
     'addressId',updated->'addressId','revision',updated->'revision','start',original_slot));
   held := (updated->'hold'->>'id')::uuid;
   assert held is not null, 'reservation absent';
+  update public.launch_apartments set active = false where id = 'residency-park';
+  assert public.review_booking(parent,draft,held) is null, 'disabled apartment offered checkout';
+  update public.launch_apartments set active = true where id = 'residency-park';
   assert public.review_booking(other_parent,draft,held) is null, 'foreign review readable';
   quote := public.review_booking(parent,draft,held);
   assert (quote->>'amount')::integer = 19900 and (quote->>'discount')::integer = 30000;
@@ -85,6 +93,8 @@ begin
   update public.tutor_slot_holds set created_at = now() - interval '9 minutes',
     held_until = now() + interval '1 minute' where id = held;
   updated := public.review_booking(parent,draft,held,quote->>'version',19900,1);
+  assert not public.parent_intro_available(parent), 'second intro available during checkout';
+  assert updated->>'visitApproved' = 'true';
   assert updated->>'createOrder' = 'true', 'initial order lease absent';
   select * into strict intent from public.booking_intents where hold_id = held;
   assert intent.protected_until > intent.original_expiry and intent.protected_until <= intent.original_expiry + interval '5 minutes';
@@ -144,6 +154,10 @@ begin
     select next_draft,topic_id,selection_order,topic_name,external_topic_id,source_id,version_id,estimated_pages,sizing,applied_minutes
     from public.booking_draft_topics where draft_id = draft;
   updated := public.booking_schedule(next_draft,'save_address',address || jsonb_build_object('requestId',gen_random_uuid()));
+  assert not (updated->>'covered')::boolean, 'unverified address offered slots';
+  insert into tutorama_private.approved_visits
+    select selected_address_id,address_snapshot from public.booking_drafts where id = next_draft;
+  updated := public.booking_schedule(next_draft,'state');
   select (value->>'start')::timestamptz into original_slot from jsonb_array_elements(updated->'slots')
     where (value->>'available')::boolean limit 1;
   updated := public.booking_schedule(next_draft,'reserve',jsonb_build_object('requestId',gen_random_uuid(),
@@ -163,6 +177,10 @@ begin
 
   perform set_config('request.jwt.claim.sub',other_parent::text,true);
   updated := public.booking_schedule(other_draft,'save_address',address || jsonb_build_object('requestId',gen_random_uuid()));
+  assert not (updated->>'covered')::boolean, 'unverified address offered slots';
+  insert into tutorama_private.approved_visits
+    select selected_address_id,address_snapshot from public.booking_drafts where id = other_draft;
+  updated := public.booking_schedule(other_draft,'state');
   select (value->>'start')::timestamptz into original_slot from jsonb_array_elements(updated->'slots')
     where (value->>'available')::boolean limit 1;
   updated := public.booking_schedule(other_draft,'reserve',jsonb_build_object('requestId',gen_random_uuid(),

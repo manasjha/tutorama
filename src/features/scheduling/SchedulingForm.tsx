@@ -1,5 +1,7 @@
 "use client";
 
+import { apartments } from "@/lib/constants/serviceArea";
+import { pendingApartment, clearIntent } from "@/features/booking/landing-intent";
 import { useRouter } from "next/navigation";
 import { reviewUrl } from "@/features/checkout/model";
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -61,6 +63,12 @@ function AddressEditor({ address, pending, onSave, onCancel, onChange }: {
           onBlur={(event) => updatePincode(event.currentTarget.value)} required /></Field>
         <p className="text-sm text-text-muted">Home classes currently serve HSR Layout, Bengaluru (560102). We confirm coverage when you save.</p>
         <Field label="Label"><input className={fieldClass} name="label" defaultValue={address?.label} placeholder="Home" required maxLength={60} /></Field>
+        <Field label="Apartment">
+          <select className={fieldClass} name="apartment_id" defaultValue={address?.apartment_id ?? pendingApartment()}>
+            <option value="">Other / request coverage</option>
+            {apartments.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select>
+        </Field>
         <Field label="Address line 1"><input className={fieldClass} name="line1" defaultValue={address?.line1} required maxLength={200} /></Field>
         <Field label="Address line 2 (optional)"><input className={fieldClass} name="line2" defaultValue={address?.line2 ?? ""} maxLength={200} /></Field>
         <Field label="Landmark (optional)"><input className={fieldClass} name="landmark" defaultValue={address?.landmark ?? ""} maxLength={120} /></Field>
@@ -194,6 +202,7 @@ function Reservation({ hold, serverNow, pending, onExpire, onExpand, onContinue,
 export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, checkoutAvailable, requested }: {
   draftId: string; initial: SchedulingState; defaultEmail: string; defaultPhone: string; checkoutAvailable: boolean; requested?: string;
 }) {
+  const [requestedApartment, setRequestedApartment] = useState("");
   const [state, setState] = useState(initial);
   const [editor, setEditor] = useState<Address | null | undefined>(undefined);
   const [assistance, setAssistance] = useState<AssistanceReason | null>(null);
@@ -235,6 +244,17 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
   }, [draftId]);
 
   useEffect(() => { view("address_step_viewed"); }, [view]);
+  const showRequest = useEffectEvent(() => {
+    const id = pendingApartment();
+    if (id) {
+      setRequestedApartment(id);
+      if (stage !== "location") move("location");
+    }
+  });
+  useEffect(() => {
+    const timer = setTimeout(showRequest, 0);
+    return () => clearTimeout(timer);
+  }, []);
   useEffect(() => { if (stage === "time") view("scheduling_viewed"); }, [stage, view]);
 
   const run = useCallback(async function update(operation: SchedulingOperation, payload: Record<string, Json> = {}) {
@@ -332,14 +352,19 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
   }
 
   async function saveAddress(payload: Record<string, Json>) {
+    if (requestedApartment && payload.apartment_id !== requestedApartment &&
+      !window.confirm("Use this apartment instead of your landing page choice?")) return;
     const result = await run("save_address", payload);
+    if (result) { clearIntent(); setRequestedApartment(""); }
     if (result?.covered && (payload.id === null || payload.id === result.addressId)) move("time");
   }
 
   async function confirmAddress() {
     if (!addressChoice) return;
+    if (requestedApartment && state.addresses.find(a => a.id === addressChoice)?.apartment_id !== requestedApartment &&
+      !window.confirm("Use this saved address instead of your landing page choice?")) return;
     const result = addressChoice === state.addressId ? state : await run("select_address", { id: addressChoice });
-    if (result?.covered) move("time");
+    if (result?.covered) { clearIntent(); setRequestedApartment(""); move("time"); }
   }
 
   async function confirmTime() {
@@ -371,13 +396,14 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
       </p>}
       {stage === "location" && <>
         <div className="v2-task-action-content grid content-start gap-4">
+          {requestedApartment && <p>Requested apartment: {apartments.find(a => a.id === requestedApartment)?.name}. Confirm your full address below.</p>}
           {hold && <p className="text-sm text-text-muted">Changing the class address releases your reserved time and tutor recommendation. You can keep this address and continue.</p>}
           {!!state.addresses.length && <ul className="v2-card-choices grid gap-2" aria-label="Saved class addresses">
             {state.addresses.map(address => <li key={address.id} className="flex min-w-0 items-start gap-2">
               <div className="min-w-0 flex-1">
                 <Choice label={`${address.label} · ${address.pincode}`} appearance="row" mode="radio" name="booking-address-choice"
                   disabled={pending || editor !== undefined} checked={addressChoice === address.id} onChange={() => setAddressChoice(address.id)}
-                  detail={[address.line1, address.line2, address.landmark, address.city, address.state].filter(Boolean).join(", ")} />
+                  detail={[apartments.find(a => a.id === address.apartment_id)?.name, address.line1, address.line2, address.landmark, address.city, address.state].filter(Boolean).join(", ")} />
               </div>
               <Action look="text" disabled={pending || editor !== undefined} aria-label={`Edit ${address.label}`} onClick={() => setEditor(address)}>Edit</Action>
             </li>)}
@@ -387,7 +413,7 @@ export function SchedulingForm({ draftId, initial, defaultEmail, defaultPhone, c
                 onSave={payload => void saveAddress(payload)} onCancel={cancelAddress} />
             : <Action className="justify-self-start" look="secondary" disabled={pending} onClick={() => setEditor(null)}>Add address</Action>}
           {state.addressId && !state.covered && <div className="grid justify-items-start gap-2">
-            <p>We do not currently serve this pincode.</p>
+            <p>This address is outside confirmed coverage or needs verification. Edit the address or ask Tutorama to check availability.</p>
             <Action look="text" disabled={pending} onClick={() => setAssistance("unsupported_area")}>Request tutoring in your area</Action>
           </div>}
         </div>

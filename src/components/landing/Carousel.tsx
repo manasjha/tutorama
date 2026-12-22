@@ -10,7 +10,7 @@ const sizes = "(min-width: 960px) 50vw, (min-width: 620px) 600px, 100vw";
 const slides = [
   [
     "01-pricing",
-    "Your first one-to-one home tuition for ₹199 for eligible families. Try a class. No monthly commitment.",
+    "Your first one-to-one home tuition for ₹199 once per account. Try a class. No monthly commitment.",
   ],
   ["02-home-tuition", "Your home. Their classroom. Personal, one-to-one tuition at your doorstep."],
   ["03-chapter-booking", "Book by chapter, not by month. Choose exactly what your child needs to learn."],
@@ -26,7 +26,10 @@ export function Carousel({ reports, offer }: { reports: boolean; offer: boolean 
   const root = useRef<HTMLDivElement>(null);
   const start = useRef(0);
   const mode = useRef("auto");
-  const last = useRef("");
+  const [previous, setPrevious] = useState<number>();
+  const [direction, setDirection] = useState("right");
+  const [hidden, setHidden] = useState(false);
+  const seen = useRef(new Set<string>());
   const [id, alt] = items[index];
   const count = items.length;
   const nextId = items[(index + 1) % count][0];
@@ -35,20 +38,32 @@ export function Carousel({ reports, offer }: { reports: boolean; offer: boolean 
     const check = () => {
       if (motion.matches) setPaused(true);
     };
+    const visibility = () => setHidden(document.hidden);
+    visibility();
+    document.addEventListener("visibilitychange", visibility);
     check();
     motion.addEventListener("change", check);
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(root.current!);
     return () => {
+      document.removeEventListener("visibilitychange", visibility);
       observer.disconnect();
       motion.removeEventListener("change", check);
     };
   }, []);
   useEffect(() => {
-    if (!visible) return;
-    if (last.current !== id) {
-      last.current = id;
-      report(events.landingHeroSlideViewed, { slide_id: id, index, mode: mode.current });
+    if (!visible || hidden) return;
+    if (!seen.current.has(id)) {
+      seen.current.add(id);
+      try {
+        const key = "landing.slide." + id;
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, "1");
+          report(events.landingHeroSlideViewed, { slide_id: id, index, mode: mode.current });
+        }
+      } catch {
+        report(events.landingHeroSlideViewed, { slide_id: id, index, mode: mode.current });
+      }
     }
     if (paused) return;
     const warmup = setTimeout(() => {
@@ -60,17 +75,22 @@ export function Carousel({ reports, offer }: { reports: boolean; offer: boolean 
       image.sizes = sizes;
       image.srcset = props.srcSet ?? "";
       image.src = props.src;
-    }, 3000);
+    }, 100);
     const timer = setTimeout(() => {
       mode.current = "auto";
+      setDirection("right");
+      setPrevious(index);
       setIndex((index + 1) % count);
-    }, 5000);
+    }, previous === undefined ? 2000 : 2350);
     return () => { clearTimeout(warmup); clearTimeout(timer); };
-  }, [visible, paused, index, count, id, nextId]);
+  }, [visible, hidden, previous, paused, index, count, id, nextId]);
 
   function move(next: number, action: string) {
     mode.current = "manual";
     setPaused(true);
+    if ((next + count) % count === index) return;
+    setPrevious(index);
+    setDirection(action === "swipe" && next > index ? "left" : "right");
     setIndex((next + count) % count);
     report(events.landingCarouselInteracted, { action });
   }
@@ -93,7 +113,7 @@ export function Carousel({ reports, offer }: { reports: boolean; offer: boolean 
       }}
     >
       <div
-        className="lp-slide"
+        className={previous === undefined ? "lp-slide" : "lp-slide lp-" + direction}
         onTouchStart={(e) => {
           start.current = e.touches[0].clientX;
           setPaused(true);
@@ -103,8 +123,11 @@ export function Carousel({ reports, offer }: { reports: boolean; offer: boolean 
           if (Math.abs(delta) > 40) move(index + Math.sign(delta), "swipe");
         }}
       >
+        {previous !== undefined && !broken.includes(items[previous][0]) && <Image
+          key={"old" + id} className="lp-out" aria-hidden="true" alt=""
+          src={`/illustrations/landing/hero/${items[previous][0]}.webp`} width={1536} height={1152} sizes={sizes} />}
         {broken.includes(id) ? (
-          <strong>{alt}</strong>
+          <strong key={id}>{alt}</strong>
         ) : (
           <Image
             key={id}
@@ -120,7 +143,7 @@ export function Carousel({ reports, offer }: { reports: boolean; offer: boolean 
         )}
       </div>
       <div className="lp-tools">
-        <span>{offer ? "For eligible families" : "Personal tuition"}</span>
+
         {items.map(([name], i) => (
           <button
             key={name}

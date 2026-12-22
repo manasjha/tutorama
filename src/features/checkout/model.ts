@@ -18,7 +18,7 @@ export type Intent = {
 };
 
 export type Review = {
-  snapshot?: Snapshot; intent?: Intent; version?: string; amount?: number; regular?: number; discount?: number;
+  visitApproved?: boolean; snapshot?: Snapshot; intent?: Intent; version?: string; amount?: number; regular?: number; discount?: number;
   revision?: number; serverNow: string; createOrder?: boolean; error?: "unresolved" | "requote";
 };
 

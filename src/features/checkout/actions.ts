@@ -2,7 +2,7 @@
 
 import { requireCompletedOnboarding } from "@/features/auth/route-gates";
 import { gateway, gatewayConfig, paymentId, uuid, verifySignature, type GatewayOrder } from "./razorpay";
-import { getIntent, readReview, recoverOrder, refreshIntent, saveOrder } from "./service";
+import { checkoutDb, getIntent, readReview, recoverOrder, refreshIntent, saveOrder } from "./service";
 import type { Intent } from "./model";
 
 function status(intent: Intent) {
@@ -24,8 +24,11 @@ export async function startCheckout(draft: string, hold: string, quote: { versio
     return { error: "This reservation is unavailable." };
   }
   try {
+    const readiness = await checkoutDb().rpc("parent_intro_available", { owner_key: user.id });
+    if (readiness.error) return { error: "Coverage and pricing checks are currently unavailable." };
     const review = await readReview(user.id, draft, hold, quote);
     if (!review?.intent) return { error: "Refresh the review to check your current reservation and price." };
+    if (!review.visitApproved) return { error: "Confirm your apartment and address with Tutorama before checkout." };
     let intent = review.intent;
     if (intent.pricing_version !== quote.version || intent.amount !== quote.amount || intent.revision !== quote.revision) {
       return { error: "Refresh your review before continuing with the agreed price." };

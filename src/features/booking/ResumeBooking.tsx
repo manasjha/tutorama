@@ -2,14 +2,14 @@
 
 import { useEffect } from "react";
 import { appRoutes } from "@/lib/constants/routes";
-import { finishIntent, readIntent } from "./landing-intent";
+import { readIntent } from "./landing-intent";
 
 export function ResumeBooking({ address = false }) {
   useEffect(() => {
     const intent = readIntent();
     if (!intent) return;
-    if (address) finishIntent(intent, "existing_draft");
-    else window.location.replace(appRoutes.scheduleClass);
+    // Resolve saved learning requirements before continuing to the address.
+    window.location.replace(appRoutes.scheduleClass + (address ? "?edit=review" : ""));
   }, [address]);
   return null;
 }

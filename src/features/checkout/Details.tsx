@@ -1,3 +1,4 @@
+import { apartments } from "@/lib/constants/serviceArea";
 import { Icon } from "@/components/design-v2/primitives";
 import { NavigationLink } from "@/components/layout/NavigationProgress";
 import { UserAvatar } from "@/components/ui/UserAvatar";
@@ -27,7 +28,7 @@ export function BookingAppointment({ snapshot, editable }: { snapshot: Snapshot;
     <dl className="v2-appointment-details">
       <div><dt><Icon name="person" /> Student</dt><dd>{snapshot.studentName} · Class {snapshot.grade} · {snapshot.board}</dd></div>
       <div><dt><Icon name="pin" /> Address</dt>
-        <dd>{[address.label, address.line1, address.line2, address.landmark,
+        <dd>{[address.label, apartments.find(a => a.id === address.apartment_id)?.name, address.line1, address.line2, address.landmark,
           address.city, address.state, address.pincode].filter(Boolean).join(", ")}</dd>
       </div>
     </dl>
