@@ -17,6 +17,7 @@ import { fieldClass } from "@/features/learning/styles";
 import { LearningView } from "@/features/learning/Tracking";
 import { appRoutes } from "@/lib/constants/routes";
 import { saveBooking } from "./actions";
+import { bookingSubject, readIntent, finishIntent } from "./landing-intent";
 import { Materials } from "./Materials";
 import {
   estimateTopic, objectives, timeLimitMessage, topicCountMessage, type AttachmentSummary,
@@ -67,6 +68,8 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
   const suggested = !draft && repeatSubject && subjects.includes(repeatSubject) ? repeatSubject : "";
   const suggestedPreference = preferences.find(item => item.subject === suggested);
   const [all, setAll] = useState(preferred.length === 0 || !!(draft?.subject || suggested) && !preferred.includes(draft?.subject ?? suggested));
+  const [conflict, setConflict] = useState("");
+  const [subjectHint, setSubjectHint] = useState("");
   const [search, setSearch] = useState("");
   const searched = useRef(false);
   const [input, setInput] = useState<BookingInput>({
@@ -77,6 +80,32 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
     challenge: draft?.challenge_level_snapshot ?? suggestedPreference?.desired_challenge ?? "balanced",
     context: draft?.learning_requirement ?? "",
   });
+  useEffect(() => {
+    const intent = readIntent();
+    if (!intent) return;
+
+    const subject = bookingSubject(intent.subject, topics.map(topic => topic.subject));
+    const preference = preferences.find(item => item.subject === subject);
+    const timer = setTimeout(() => {
+      const profile = topics[0];
+      const mismatch = (intent.grade && intent.grade !== profile.grade) || (intent.board && intent.board !== profile.board);
+      if (draft || repeatSubject || mismatch) {
+        setConflict(`Your ${draft ? "saved draft" : "profile"} uses Class ${profile.grade}, ${profile.board}${draft ? ", " + draft.subject : ""}. You requested ${[intent.subject, intent.grade && "Class " + intent.grade, intent.board].filter(Boolean).join(", ")}.`);
+      }
+      if (draft || repeatSubject) return finishIntent(intent, "existing_draft");
+      if (intent.subject && !preference) setAll(true);
+      if (intent.subject && !subject) {
+        setSubjectHint(`Choose the specific subject for ${intent.subject} in your child’s curriculum.`);
+      }
+      setInput(current => current.subject || current.objective ? current : {
+        ...current, subject, objective: intent.goal,
+        expertise: preference?.current_expertise ?? current.expertise,
+        challenge: preference?.desired_challenge ?? current.challenge,
+      });
+      finishIntent(intent, intent.subject && !subject ? "unavailable_subject" : "");
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [draft, repeatSubject, topics, preferences]);
   const [id, setId] = useState(draft?.id ?? null);
   const revision = useRef({ id: draft?.id ?? null, revision: draft?.revision ?? null });
   const resume: LearningStage = !draft || !input.subject ? "subject" : !input.topicIds.length ? "topics"
@@ -234,7 +263,7 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
   }
 
   function continueBooking() {
-    if (moving || materialBusy || pending === "continue") return;
+    if (conflict || moving || materialBusy || pending === "continue") return;
     if (!input.subject) return setRule("Choose a subject to continue.");
     if (stage === "subject") return changeStage("topics");
     if (!input.topicIds.length) return setRule(topicCountMessage);
@@ -258,6 +287,12 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
     <Task stage={0} stages={bookingStages} title={questions[stage]}
       description={stage === "topics" ? "Choose one or two topics for this class." : undefined}
       exit={appRoutes.dashboard} dirty={dirty} pending={pending !== null || moving || materialBusy} onExit={() => clearTimeout(debounce.current)}>
+      {conflict && <Card className="grid gap-2">
+        <p>{conflict}</p>
+        <Action onClick={() => setConflict("")}>Keep saved {draft ? "draft" : "profile"}</Action>
+        {draft && <Action look="text" onClick={() => { setConflict(""); changeStage("subject"); }}>Review draft subjects</Action>}
+        <NavigationLink className="parent-link" href={appRoutes.profile + "?from=booking"}>Edit student profile</NavigationLink>
+      </Card>}
       {saved && <LearningView event="booking_draft_resumed" value={saved.draft.id} />}
       {catalogueChanged && <ErrorState title="Review your topics" message="The curriculum has changed since this booking was saved. Choose current topics to continue." />}
       {draft?.current_step === "address_timing" && stage !== "estimate" && <p className="text-sm text-text-muted">
@@ -270,9 +305,10 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
         Online checkout is currently unavailable. <NavigationLink className="parent-link" href={`${appRoutes.help}#contact`}>Get booking help</NavigationLink>
       </p>}
       <div className="v2-task-action-content grid content-start gap-5">
-        <fieldset disabled={pending === "continue" || moving || materialBusy} className="grid min-w-0 gap-5">
+        <fieldset disabled={!!conflict || pending === "continue" || moving || materialBusy} className="grid min-w-0 gap-5">
           {stage === "subject" && <fieldset className="v2-card-choices grid gap-2">
             <legend className="sr-only">Subject</legend>
+            {subjectHint && !input.subject && <p role="status">{subjectHint}</p>}
             {[...preferred, ...(all ? otherSubjects : [])].map((subject) => (
               <Choice key={subject} label={subject} appearance="row" mode="radio" name="booking-subject"
                 leading={<SubjectIllustration subject={subject} compact />}
@@ -405,9 +441,9 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
         </div>}
         <p role="status" className="text-sm text-text-muted">{pending ? "Saving booking…" : dirty ? "Unsaved changes" : id ? "Draft saved" : ""}</p>
       </div>
-      <TaskActions disabled={pending === "continue" || moving || materialBusy}
+      <TaskActions disabled={!!conflict || pending === "continue" || moving || materialBusy}
         back={stage === "subject" ? undefined : () => changeStage(stages[stages.indexOf(stage) - 1])}>
-        <Action icon="arrow" disabled={materialBusy || (stage === "estimate" && (pending === "save" || overTime || !!error))}
+        <Action icon="arrow" disabled={!!conflict || materialBusy || (stage === "estimate" && (pending === "save" || overTime || !!error))}
           isLoading={pending === "continue" || moving} loadingText={moving ? "Opening location…" : "Saving requirements…"}
           onClick={continueBooking}>{stage === "estimate" ? "Continue to location" : "Continue"}</Action>
       </TaskActions>

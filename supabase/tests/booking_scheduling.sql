@@ -1,5 +1,6 @@
 -- Run after the PRD 4.2 catalogue is active, on a disposable database.
 begin;
+update public.launch_apartments set active = true where id = 'residency-park';
 
 insert into public.serviceable_pincodes values ('569944','Bengaluru','Karnataka',true);
 
@@ -52,7 +53,7 @@ declare
   slot timestamptz;
   result jsonb;
   draft public.booking_drafts%rowtype;
-  save_address jsonb := '{"label":"Home","line1":"Example street","city":"Bengaluru","state":"Karnataka","pincode":"569944"}';
+  save_address jsonb := '{"apartment_id":"residency-park","label":"Home","line1":"Example street","city":"Bengaluru","state":"Karnataka","pincode":"569944"}';
   assist jsonb := '{"channel":"email","contact":"schedule@example.test","preferredSlots":[]}';
   request_data jsonb;
   address_id uuid;
@@ -72,6 +73,10 @@ begin
   select min(d::date) into weekend from generate_series(today + 1,today + 7,'1 day') d where extract(isodow from d) >= 6;
   slot := (weekday + time '16:00') at time zone 'Asia/Kolkata';
   result := public.booking_schedule(draft_id,'save_address',save_address || jsonb_build_object('requestId',gen_random_uuid()));
+  assert not (result->>'covered')::boolean, 'unverified address offered slots';
+  insert into tutorama_private.approved_visits
+    select selected_address_id,address_snapshot from public.booking_drafts where id = draft_id;
+  result := public.booking_schedule(draft_id,'state');
   address_id := (result->>'addressId')::uuid;
   assert (result->>'covered')::boolean and jsonb_array_length(result->'addresses') = 1, 'address not saved';
   assert not exists (select from jsonb_array_elements(result->'slots') x
@@ -139,6 +144,10 @@ begin
 
   perform set_config('request.jwt.claim.sub','a4300000-0000-0000-0000-000000000011',true);
   result := public.booking_schedule(second_id,'save_address',save_address || jsonb_build_object('requestId',gen_random_uuid()));
+  assert not (result->>'covered')::boolean, 'unverified address offered slots';
+  insert into tutorama_private.approved_visits
+    select selected_address_id,address_snapshot from public.booking_drafts where id = second_id;
+  result := public.booking_schedule(second_id,'state');
   request_data := request_data || jsonb_build_object('requestId',gen_random_uuid(),'addressId',result->>'addressId');
   result := public.booking_schedule(second_id,'reserve',request_data);
   assert result->>'notice' = 'slot_unavailable', 'same tutor double-reserved';
@@ -188,6 +197,9 @@ begin
   result := public.booking_schedule(draft_id,'save_address',save_address || jsonb_build_object('requestId',gen_random_uuid(),
     'id',address_id,'line1','Edited street'));
   assert result->>'hold' is null and result->>'addressId' = address_id::text, 'selected address edit did not invalidate';
+  assert not (result->>'covered')::boolean, 'edited street retained approval';
+  update tutorama_private.approved_visits v set verified_snapshot = d.address_snapshot
+    from public.booking_drafts d where d.id = draft_id and v.address_id = d.selected_address_id;
 
   result := public.booking_schedule(draft_id,'reserve',jsonb_build_object('requestId',gen_random_uuid(),'start',slot,
     'addressId',address_id,'revision',1));
