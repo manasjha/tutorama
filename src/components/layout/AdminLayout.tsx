@@ -34,7 +34,7 @@ export function AdminLayout({
           </div>
           <Sidebar variant="admin" />
         </div>
-        <main>{children}</main>
+        <main className="min-w-0">{children}</main>
       </div>
     </div>
   );
