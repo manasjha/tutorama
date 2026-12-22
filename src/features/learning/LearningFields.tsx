@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { Icon } from "@/components/design-v2/primitives";
+import { SubjectIllustration } from "@/components/ui/Illustrations";
 
 import {
   boards, challenge, debate, expertise, goals, grades,
@@ -88,6 +90,7 @@ export function LearningFields({ step, input, change, subjectSelected, subjects,
                       change({ ...input, subjects: input.subjects.filter((item) => item.subject !== subject) });
                     }
                   }} />
+                <SubjectIllustration subject={subject} compact />
                 <span>{subject}{subject === debate && <span className="block text-xs text-text-muted">Classes coming soon</span>}</span>
               </label>}
               {selected && (!focused || focused.subject) && (
@@ -109,14 +112,14 @@ export function LearningFields({ step, input, change, subjectSelected, subjects,
   }
   return (
     <div className="grid gap-4">
-      <fieldset className="grid gap-2">
+      <fieldset className="grid gap-2 sm:grid-cols-2">
         <legend className={legendClass}>Learning goals</legend>
         {goals.map((goal, index) => (
           <label className={choiceClass} key={goal}>
             <input type="checkbox" className="size-4 shrink-0 accent-trust-blue" checked={input.learning_goals.includes(goal)} {...errorFor(index === 0 && !input.learning_goals.length)}
               onChange={(event) => change({ ...input, learning_goals: event.target.checked
                 ? [...input.learning_goals, goal] : input.learning_goals.filter((item) => item !== goal) })} />
-            {goal}
+            <Icon name="target" />{goal}
           </label>
         ))}
       </fieldset>

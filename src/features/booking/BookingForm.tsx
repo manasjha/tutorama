@@ -1,12 +1,14 @@
 "use client";
 
+import { SubjectIllustration } from "@/components/ui/Illustrations";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { NavigationLink, useTaskNavigation } from "@/components/layout/NavigationProgress";
-import { Action, Choice } from "@/components/design-v2/primitives";
+import { Action, Choice, Icon } from "@/components/design-v2/primitives";
 import { bookingStages, Task, TaskActions, useTaskStep } from "@/components/design-v2/task";
 import type { LearningEvent } from "@/features/learning/analytics";
 import { challenge, debate, expertise, type Preference } from "@/features/learning/options";
@@ -37,6 +39,15 @@ type Job = { input: BookingInput; complete: boolean; requestId: string };
 function track(event: LearningEvent, value?: string) {
   void recordLearningEvent(event, appRoutes.scheduleClass, value);
 }
+
+const objectiveIcons = {
+  learn_from_scratch: "book",
+  concept_clarity: "search",
+  problem_solving: "target",
+  exam_preparation: "clipboard",
+  clear_doubts: "message",
+  revision: "retry",
+} as const;
 
 export function BookingForm({ topics, saved, config, catalogueChanged, estimateChanged, preferences, attachments, repeatSubject, editStage, checkoutAvailable }: {
   topics: CurriculumTopic[]; saved: Saved | null; config: EstimateConfig;
@@ -260,10 +271,11 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
       </p>}
       <div className="v2-task-action-content grid content-start gap-5">
         <fieldset disabled={pending === "continue" || moving || materialBusy} className="grid min-w-0 gap-5">
-          {stage === "subject" && <fieldset className="grid gap-2">
+          {stage === "subject" && <fieldset className="v2-card-choices grid gap-2">
             <legend className="sr-only">Subject</legend>
             {[...preferred, ...(all ? otherSubjects : [])].map((subject) => (
               <Choice key={subject} label={subject} appearance="row" mode="radio" name="booking-subject"
+                leading={<SubjectIllustration subject={subject} compact />}
                 checked={input.subject === subject} onChange={() => selectSubject(subject)} />
             ))}
             {!all && otherSubjects.length > 0 && <Button className="justify-self-start" variant="ghost" onClick={() => {
@@ -287,7 +299,7 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
                     }
                   }} />
                 </label>
-                <div className="grid gap-1 border-b border-border-soft pb-2" aria-live="polite">
+                <div className="grid gap-1 rounded-lg bg-background p-3" aria-live="polite">
                   <p className="parent-meta">{input.topicIds.length} of 2 selected{total > 0 && ` · ${total} min estimated`}</p>
                   {input.topicIds.length > 0 && <ul className="flex flex-wrap gap-1" aria-label="Selected topics">
                     {topics.filter(topic => input.topicIds.includes(topic.id)).map(topic => <li key={topic.id}>
@@ -301,15 +313,15 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
                     <Button variant="ghost" onClick={() => setSearch("")}>Clear search</Button>
                   </div>
                 )}
-                <div className="grid divide-y divide-border-soft border-y border-border-soft">
+                <div className="v2-card-choices grid gap-2">
                   {visible.slice(0, topicLimit).map((topic) => {
                     const minutes = estimateTopic(estimate, topic, input.expertise, input.challenge);
-                    return <div key={topic.id}>
+                    return <div className="v2-topic-card" key={topic.id}>
                       <Choice label={topic.topic_name} appearance="row" disabled={minutes === null}
                         checked={input.topicIds.includes(topic.id)} onChange={() => selectTopic(topic)}
                         detail={`${minutes === null ? "Estimate unavailable" : `${minutes} min · ${topic.sizing} complexity`}${topic.topic_group ? ` · ${topic.topic_group}` : ""}`} />
                       {(topic.summary || topic.key_concepts?.length || topic.self_practice_minutes !== null) ?
-                        <details className="px-7 pb-1 text-sm text-text-muted">
+                        <details className="mx-3 border-t border-border-soft px-2 pb-1 text-sm text-text-muted">
                           <summary className="min-h-11 cursor-pointer content-center">About {topic.topic_name}</summary>
                           {topic.summary && <p>{topic.summary}</p>}
                           {!!topic.key_concepts?.length && <p>{topic.key_concepts.join(" · ")}</p>}
@@ -323,10 +335,10 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
               </fieldset>
           )}
           {stage === "goal" && <>
-              <fieldset className="grid gap-2">
+              <fieldset className="v2-card-choices grid gap-2 sm:grid-cols-2">
                 <legend className="sr-only">Learning objective (required)</legend>
                 {Object.entries(objectives).map(([value, label]) => <Choice key={value} label={label}
-                  appearance="row" mode="radio" name="booking-objective" checked={input.objective === value} onChange={() => {
+                  leading={<Icon name={objectiveIcons[value as keyof typeof objectives]} />} appearance="row" mode="radio" name="booking-objective" checked={input.objective === value} onChange={() => {
                     track("booking_learning_objective_selected", value);
                     update({ ...input, objective: value });
                   }} />)}
@@ -361,7 +373,14 @@ export function BookingForm({ topics, saved, config, catalogueChanged, estimateC
         {stage === "estimate" && <section className="v2-document grid gap-3 p-5 text-sm" aria-live="polite">
           <dl className="grid gap-3">
             <div><dt className="v2-meta">Subject</dt><dd>{input.subject}</dd></div>
-            <div><dt className="v2-meta">Topics</dt><dd>{topics.filter(topic => input.topicIds.includes(topic.id)).map(topic => topic.topic_name).join(" · ")}</dd></div>
+            <div><dt className="v2-meta">Selected topics</dt><dd>
+              <ul className="v2-plan-steps mt-2">
+                {topics.filter(topic => input.topicIds.includes(topic.id)).map(topic => {
+                  const minutes = estimateTopic(estimate, topic, input.expertise, input.challenge);
+                  return <li key={topic.id}>{topic.topic_name} · {minutes === null ? "Estimate unavailable" : `${minutes} min estimated`}</li>;
+                })}
+              </ul>
+            </dd></div>
             <div><dt className="v2-meta">Learning goal</dt><dd>{objectives[input.objective as keyof typeof objectives]}</dd></div>
           </dl>
           <div className="flex flex-wrap gap-2 border-b border-border-soft pb-2">

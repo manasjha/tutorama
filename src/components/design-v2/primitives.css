@@ -160,8 +160,7 @@
   text-underline-offset: .2em;
 }
 .v2-timetable-slots {
-  padding: .75rem 0;
-  background: repeating-linear-gradient(transparent 0 27px, var(--v2-rule) 28px 29px);
+  padding: 0;
 }
 @media (min-width: 37rem) {
   .v2-timetable-dates, .v2-timetable-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -173,9 +172,6 @@
 
 .v2-task-question {
   padding-block: .4rem;
-  background-image: linear-gradient(to right, transparent 65%, var(--v2-paper)),
-    repeating-linear-gradient(0deg, transparent 0 23px, rgb(228 228 231 / 40%) 23px 24px),
-    repeating-linear-gradient(90deg, transparent 0 23px, rgb(228 228 231 / 40%) 23px 24px);
 }
 .v2-task :is(.v2-field, form label):has(> :is(input:not([type=checkbox],[type=radio]), textarea)) {
   font-family: var(--v2-mono);
@@ -201,3 +197,26 @@
 .v2-task .v2-booking-appointment .parent-entry-title { font-size: clamp(1.55rem, 4vw, 2.35rem); }
 .v2-task .v2-receipt :is(.v2-document-head, .v2-document-body) { padding: .85rem 1rem; }
 .v2-task .v2-receipt-lines > div { padding-block: .5rem; }
+
+.v2-plan-steps { display: grid; margin-block: .2rem; }
+.v2-plan-steps li {
+  position: relative; margin-inline-start: .33rem; padding: 0 0 .65rem .95rem;
+  border-inline-start: 1px solid var(--v2-rule); line-height: 1.45;
+}
+.v2-plan-steps li:last-child { border-color: transparent; padding-bottom: 0; }
+.v2-plan-steps li::before {
+  content: ""; position: absolute; inset-inline-start: -.31rem; top: .36rem;
+  width: .55rem; height: .55rem; border: 1px solid var(--v2-pen); border-radius: 50%; background: var(--v2-surface);
+}
+.v2-card-choices .v2-choice[data-appearance=row] { border: 1px solid var(--v2-rule); border-radius: .7rem; }
+.v2-card-choices .v2-choice:has(:checked) { border-color: var(--v2-pen); }
+.v2-topic-card { border: 1px solid var(--v2-rule); border-radius: .7rem; background: var(--v2-surface); }
+.v2-topic-card:has(:checked) { border-color: var(--v2-pen); }
+.v2-card-choices .v2-topic-card .v2-choice { border: 0; }
+.v2-task :is(.v2-document,.v2-review-record) { border-radius: 1rem; }
+.v2-upload { background: var(--v2-warm); border: 1px dashed var(--v2-boundary); border-radius: .85rem; padding: .85rem; }
+
+.v2-appointment-details { display: grid; gap: .6rem; }
+.v2-appointment-details dt { display: flex; align-items: center; gap: .45rem; font-size: var(--v2-secondary); font-weight: 700; }
+.v2-appointment-details dd { margin-inline-start: 1.55rem; overflow-wrap: anywhere; }
+.v2-tutor-summary { background: var(--v2-sage); border: 1px solid var(--v2-sage-rule); border-radius: .8rem; padding: .8rem; }
