@@ -16,6 +16,7 @@ export const appRoutes = {
 };
 
 export const adminRoutes = {
+  academicPublishing: "/admin/academic-publishing",
   dashboard: "/admin",
   students: "/admin/students",
   tuitions: "/admin/tuitions",

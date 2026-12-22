@@ -14,6 +14,19 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      academic_releases: ReadTable<{
+        id: string; topic_id: string; version: number; schema_version: string;
+        repository: Json; content_hash: string; published_by: string; created_at: string;
+      }>;
+      academic_release_notes: ReadTable<{
+        release_id: string; note_id: string; title: string; body: string;
+        concept_id: string | null; display_order: number;
+      }>;
+      academic_publication_events: ReadTable<{
+        id: string; topic_id: string; action: "publish" | "reactivate";
+        previous_release_id: string | null; release_id: string; actor_id: string; created_at: string;
+      }>;
+      academic_active_releases: ReadTable<{ topic_id: string; release_id: string; revision: string }>;
       booking_drafts: ReadTable<BookingDraft>;
       booking_draft_topics: ReadTable<TopicSnapshot, [{
         foreignKeyName: "booking_draft_topics_draft_id_fkey";
@@ -426,6 +439,13 @@ export type Database = {
       active_curriculum_topics: { Row: CurriculumTopic; Relationships: [] };
     };
     Functions: {
+      academic_change_release: {
+        Args: {
+          p_topic: string; p_actor: string; p_request: string; p_revision: string | null;
+          p_repository: Json; p_hash: string | null; p_target: string | null;
+        };
+        Returns: { releaseId: string; version: number };
+      };
       booking_schedule: { Args: { draft_id: string; operation: string; payload: Json }; Returns: SchedulingState | { error: string } };
       save_booking_draft: { Args: { payload: Json }; Returns: SaveBookingResult };
       mutate_booking_attachment: {
